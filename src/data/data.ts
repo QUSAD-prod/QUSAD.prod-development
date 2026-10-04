@@ -12,7 +12,6 @@ import sleepyAlarmIcon from '@/assets/images/projects/sleepy-alarm.png';
 import weatherAppIcon from '@/assets/images/projects/weather-app.png';
 import monetrixIcon from '@/assets/images/projects/monetrix.png';
 import reserveIcon from '@/assets/images/projects/reserve.png';
-import avatarImage from '@/assets/images/avatar.jpeg';
 
 export const siteData: SiteData = {
   personalInfo: {
@@ -25,10 +24,17 @@ export const siteData: SiteData = {
       ru: 'Middle Flutter Developer',
       en: 'Middle Flutter Developer',
     },
+    tagline: {
+      ru: 'Проектирую и запускаю кроссплатформенные приложения для Android и iOS — от архитектуры до публикации в сторах.',
+      en: 'I design and ship cross-platform Android & iOS apps — from architecture to store release.',
+    },
     email: 'qusad.prod@gmail.com',
     telegram: '@prodbyqusad',
-    avatar: avatarImage,
-    age: 19,
+    github: 'https://github.com/QUSAD-prod',
+    linkedin: 'https://www.linkedin.com/in/dmitriy-ostrovskiy-ab6615355/',
+    avatar: '/avatar.jpg',
+    birthDate: '2006-02-06',
+    careerStart: '2021-06-01',
     country: {
       ru: 'Россия',
       en: 'Russia',
@@ -42,6 +48,64 @@ export const siteData: SiteData = {
       en: 'Flutter developer specializing in cross-platform mobile application development for Android and iOS. Develop applications from scratch: from architecture design to app store publication. Have experience working on fintech applications, VPN services, game projects, and various mobile solutions. Work with native platform APIs, integrate third-party services, design user interfaces, and manage development.',
     },
   },
+  highlights: [
+    {
+      value: '10M+',
+      label: { ru: 'загрузок у Grand Mobile', en: 'Grand Mobile downloads' },
+    },
+    {
+      value: '1300+',
+      label: { ru: 'пользователей Reserve VPN в день релиза', en: 'Reserve VPN users on launch day' },
+    },
+  ],
+  advantages: [
+    {
+      id: 'reliability',
+      title: { ru: 'Надежность', en: 'Reliability' },
+      description: {
+        ru: 'Соблюдаю сроки, ответственно подхожу к каждому проекту. Гарантирую качественный код и стабильную работу приложений.',
+        en: 'I meet deadlines and approach each project responsibly. I guarantee quality code and stable application performance.',
+      },
+    },
+    {
+      id: 'transparency',
+      title: { ru: 'Прозрачность', en: 'Transparency' },
+      description: {
+        ru: 'Все этапы разработки видны от идеи до релиза. Чистый код, понятная архитектура и полная отчетность по проекту.',
+        en: 'All development stages are visible from idea to release. Clean code, clear architecture, and full project reporting.',
+      },
+    },
+    {
+      id: 'product-focus',
+      title: { ru: 'Фокус на продукт', en: 'Product Focus' },
+      description: {
+        ru: 'Приоритет на UX, производительность и масштабируемость. Создаю решения, которые приносят реальную пользу пользователям.',
+        en: 'Priority on UX, performance, and scalability. I create solutions that bring real value to users.',
+      },
+    },
+  ],
+  skills: [
+    {
+      id: 'mobile',
+      title: { ru: 'Мобильная разработка', en: 'Mobile' },
+      items: ['Dart/Flutter', 'Swift', 'Kotlin', 'Java', 'Adapty SDK'],
+    },
+    {
+      id: 'web',
+      title: { ru: 'Веб', en: 'Web' },
+      items: ['React', 'TypeScript', 'JavaScript', 'HTML/CSS'],
+    },
+    {
+      id: 'backend',
+      title: { ru: 'Бэкенд и инструменты', en: 'Backend & tools' },
+      items: ['Go', 'Python', 'Firebase', 'REST API', 'Docker', 'Git'],
+    },
+    {
+      id: 'other',
+      title: { ru: 'Другие языки', en: 'Other languages' },
+      items: ['C/C++', 'C#'],
+    },
+  ],
   workExperience: [
     {
       id: 'freelance',
@@ -53,7 +117,8 @@ export const siteData: SiteData = {
         ru: 'Фриланс',
         en: 'Freelance',
       },
-      period: '06.2021 - 09.2023',
+      start: '2021-06',
+      end: '2023-09',
       description: {
         ru: 'Разработка кроссплатформенных мобильных приложений на Flutter для различных сфер деятельности. Реализовано более 10 проектов с полным циклом разработки от проектирования архитектуры до публикации в магазинах приложений. Проекты включали приложения для авиации, погоды, справочники, викторины и образовательные платформы.',
         en: 'Development of cross-platform mobile applications on Flutter for various business domains. Implemented more than 10 projects with a full development cycle from architecture design to app store publication. Projects included applications for aviation, weather, directories, quizzes, and educational platforms.',
@@ -108,7 +173,7 @@ export const siteData: SiteData = {
               url: 'https://apkpure.net/tiksiavia/com.ArtemOslopov.tiksiAvia',
             },
           ],
-          period: '2022',
+          year: 2022,
         },
         {
           id: 'weather-app',
@@ -144,7 +209,7 @@ export const siteData: SiteData = {
             ru: 'Проект потребовал реализации системы прогнозирования погоды с выбором конкретных дат для просмотра прогноза, интеграции с внешними API для получения актуальных метеорологических данных, разработки системы умных push-уведомлений о неблагоприятных погодных условиях с настраиваемыми параметрами, создания административной панели для управления конфигурацией приложения, а также интеграции рекламного баннера для монетизации с учетом требований к пользовательскому опыту.',
             en: 'The project required implementing a weather forecasting system with specific date selection for viewing forecasts, integrating with external APIs to obtain current meteorological data, developing a smart push notification system for adverse weather conditions with configurable parameters, creating an administrative panel for application configuration management, and integrating an advertising banner for monetization while considering user experience requirements.',
           },
-          period: '2021',
+          year: 2021,
         },
         {
           id: 'reference-books',
@@ -180,7 +245,7 @@ export const siteData: SiteData = {
               url: 'https://apkpure.com/ru/yana-guide/com.ArtemOslopov.yana_guide',
             },
           ],
-          period: '2022',
+          year: 2022,
         },
         {
           id: 'quiz-games',
@@ -216,7 +281,7 @@ export const siteData: SiteData = {
             ru: 'Проект потребовал организации большого объема вопросов из 30 районов республики, реализации системы прохождения викторины с отслеживанием прогресса, автоматической генерации и отправки персонализированных сертификатов на email в течение 24 часов, интеграции с социальными сетями для возможности делиться результатами, а также создания удобного интерфейса для навигации по вопросам различных районов с сохранением результатов прохождения.',
             en: 'The project required organizing a large volume of questions from 30 districts of the republic, implementing a quiz completion system with progress tracking, automatic generation and sending of personalized certificates to email within 24 hours, integration with social networks for sharing results, and creating a convenient interface for navigating questions from various districts with saving completion results.',
           },
-          period: '2022',
+          year: 2022,
         },
         {
           id: 'diary-school',
@@ -234,7 +299,7 @@ export const siteData: SiteData = {
             en: 'Mobile application wrapper for accessing school electronic diaries of Ryazan and Moscow. The application solves the problem of inconvenient standard web wrappers of electronic diaries by providing a modern and intuitive mobile interface. The interface is designed based on VKUI design system, rewritten from React to Flutter to ensure consistency and familiar user experience. Implemented simplified login system through VK ID with account linking capability, eliminating the need for users to remember complex usernames and passwords. The application provides convenient access to class schedules, grades, and homework. Additionally, functionality has been implemented that allows students to independently enter homework and notes into the diary if the teacher did not have time or was unable to do so in a timely manner, ensuring continuity of educational documentation.',
           },
           technologies: ['Flutter', 'Dart', 'MobX', 'Dio', 'REST API', 'WebViewCookieManager', 'Provider', 'WebView', 'Hive', 'Intl'],
-          tags: [{ ru: '# Первый Flutter проект', en: '# First Flutter Project' }],
+          badges: ['first-flutter'],
           links: [
             {
               label: 'GitHub',
@@ -253,7 +318,7 @@ export const siteData: SiteData = {
             ru: 'Проект решил проблему неудобства стандартных веб-оболочек электронных дневников, которые имели устаревший интерфейс и сложную систему входа. Приложение предоставило современный мобильный интерфейс с упрощенной авторизацией через VK ID и возможностью привязки аккаунтов, что значительно улучшило пользовательский опыт. Дополнительно была решена проблема несвоевременного заполнения дневников учителями - реализована функциональность, позволяющая учащимся самостоятельно вносить домашние задания и заметки, обеспечивая непрерывность ведения учебной документации и повышая актуальность информации в дневнике.',
             en: 'The project solved the problem of inconvenience of standard web wrappers of electronic diaries, which had an outdated interface and complex login system. The application provided a modern mobile interface with simplified authorization through VK ID and account linking capability, significantly improving user experience. Additionally, the problem of untimely diary filling by teachers was solved - functionality was implemented that allows students to independently enter homework and notes, ensuring continuity of educational documentation and increasing the relevance of information in the diary.',
           },
-          period: '2021',
+          year: 2021,
         },
         {
           id: 'sleepy-alarm',
@@ -279,7 +344,7 @@ export const siteData: SiteData = {
             en: 'The project solved the problem of waking up in the wrong sleep phase, which leads to feelings of fatigue and exhaustion. The application helps users wake up in the light sleep phase, ensuring a more alert and comfortable awakening. Thanks to the scientifically-based algorithm for calculating wake-up time and sleep statistics tracking, users can improve their rest quality and overall well-being.',
           },
           technologies: ['Flutter', 'Dart', 'Provider', 'Hive', 'FlutterLocalNotifications'],
-          tags: [{ ru: '# Первый фриланс проект', en: '# First Freelance Project' }],
+          badges: ['first-freelance'],
           links: [
             {
               label: 'GitHub',
@@ -290,7 +355,7 @@ export const siteData: SiteData = {
               url: 'https://apkpure.com/ru/sleepy-новый-подход-ко-сну/com.ArtemOslopov.sleepy',
             },
           ],
-          period: '2021',
+          year: 2021,
         },
         {
           id: 'chatgpt-client',
@@ -308,7 +373,7 @@ export const siteData: SiteData = {
             en: 'Innovative for 2023 mobile application combining ChatGPT capabilities with computer vision. The application allowed solving not only mathematical equations, but also any text tasks - both from photos and through manual text input. Users could photograph educational tasks, documents, texts, or any questions, after which the application automatically recognized the image content and sent it to the neural network to receive detailed answers and solutions. The application was an innovative solution even for 2023, an analog to Photomath, but using neural network capabilities for a wider range of tasks.',
           },
           technologies: ['Flutter', 'Dart', 'Provider', 'Firebase', 'Camera', 'Dio', 'REST API', 'Intl', 'Hive', 'GraphQlFlutter', 'GoogleSignIn'],
-          tags: [{ ru: 'Любимый проект', en: 'Favorite Project' }],
+          badges: ['favorite'],
           links: [
             {
               label: 'GitHub',
@@ -323,7 +388,7 @@ export const siteData: SiteData = {
             ru: 'Проект был призван решить проблему недоступности ChatGPT для широкой аудитории в России в 2023 году и предоставить универсальный инструмент для решения различных типов задач - не только математических, как в существующих решениях типа Photomath, но и любых текстовых задач. Приложение должно было упростить доступ к возможностям нейросети через удобный мобильный интерфейс с поддержкой работы с фотографиями. К сожалению, проект не был выпущен в сторы.',
             en: 'The project was designed to solve the problem of ChatGPT inaccessibility for the general public in Russia in 2023 and provide a universal tool for solving various types of tasks - not only mathematical ones, as in existing solutions like Photomath, but also any text tasks. The application was supposed to simplify access to neural network capabilities through a convenient mobile interface with photo support. Unfortunately, the project was not released to app stores.',
           },
-          period: '2023',
+          year: 2023,
         },
         {
           id: 'nft-game',
@@ -355,7 +420,7 @@ export const siteData: SiteData = {
             ru: 'Проект был направлен на создание игрового приложения, объединяющего развлечения с возможностью владения и торговли цифровыми активами через NFT токены. Приложение должно было предоставить игрокам возможность зарабатывать и владеть уникальными игровыми предметами в формате NFT, создавая новый уровень взаимодействия с игровым контентом. К сожалению, проект не был завершен и выпущен в сторы - разработка была заморожена на этапе реализации основных механик.',
             en: 'The project was aimed at creating a game application that combines entertainment with the ability to own and trade digital assets through NFT tokens. The application was supposed to provide players with the opportunity to earn and own unique game items in NFT format, creating a new level of interaction with game content. Unfortunately, the project was not completed and released to app stores - development was frozen at the stage of implementing core mechanics.',
           },
-          period: '2023',
+          year: 2023,
         },
         {
           id: 'crypto-terminal',
@@ -373,7 +438,7 @@ export const siteData: SiteData = {
             en: 'Terminal application for accepting cryptocurrency payments with a full transaction processing cycle. Features include generating QR codes for display on the terminal, which customers scan to make payments, real-time payment status tracking, and automatic check printing after successful transaction completion. The application provides secure cryptocurrency payment processing and transaction history management.',
           },
           technologies: ['Flutter', 'Dart', 'Provider', 'Dio', 'REST API', 'Firebase', 'Intl', 'SunmiPrinterPlus'],
-          tags: [{ ru: 'Любимый проект', en: 'Favorite Project' }],
+          badges: ['favorite'],
           links: [
             {
               label: 'GitHub',
@@ -388,7 +453,7 @@ export const siteData: SiteData = {
             ru: 'Проект решил проблему отсутствия удобных и доступных решений для приема криптовалютных платежей через терминалы в розничной торговле. Приложение позволило бизнесу принимать платежи в криптовалюте, предоставляя клиентам простой способ оплаты через сканирование QR-кода, а продавцам - автоматическую печать чеков и отслеживание статуса транзакций в реальном времени. Это расширило возможности оплаты для предприятий и способствовало популяризации криптовалютных платежей в повседневной торговле.',
             en: 'The project solved the problem of the lack of convenient and accessible solutions for accepting cryptocurrency payments through terminals in retail trade. The application allowed businesses to accept cryptocurrency payments, providing customers with a simple payment method through QR code scanning, and sellers with automatic receipt printing and real-time transaction status tracking. This expanded payment options for businesses and contributed to the popularization of cryptocurrency payments in everyday commerce.',
           },
-          period: '2023',
+          year: 2023,
         },
         {
           id: 'vpn-app',
@@ -419,7 +484,7 @@ export const siteData: SiteData = {
             ru: 'Проект был направлен на решение проблемы обеспечения безопасного и анонимного доступа к интернету для пользователей мобильных устройств. Приложение должно было предоставить простой и удобный способ подключения к VPN серверам по протоколу OpenVPN, обеспечивая защиту данных пользователей, обход географических ограничений и сохранение приватности при работе в сети. К сожалению, проект не был выпущен в сторы.',
             en: 'The project was aimed at solving the problem of providing secure and anonymous internet access for mobile device users. The application was supposed to provide a simple and convenient way to connect to VPN servers using OpenVPN protocol, ensuring user data protection, bypassing geographical restrictions, and maintaining privacy when working online. Unfortunately, the project was not released to app stores.',
           },
-          period: '2023',
+          year: 2023,
         },
         {
           id: 'blablacar-like',
@@ -451,7 +516,7 @@ export const siteData: SiteData = {
             ru: 'Участие в проекте способствовало улучшению пользовательского взаимодействия с приложением для совместных поездок. Исправление багов повысило стабильность и надежность приложения, добавление новых параметров поездки расширило возможности для более точного описания маршрутов и условий, а внедрение push-уведомлений через Firebase обеспечило своевременное информирование пользователей о важных событиях, таких как подтверждение бронирования, изменения в поездках и сообщения от других участников. Это улучшило общий пользовательский опыт и повысило удобство использования приложения.',
             en: 'Participation in the project contributed to improving user interaction with the carpooling application. Bug fixes increased the stability and reliability of the application, adding new trip parameters expanded opportunities for more accurate description of routes and conditions, and implementing push notifications through Firebase ensured timely notification of users about important events, such as booking confirmations, trip changes, and messages from other participants. This improved the overall user experience and increased the convenience of using the application.',
           },
-          period: '2023',
+          year: 2023,
         },
       ],
     },
@@ -465,7 +530,8 @@ export const siteData: SiteData = {
         ru: 'Dynamic Technologies TOO',
         en: 'Dynamic Technologies TOO',
       },
-      period: '07.2024 - 10.2024',
+      start: '2024-07',
+      end: '2024-10',
       description: {
         ru: 'Разработка кроссплатформенной игровой версии MMORPG Grand Mobile на Flutter. Dynamic Technologies TOO - компания, владеющая игрой Grand Mobile. Проект включал полную миграцию игрового движка с нативных платформ на единую кроссплатформенную кодовую базу, реализацию новых игровых функций и создание системы управления игрой с нуля.',
         en: 'Development of a cross-platform game version of MMORPG Grand Mobile on Flutter. Dynamic Technologies TOO is the company that owns the Grand Mobile game. The project included complete migration of the game engine from native platforms to a unified cross-platform codebase, implementation of new game features, and creation of a game management system from scratch.',
@@ -504,7 +570,7 @@ export const siteData: SiteData = {
             en: 'Development of a cross-platform game version of a large-scale MMORPG with open world on Flutter based on existing native code. Grand Mobile is an online game with RP (role play) mechanics, developed for Dynamic Technologies TOO company, where players interact in multiplayer, creating their stories in a living virtual world. The project included migrating functionality from native platforms to a unified cross-platform codebase, implementing new game features, including work and career system, business mechanics, criminal missions, car racing, character customization with over 300 outfits, selection from hundreds of vehicles from classic Soviet cars to modern supercars. The application is available on Google Play, App Store, and RuStore with over 10 million downloads.',
           },
           technologies: ['Flutter', 'Dart', 'Bloc', 'Dio', 'REST API', 'GetIt', 'Hive', 'GoRouter', 'SharedPreferences', 'Retrofit', 'FlutterFileDownloader', 'Crypto', 'Logger', 'Equatable', 'Intl'],
-          tags: [{ ru: '# Самый сложный проект', en: '# Most Complex Project' }],
+          badges: ['most-complex'],
           links: [
             {
               label: 'Website',
@@ -543,7 +609,7 @@ export const siteData: SiteData = {
             ru: 'Проект решил критическую проблему необходимости поддержки двух отдельных кодовых баз для iOS и Android, что создавало сложности в синхронизации функциональности, увеличении времени разработки и поддержки. Миграция на Flutter позволила создать единую кроссплатформенную кодовую базу, значительно сократив время разработки новых функций и исправления багов. Новая реализация обеспечила единообразный пользовательский опыт на обеих платформах, упростила процесс обновлений и позволила быстрее внедрять новые игровые механики. Созданная с нуля система управления игрой на Flutter обеспечила более гибкую архитектуру для дальнейшего развития проекта, лучшую производительность и возможность легкого масштабирования функциональности.',
             en: 'The project solved the critical problem of needing to maintain two separate codebases for iOS and Android, which created difficulties in synchronizing functionality, increasing development and maintenance time. Migration to Flutter allowed creating a unified cross-platform codebase, significantly reducing time for developing new features and fixing bugs. The new implementation ensured a consistent user experience on both platforms, simplified the update process, and allowed faster implementation of new game mechanics. The game management system created from scratch on Flutter provided a more flexible architecture for further project development, better performance, and the ability to easily scale functionality.',
           },
-          period: '2024',
+          year: 2024,
         },
       ],
     },
@@ -557,7 +623,8 @@ export const siteData: SiteData = {
         ru: 'АО "Финконект"',
         en: 'JSC "Finconnect"',
       },
-      period: '04.2025 - настоящее время',
+      start: '2025-04',
+      end: '2026-03',
       description: {
         ru: 'Разработка архитектуры кроссплатформенного fintech приложения с нуля. Проектирование и реализация системы управления состоянием, интеграция с финансовыми API, разработка безопасных механизмов аутентификации и работы с платежными системами.',
         en: 'Architecture development for a cross-platform fintech application from scratch. Designing and implementing state management system, integrating with financial APIs, developing secure authentication mechanisms and payment system integration.',
@@ -610,7 +677,7 @@ export const siteData: SiteData = {
               url: 'https://play.google.com/store/apps/details?id=com.finconect.monetrix',
             },
           ],
-          period: '2025',
+          year: 2025,
         },
       ],
     },
@@ -624,7 +691,7 @@ export const siteData: SiteData = {
         ru: 'Intellera LLC',
         en: 'Intellera LLC',
       },
-      period: '11.2025 - настоящее время',
+      start: '2025-11',
       description: {
         ru: 'Полная разработка мультиплатформенного VPN приложения Reserve VPN для Android и iOS с нуля. Самостоятельное проектирование архитектуры, выбор протокола XRAY core, продумывание пользовательских взаимодействий и минималистичного интерфейса. Управление разработкой, выбор стратегических локаций для VPN серверов, интеграция с нативными системными API, разработка системы подписок и обеспечение безопасности данных. Приложение получило более 1300 пользователей за первый день релиза в App Store без вложений в рекламу.',
         en: 'Full development of cross-platform VPN application Reserve VPN for Android and iOS from scratch. Independent architecture design, XRAY core protocol selection, user interaction design and minimalist interface development. Development management, strategic VPN server location selection, native system API integration, subscription system development and data security. The application received over 1300 users on the first day of App Store release without advertising investments.',
@@ -677,14 +744,18 @@ export const siteData: SiteData = {
             en: 'The project required solving complex technical challenges in integrating XRAY core into a cross-platform application. Main challenges included integration with native iOS and Android VPN APIs to ensure system-level connection, implementing authentication system with support for Email/Password, Google Sign-In, and Apple Sign-In, creating a secure system for storing and distributing VPN configurations with encryption, developing a subscription system with payment system integration, implementing automatic VPN connection with handling of various network scenarios (Wi-Fi, mobile data, network switching), working with mobile operator restrictions in some regions that may block VPN connections through mobile internet, performance optimization to ensure stable connection, implementing localization in Russian and English, as well as ensuring security of user data and VPN configurations.',
           },
           technologies: ['Flutter', 'Dart', 'GoRouter', 'Firebase', 'GetIt', 'Bloc', 'GoogleSignIn', 'Slang', 'Talker', 'Hive', 'Dio', 'FlutterVless', 'UrlLauncher', 'SignInWithApple', 'VpnConnectionDetector', 'REST API'],
-          tags: [{ ru: 'Любимый проект', en: 'Favorite Project' }],
+          badges: ['favorite'],
           links: [
             {
               label: 'App Store',
               url: 'https://apps.apple.com/ru/app/reserve-vpn/id6755535358',
             },
+            {
+              label: 'Google Play',
+              url: 'https://play.google.com/store/apps/details?id=com.intellera.reserve',
+            },
           ],
-          period: '2025',
+          year: 2025,
         },
       ],
     },

@@ -1,32 +1,31 @@
-import { LanguageProvider } from './context/LanguageContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageProvider';
+import { ThemeProvider } from './context/ThemeProvider';
+import { About } from './components/About';
+import { Contact } from './components/Contact';
+import { Education } from './components/Education';
+import { Experience } from './components/Experience';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { About } from './components/About';
-import { Skills } from './components/Skills';
 import { Projects } from './components/Projects';
-import { Experience } from './components/Experience';
-import { Education } from './components/Education';
-import { Footer } from './components/Footer';
-import './App.css';
+import { Skills } from './components/Skills';
 
-function App() {
+export default function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <div className="app-container">
-          <Header />
+        <Header />
+        <main id="main" tabIndex={-1}>
           <Hero />
           <About />
           <Skills />
           <Projects />
           <Experience />
           <Education />
-          <Footer />
-        </div>
+          <Contact />
+        </main>
+        <Footer />
       </LanguageProvider>
     </ThemeProvider>
   );
 }
-
-export default App;

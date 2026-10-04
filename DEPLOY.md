@@ -1,0 +1,303 @@
+# Деплой на VPS рядом с Remnawave
+
+Пошаговая инструкция: портфолио открыто всем на `qusad-prod.tech`, а панель Remnawave доступна только из вашей сети Tailscale.
+
+## Как это устроено
+
+```text
+Интернет ──► :80 / :443  Caddy (стек /opt/edge)
+               ├─ qusad-prod.tech   → контейнер портфолио   (сеть edge)
+               └─ sub.example.com   → страница подписок     (сеть remnawave-network)
+
+Tailnet  ──► https://vps.tailXXXX.ts.net  →  tailscale serve  →  127.0.0.1:3000  →  панель Remnawave
+```
+
+| Что | Где доступно | Как |
+| --- | --- | --- |
+| Портфолио | интернет | Caddy, сертификат Let's Encrypt |
+| Страница подписок (необязательно) | интернет | Caddy, свой поддомен |
+| Панель Remnawave | только tailnet | `tailscale serve`, сертификат `*.ts.net` от Tailscale |
+| SSH | только tailnet | Tailscale SSH |
+| Postgres, Valkey, метрики | только сам сервер | `127.0.0.1` или вообще без портов |
+
+Три правила, на которых держится схема:
+
+1. **Наружу открыты только 80 и 443.** Остальные порты публикуются на `127.0.0.1` или не публикуются вовсе.
+2. **UFW не защищает порты Docker.** Docker пишет свои правила iptables в обход UFW, поэтому `ports: "3000:3000"` откроет порт в интернет, даже если UFW его «закрыл». Защищает только привязка к `127.0.0.1`.
+3. **У панели нет публичного DNS.** Её адрес `*.ts.net` разрешается только внутри tailnet, поэтому сканеры и логи Certificate Transparency её не находят.
+
+> Если панель доступна только в tailnet, ссылки на подписки вида `панель/api/sub/...` у клиентов VPN работать не будут. Если подписки нужны снаружи, публикуется только страница подписок на отдельном поддомене. Она ходит в панель по внутренней docker-сети. Remnawave не работает на подпути (`/sub`), поэтому нужен именно отдельный поддомен.
+
+---
+
+## 0. Что понадобится
+
+- VPS на Ubuntu 22.04/24.04 или Debian 12 с root или sudo.
+- DNS-записи, указывающие на публичный IP сервера:
+  - `A` для `qusad-prod.tech`, а также `AAAA`, если у сервера есть IPv6;
+  - `A` для поддомена подписок, если он нужен. Это может быть любой ваш домен, не обязательно `qusad-prod.tech`.
+- Аккаунт Tailscale. В [админке](https://login.tailscale.com/admin/dns) на вкладке **DNS** включите **MagicDNS** и **HTTPS Certificates**.
+- Входящие 80/tcp, 443/tcp и 443/udp, открытые у хостинг-провайдера (security group или firewall в панели хостера), если он у вас есть.
+
+Ниже `vps.tailXXXX.ts.net` — полное имя сервера в tailnet, а `sub.example.com` — домен подписок. Подставьте свои значения.
+
+## 1. Docker
+
+```bash
+sudo apt update && sudo apt upgrade -y
+curl -fsSL https://get.docker.com | sudo sh
+docker compose version   # нужна 2.24.4 или новее
+```
+
+## 2. Tailscale
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --ssh
+```
+
+Узнайте полное имя сервера в tailnet:
+
+```bash
+sudo apt install -y jq
+tailscale status --json | jq -r .Self.DNSName   # → vps.tailXXXX.ts.net.  (точку в конце не пишите)
+```
+
+Проверьте с ноутбука, подключённого к Tailscale: `ssh root@vps`. Подключение должно пройти через Tailscale SSH. **Пока этот вход не работает, SSH на публичном IP не закрывайте.**
+
+## 3. Панель Remnawave
+
+Установка по [официальной инструкции](https://docs.rw/install/remnawave-panel):
+
+```bash
+mkdir -p /opt/remnawave && cd /opt/remnawave
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnawave/backend/refs/heads/main/docker-compose-prod.yml
+curl -o .env https://raw.githubusercontent.com/remnawave/backend/refs/heads/main/.env.sample
+
+# секреты
+sed -i "s/^APP_SECRET=.*/APP_SECRET=$(openssl rand -hex 64)/" .env
+sed -i "s/^METRICS_PASS=.*/METRICS_PASS=$(openssl rand -hex 64)/" .env
+sed -i "s/^WEBHOOK_SECRET_HEADER=.*/WEBHOOK_SECRET_HEADER=$(openssl rand -hex 32)/" .env
+
+# пароль Postgres
+pw=$(openssl rand -hex 24) && sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$pw/" .env \
+  && sed -i "s|^\(DATABASE_URL=\"postgresql://postgres:\)[^\@]*\(@.*\)|\1$pw\2|" .env
+```
+
+> `WEBHOOK_SECRET_HEADER` должен быть ровно 64 символа (`a-z`, `A-Z`, `0-9`). `openssl rand -hex 32` даёт как раз 64.
+
+Откройте `.env` и укажите домены:
+
+```bash
+nano .env
+```
+
+```env
+PANEL_DOMAIN=vps.tailXXXX.ts.net
+FRONT_END_DOMAIN=vps.tailXXXX.ts.net
+
+# Если будет публичная страница подписок (шаг 5):
+SUB_PUBLIC_DOMAIN=sub.example.com
+# Если подписки снаружи не нужны:
+# SUB_PUBLIC_DOMAIN=vps.tailXXXX.ts.net/api/sub
+```
+
+Порты в `docker-compose.yml` **не меняйте**: там уже `127.0.0.1:3000`, `127.0.0.1:3001` и `127.0.0.1:6767`.
+
+```bash
+docker compose up -d
+docker compose ps          # remnawave, remnawave-db, remnawave-redis — healthy
+```
+
+Compose создаст docker-сеть `remnawave-network`. Она понадобится Caddy.
+
+## 4. Открыть панель в tailnet
+
+```bash
+sudo tailscale serve --bg http://127.0.0.1:3000
+tailscale serve status
+```
+
+Теперь панель открывается по адресу `https://vps.tailXXXX.ts.net` с любого устройства в вашем tailnet. Первое открытие может занять несколько секунд, пока выпускается сертификат. Настройка переживает перезагрузку.
+
+Remnawave требует работать за reverse proxy с HTTPS. `tailscale serve` это требование закрывает: он завершает TLS и передаёт заголовки `X-Forwarded-For`, `X-Forwarded-Proto` и `X-Forwarded-Host`.
+
+Зарегистрируйте администратора сразу после запуска: первый, кто откроет панель, становится админом.
+
+## 5. Страница подписок (необязательно)
+
+Этот шаг нужен, только если клиенты VPN получают подписки по ссылке. Подробности в [документации](https://docs.rw/install/subscription-page/bundled).
+
+**Шаг 1.** В панели: **Settings → API Tokens** → создайте токен.
+
+**Шаг 2.** Создайте стек:
+
+```bash
+mkdir -p /opt/remnawave/subscription && cd /opt/remnawave/subscription
+
+cat > docker-compose.yml <<'EOF'
+services:
+  remnawave-subscription-page:
+    image: remnawave/subscription-page:latest
+    container_name: remnawave-subscription-page
+    hostname: remnawave-subscription-page
+    restart: always
+    env_file:
+      - .env
+    # Портов на хосте нет: Caddy ходит в контейнер по сети remnawave-network
+    networks:
+      - remnawave-network
+
+networks:
+  remnawave-network:
+    external: true
+EOF
+
+cat > .env <<'EOF'
+APP_PORT=3010
+REMNAWAVE_PANEL_URL=http://remnawave:3000
+REMNAWAVE_API_TOKEN=ВСТАВЬТЕ_ТОКЕН
+TRUST_PROXY=1
+EOF
+
+nano .env    # вставьте токен
+docker compose up -d
+```
+
+**Шаг 3.** Если `SUB_PUBLIC_DOMAIN` в `/opt/remnawave/.env` меняли после запуска, перезапустите панель:
+
+```bash
+cd /opt/remnawave && docker compose up -d --force-recreate remnawave
+```
+
+## 6. Общий Caddy (стек edge)
+
+Конфиги лежат в репозитории портфолио, поэтому сначала клонируем его:
+
+```bash
+git clone https://github.com/QUSAD-prod/QUSAD.prod-development.git /opt/portfolio
+cp -r /opt/portfolio/deploy/edge /opt/edge
+cd /opt/edge
+nano Caddyfile
+```
+
+В `Caddyfile`:
+
+- блок `qusad-prod.tech` оставьте как есть;
+- в блоке `sub.example.com` замените домен на свой. Если шаг 5 пропустили, удалите блок целиком: иначе Caddy будет безуспешно пытаться выпустить для него сертификат.
+
+```bash
+docker compose up -d
+docker compose logs -f caddy     # дождитесь "certificate obtained successfully", выход — Ctrl+C
+```
+
+Пока портфолио не запущено, `qusad-prod.tech` будет отдавать 502. Это нормально.
+
+## 7. Портфолио
+
+```bash
+cd /opt/portfolio
+cp .env.example .env
+echo 'COMPOSE_FILE=compose.yaml:compose.server.yaml' >> .env
+docker compose up -d --build
+docker compose ps                # web — healthy
+```
+
+Файл `compose.server.yaml` убирает публикацию порта и подключает контейнер к сети `edge` под именем `portfolio`. Остальные переменные из `.env` (`HTTP_PORT`, `HTTP_BIND`, `DOMAIN`) в этом режиме не используются. Профиль `tls` из `compose.yaml` здесь тоже не нужен: TLS обслуживает Caddy из стека edge.
+
+Проверка:
+
+```bash
+curl -sI https://qusad-prod.tech | head -1    # HTTP/2 200
+```
+
+## 8. Firewall
+
+Делайте это **только после того, как проверили вход через Tailscale SSH (шаг 2)**.
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH              # временно, страховка
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 443/udp              # HTTP/3
+sudo ufw allow 41641/udp            # прямые соединения Tailscale (без него трафик пойдёт через релеи)
+sudo ufw allow in on tailscale0     # всё внутри tailnet
+sudo ufw enable
+```
+
+Ещё раз зайдите на сервер через Tailscale (`ssh root@vps`) и после этого закройте публичный SSH:
+
+```bash
+sudo ufw delete allow OpenSSH
+```
+
+Проверьте порты, которые публикует Docker (UFW их не защищает):
+
+```bash
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
+sudo ufw status verbose
+```
+
+Должно получиться так:
+
+- `0.0.0.0` и `[::]` есть только у `edge-caddy`, и только на портах 80 и 443;
+- у `remnawave` и `remnawave-db` порты привязаны к `127.0.0.1`;
+- у портфолио, `remnawave-redis` и страницы подписок портов нет.
+
+## 9. Финальная проверка
+
+С телефона **без** Tailscale, через мобильный интернет:
+
+- [ ] `https://qusad-prod.tech` открывается, замок в адресной строке есть.
+- [ ] `https://vps.tailXXXX.ts.net` не открывается (имя не разрешается).
+- [ ] `http://<IP сервера>:3000` не открывается.
+- [ ] Ссылка на подписку `https://sub.example.com/<shortUuid>` открывается (если делали шаг 5).
+
+С устройства **в** tailnet:
+
+- [ ] `https://vps.tailXXXX.ts.net` открывает панель.
+- [ ] `ssh root@vps` пускает.
+
+## Обновления
+
+```bash
+# портфолио
+cd /opt/portfolio && git pull && docker compose up -d --build && docker image prune -f
+
+# Remnawave (+ страница подписок)
+cd /opt/remnawave && docker compose pull && docker compose up -d
+cd /opt/remnawave/subscription && docker compose pull && docker compose up -d
+
+# Caddy
+cd /opt/edge && docker compose pull && docker compose up -d
+# после правок Caddyfile — без простоя:
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+## Бэкап базы Remnawave
+
+```bash
+docker exec remnawave-db pg_dump -U postgres postgres | gzip > /root/remnawave-$(date +%F).sql.gz
+```
+
+Храните копии вне сервера. Вместе с базой сохраните `/opt/remnawave/.env`: без `APP_SECRET` восстановленная база бесполезна.
+
+## Если что-то не работает
+
+| Симптом | Куда смотреть |
+| --- | --- |
+| Caddy не получает сертификат | `docker logs edge-caddy`. Проверьте A-запись домена (`dig +short qusad-prod.tech`) и что 80/443 открыты у хостера. |
+| `qusad-prod.tech` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
+| Caddy не стартует: `network remnawave-network not found` | Сначала запустите Remnawave (шаг 3), потом edge. |
+| `compose.server.yaml`: ошибка про `!reset` | Обновите Docker Compose до 2.24.4+ (`curl -fsSL https://get.docker.com \| sudo sh`). |
+| Панель по `*.ts.net` не открывается | `tailscale serve status`. Включены ли MagicDNS и HTTPS Certificates в админке? Подключено ли устройство к tailnet? |
+| По `*.ts.net` открывается сайт вместо панели или ошибка сертификата | Вынесите панель на другой порт: `sudo tailscale serve --bg --https=8443 http://127.0.0.1:3000` и откройте `https://vps.tailXXXX.ts.net:8443`. |
+| Подписки отдают 502 | Страница подписок не в `remnawave-network` или неверный токен: `cd /opt/remnawave/subscription && docker compose logs`. |
+
+## Ноды и другие сервисы
+
+- **Ноды на других серверах.** Добавьте их в tailnet и укажите в панели их адрес `100.x.y.z`. Тогда порт ноды (`NODE_PORT`) можно закрыть от интернета и оставить открытым только на `tailscale0`.
+- **Бот или бэкенд, который ходит в API панели.** Подключите его сервер в tailnet и обращайтесь к `https://vps.tailXXXX.ts.net`.
+- **Нода с Xray на 443 на этом же VPS.** Порт 443 занят Caddy, поэтому схема нужна другая: Xray на 443 и Reality с `target` на Caddy (self-steal) или SNI-роутинг. Эта инструкция такой вариант не покрывает.

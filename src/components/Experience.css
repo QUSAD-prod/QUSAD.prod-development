@@ -1,304 +1,214 @@
-.experience-section {
-  padding: 100px 20px;
-  background: transparent;
-  min-height: 100vh;
+.timeline {
+  display: flex;
+  flex-direction: column;
 }
 
-.experience-section .section-title {
-  font-family: var(--font-accent);
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  font-weight: 200;
-  text-align: center;
-  margin-bottom: 80px;
-  background: linear-gradient(135deg, var(--color-text) 0%, var(--color-text-light) 40%, var(--color-accent) 70%, var(--color-accent-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  position: relative;
-  display: inline-block;
-  width: 100%;
-  letter-spacing: 0.02em;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  filter: drop-shadow(0 0 20px var(--color-glow));
+.timeline__item {
+  display: grid;
+  grid-template-columns: 180px 32px minmax(0, 1fr);
+  column-gap: 16px;
 }
 
-.experience-timeline {
-  position: relative;
-  max-width: 1200px;
-  margin: 60px auto 0;
+.timeline__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-top: 22px;
+  text-align: right;
 }
 
-.experience-timeline::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent-light) 50%, var(--color-accent-secondary) 100%);
-  transform: translateX(-50%);
-  border-radius: 2px;
-  box-shadow: 0 0 20px var(--color-glow);
-}
-
-
-.experience-card {
-  position: relative;
-  margin-bottom: 0;
-  width: calc(50% - 30px);
-  opacity: 0;
-  transform: translateY(30px) translateZ(0);
-  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  padding-top: 10px;
-  z-index: 1;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.experience-card:not(:first-child) {
-  margin-top: -120px;
-}
-
-.experience-card.visible {
-  opacity: 1;
-  transform: translateY(0) translateZ(0);
-}
-
-.experience-card:nth-child(even) {
-  z-index: 2;
-}
-
-.experience-card.left {
-  left: 0;
-  text-align: left;
-}
-
-.experience-card.right {
-  left: calc(50% + 30px);
-  text-align: left;
-}
-
-.experience-content {
-  background: var(--color-bg-card);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  padding: 36px;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-  transition: var(--transition-base);
-  border: 1px solid var(--color-border);
-  position: relative;
-  z-index: 2;
-  transform: translateZ(0);
-  will-change: transform;
-  overflow: hidden;
-}
-
-.experience-content::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light), var(--color-accent-secondary));
-  opacity: 0.6;
-  transition: opacity 0.4s ease, height 0.4s ease;
-}
-
-.experience-content:hover {
-  transform: translateY(-6px) scale(1.01);
-  box-shadow: var(--shadow-hover);
-  background: var(--color-bg-light);
-  border-color: var(--color-accent-border);
-}
-
-.experience-content:hover::before {
-  opacity: 1;
-  height: 5px;
-}
-
-.timeline-dot {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
-  border-radius: 50%;
-  transform: translateX(-50%);
-  box-shadow: 
-    0 0 0 4px var(--color-bg),
-    0 0 0 6px var(--color-accent-border),
-    0 0 20px var(--color-glow),
-    0 0 40px var(--color-glow);
-  z-index: 3;
-  transition: var(--transition-base);
-}
-
-.experience-card:hover .timeline-dot {
-  transform: translateX(-50%) scale(1.2);
-  box-shadow: 
-    0 0 0 4px var(--color-bg),
-    0 0 0 6px var(--color-accent),
-    0 0 30px var(--color-glow),
-    0 0 60px var(--color-glow);
-}
-
-.experience-header {
-  margin-bottom: 20px;
-}
-
-.experience-position {
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin: 0 0 12px;
-  background: linear-gradient(135deg, var(--color-text) 0%, var(--color-accent-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.experience-company {
-  font-family: var(--font-heading);
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin: 0 0 12px;
-  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: -0.005em;
-}
-
-.experience-period {
-  font-family: var(--font-primary);
-  display: inline-block;
-  font-size: 0.875rem;
-  color: var(--color-accent);
-  background: var(--color-accent-bg);
-  border: 1px solid var(--color-accent-border);
-  padding: 4px 12px;
-  border-radius: var(--radius-md);
+.timeline__period {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
   font-weight: 500;
 }
 
-.experience-description {
-  font-family: var(--font-primary);
-  font-size: 1rem;
-  color: var(--color-text-light);
-  line-height: 1.7;
-  margin-bottom: 20px;
+.timeline__duration {
+  font-size: 13px;
+  color: var(--text-subtle);
 }
 
-.experience-responsibilities,
-.experience-tech {
+.timeline__aside .badge {
+  margin-top: 6px;
+}
+
+.timeline__rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.timeline__rail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.timeline__item:first-child .timeline__rail::before {
+  top: 28px;
+}
+
+.timeline__item:last-child .timeline__rail::before {
+  bottom: auto;
+  height: 28px;
+}
+
+.timeline__dot {
+  position: relative;
+  margin-top: 22px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border-strong);
+}
+
+.timeline__item[data-current='true'] .timeline__dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.timeline__card {
+  margin-bottom: 20px;
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.timeline__item:last-child .timeline__card {
+  margin-bottom: 0;
+}
+
+.timeline__position {
+  font-size: clamp(19px, 2.2vw, 22px);
+}
+
+.timeline__company {
+  margin-top: 2px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.timeline__desc {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.timeline__block {
   margin-top: 20px;
 }
 
-.experience-responsibilities h5,
-.experience-tech h5 {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin: 0 0 12px;
+.timeline__label {
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--text-subtle);
 }
 
-.experience-responsibilities ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.checklist {
+  display: grid;
+  gap: 8px;
 }
 
-.experience-responsibilities li {
-  padding: 4px 0;
-  padding-left: 24px;
-  position: relative;
-  color: var(--color-text-light);
-  line-height: 1.6;
+.checklist li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
 }
 
-.experience-responsibilities li::before {
-  content: '▸';
-  position: absolute;
-  left: 0;
-  color: var(--color-text);
-  font-weight: bold;
+.checklist svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  color: var(--accent);
 }
 
-.tech-stack {
+.timeline__projects {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.tech-item {
-  font-family: var(--font-mono);
-  background: var(--color-accent-bg);
-  color: var(--color-accent);
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  border: 1px solid var(--color-accent-border);
-  transition: var(--transition-base);
-  box-shadow: 0 2px 8px var(--color-shadow);
+.mini-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 12px 4px 6px;
+  border-radius: var(--radius-full);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition:
+    border-color var(--dur),
+    background-color var(--dur);
 }
 
-.tech-item::before {
-  display: none;
+.mini-project:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
-.tech-item:hover {
-  transform: translateY(-2px);
-  background: var(--color-accent);
-  color: var(--color-text);
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-hover);
+.mini-project img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 
-@media (max-width: 768px) {
-  .experience-section .section-title {
-    font-size: clamp(1.75rem, 5vw, 3.5rem);
+@media (max-width: 760px) {
+  .timeline__item {
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 14px;
   }
-  
-  .experience-timeline {
-    padding: 0;
-    max-width: 100%;
+
+  .timeline__rail {
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
-  
-  .experience-timeline::before {
-    display: none;
-  }
-  
-  .experience-card {
-    width: 100%;
-    left: 0 !important;
-    text-align: left !important;
+
+  .timeline__aside {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    column-gap: 10px;
     padding-top: 0;
-    margin-top: 0 !important;
-    margin-bottom: 30px;
+    margin: 16px 0 10px;
+    text-align: left;
   }
-  
-  .timeline-dot {
-    display: none;
+
+  .timeline__item:first-child .timeline__aside {
+    margin-top: 0;
   }
-  
-  .experience-section {
-    padding: 60px 20px;
+
+  .timeline__aside .badge {
+    margin-top: 0;
   }
-  
-  .experience-content {
-    padding: 24px 20px;
+
+  .timeline__dot {
+    margin-top: 5px;
+  }
+
+  .timeline__item:first-child .timeline__rail::before {
+    top: 10px;
+  }
+
+  .timeline__item:not(:first-child) .timeline__dot {
+    margin-top: 21px;
+  }
+
+  .timeline__card {
+    grid-column: 2;
+    margin-bottom: 0;
   }
 }
-

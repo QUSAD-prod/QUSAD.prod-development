@@ -1,26 +1,27 @@
-import { useLanguage } from '../context/LanguageContext';
+import { useLanguage, useT } from '../context/language';
+import type { Language } from '../types';
 import './LanguageSwitcher.css';
 
-export function LanguageSwitcher() {
+const LANGUAGES: Language[] = ['ru', 'en'];
+
+export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const { language, setLanguage } = useLanguage();
+  const t = useT();
 
   return (
-    <div className="language-switcher">
-      <button
-        className={`lang-btn ${language === 'ru' ? 'active' : ''}`}
-        onClick={() => setLanguage('ru')}
-        aria-label="Switch to Russian"
-      >
-        RU
-      </button>
-      <button
-        className={`lang-btn ${language === 'en' ? 'active' : ''}`}
-        onClick={() => setLanguage('en')}
-        aria-label="Switch to English"
-      >
-        EN
-      </button>
+    <div className={`segmented ${className}`} role="group" aria-label={t('settings.language')}>
+      {LANGUAGES.map((lang) => (
+        <button
+          key={lang}
+          type="button"
+          className="segmented__btn"
+          lang={lang}
+          aria-pressed={language === lang}
+          onClick={() => setLanguage(lang)}
+        >
+          {lang.toUpperCase()}
+        </button>
+      ))}
     </div>
   );
 }
-

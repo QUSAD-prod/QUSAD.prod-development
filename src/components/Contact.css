@@ -1,0 +1,77 @@
+.contact-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(40px, 7vw, 80px) clamp(20px, 5vw, 64px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+
+.contact-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(520px 300px at 50% 0%, var(--glow-1), transparent 70%),
+    radial-gradient(420px 260px at 100% 100%, var(--glow-2), transparent 70%);
+}
+
+.contact-card .section-eyebrow::after {
+  display: none;
+}
+
+.contact-card__title {
+  max-width: 720px;
+  margin-top: 14px;
+  font-size: clamp(30px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.contact-card__text {
+  max-width: 520px;
+  margin-top: 16px;
+  font-size: 17px;
+  color: var(--text-muted);
+}
+
+.contact-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.contact-card__email {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.contact-card__email .btn {
+  min-width: 0;
+}
+
+.contact-card__socials {
+  justify-content: center;
+  margin-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .contact-card__actions,
+  .contact-card__actions > .btn,
+  .contact-card__email {
+    width: 100%;
+  }
+
+  .contact-card__email .btn {
+    flex: 1;
+  }
+}

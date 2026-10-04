@@ -2,7 +2,7 @@
 **Flutter Developer**
 
 Ryazan, Russia · qusad.prod@gmail.com · Telegram: @prodbyqusad  
-GitHub: QUSAD-prod · LinkedIn: dmitriy-ostrovskiy · Portfolio: development.qusad-prod.tech
+GitHub: QUSAD-prod · LinkedIn: dmitriy-ostrovskiy · Portfolio: qusad-prod.tech
 
 ## Summary
 Flutter developer with 5 years of experience building Android and iOS apps end to end: architecture, native APIs, integrations, UI, and store release. Background in fintech, VPN, and large-scale games. Currently Lead Flutter Developer on Reserve VPN (Intellera LLC).

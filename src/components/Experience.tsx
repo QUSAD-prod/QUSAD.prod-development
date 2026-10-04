@@ -1,98 +1,101 @@
-import { useMemo } from 'react';
-import { useLanguage } from '../context/LanguageContext';
-import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
-import { t } from '../utils/i18n';
+import defaultIcon from '@/assets/images/projects/default.png';
+import { useLanguage, useT } from '../context/language';
+import { sortedExperience } from '../data/derived';
 import type { WorkExperience } from '../types';
+import { formatDuration, formatYearMonth, monthsBetween, splitTitle } from '../utils/format';
+import { projectHref } from '../utils/projectHash';
+import { IconCheck } from './icons';
+import { SectionHeader } from './SectionHeader';
 import './Experience.css';
 
-const getStartDate = (period: string): number => {
-  if (!period) return 0;
-  // Извлекаем дату начала из периода (например, "04.2025 - настоящее время" -> 202504)
-  const match = period.match(/(\d{2})\.(\d{4})/);
-  if (match) {
-    const month = parseInt(match[1], 10);
-    const year = parseInt(match[2], 10);
-    return year * 100 + month; // Формат: YYYYMM для правильной сортировки
-  }
-  // Если формат другой, пытаемся извлечь год
-  const years = period.match(/\d{4}/g);
-  if (years && years.length > 0) {
-    return parseInt(years[0], 10) * 100; // Берем первый год, месяц = 0
-  }
-  return 0;
-};
-
 export function Experience() {
-  const { data, language } = useLanguage();
-
-  const sortedExperience = useMemo(() => {
-    return [...data.workExperience].sort((a, b) => {
-      const dateA = getStartDate(a.period);
-      const dateB = getStartDate(b.period);
-      return dateB - dateA; // Сортировка от нового к старому (более новая дата начала выше)
-    });
-  }, [data.workExperience]);
+  const t = useT();
 
   return (
-    <section className="experience-section">
+    <section id="experience" className="section" aria-labelledby="experience-title">
       <div className="container">
-        <h2 className="section-title">
-          {t('experience.title', language)}
-        </h2>
-        <div className="experience-timeline">
-          {sortedExperience.map((exp, index) => (
-            <ExperienceCard key={exp.id} experience={exp} index={index} />
+        <SectionHeader index={4} titleId="experience-title" title={t('experience.title')} />
+
+        <ol className="timeline">
+          {sortedExperience.map((experience) => (
+            <TimelineItem key={experience.id} experience={experience} />
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
 
-function ExperienceCard({ experience, index }: { experience: WorkExperience; index: number }) {
+function TimelineItem({ experience }: { experience: WorkExperience }) {
   const { language } = useLanguage();
-  const cardRef = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.1,
-    rootMargin: '150px',
-  });
+  const t = useT();
+  const isCurrent = !experience.end;
+  const period = `${formatYearMonth(experience.start, language)} — ${
+    experience.end ? formatYearMonth(experience.end, language) : t('experience.present')
+  }`;
+  const duration = formatDuration(monthsBetween(experience.start, experience.end), language);
+  const responsibilities = experience.responsibilities?.[language] ?? [];
 
   return (
-    <div 
-      ref={cardRef}
-      className={`experience-card ${index % 2 === 0 ? 'left' : 'right'}`}
-    >
-      <div className="experience-content">
-        <div className="experience-header">
-          <h3 className="experience-position">{experience.position[language]}</h3>
-          <h4 className="experience-company">{experience.company[language]}</h4>
-          <span className="experience-period">{experience.period}</span>
-        </div>
-        <p className="experience-description">{experience.description[language]}</p>
-        
-        {experience.responsibilities && experience.responsibilities[language] && (
-          <div className="experience-responsibilities">
-            <h5>{t('experience.responsibilities', language)}</h5>
-            <ul>
-              {experience.responsibilities[language].map((resp, idx) => (
-                <li key={idx}>{resp}</li>
+    <li className="timeline__item reveal" data-current={isCurrent}>
+      <div className="timeline__aside">
+        <p className="timeline__period">{period}</p>
+        <p className="timeline__duration">{duration}</p>
+        {isCurrent && <span className="badge badge--live">{t('experience.current')}</span>}
+      </div>
+
+      <div className="timeline__rail" aria-hidden="true">
+        <span className="timeline__dot" />
+      </div>
+
+      <article className="card timeline__card">
+        <header className="timeline__header">
+          <h3 className="timeline__position">{experience.position[language]}</h3>
+          <p className="timeline__company">{experience.company[language]}</p>
+        </header>
+
+        <p className="timeline__desc">{experience.description[language]}</p>
+
+        {responsibilities.length > 0 && (
+          <div className="timeline__block">
+            <h4 className="timeline__label">{t('experience.responsibilities')}</h4>
+            <ul className="checklist">
+              {responsibilities.map((item) => (
+                <li key={item}>
+                  <IconCheck />
+                  {item}
+                </li>
               ))}
             </ul>
           </div>
         )}
-        
+
         {experience.techStack && experience.techStack.length > 0 && (
-          <div className="experience-tech">
-            <h5>{t('experience.tech', language)}</h5>
-            <div className="tech-stack">
-              {experience.techStack.map((tech, idx) => (
-                <span key={idx} className="tech-item">{tech}</span>
+          <ul className="chips timeline__block">
+            {experience.techStack.map((tech) => (
+              <li key={tech} className="chip">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {experience.projects && experience.projects.length > 0 && (
+          <div className="timeline__block">
+            <h4 className="timeline__label">{t('experience.projects')}</h4>
+            <ul className="timeline__projects">
+              {experience.projects.map((project) => (
+                <li key={project.id}>
+                  <a className="mini-project" href={projectHref(project.id)} aria-haspopup="dialog">
+                    <img src={project.icon ?? defaultIcon} alt="" width={22} height={22} loading="lazy" />
+                    {splitTitle(project.title[language]).name}
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
-      </div>
-      <div className="timeline-dot"></div>
-    </div>
+      </article>
+    </li>
   );
 }
-

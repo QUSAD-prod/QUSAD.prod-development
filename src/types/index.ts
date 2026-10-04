@@ -1,64 +1,99 @@
 export type Language = 'ru' | 'en';
 
+export type Localized<T = string> = Record<Language, T>;
+
+/** Месяц в формате `YYYY-MM`. */
+export type YearMonth = `${number}-${number}`;
+
+export type ProjectBadge = 'favorite' | 'first-flutter' | 'first-freelance' | 'most-complex';
+
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 export interface Project {
   id: string;
-  title: Record<Language, string>;
-  description: Record<Language, string>;
-  detailedDescription?: Record<Language, string>;
-  problemSolved?: Record<Language, string>;
-  technicalChallenges?: Record<Language, string>;
+  title: Localized;
+  description: Localized;
+  detailedDescription?: Localized;
+  problemSolved?: Localized;
+  technicalChallenges?: Localized;
   technologies?: string[];
-  tags?: Record<Language, string>[];
-  links?: {
-    label: string;
-    url: string;
-  }[];
-  period?: string;
-  company?: string;
+  badges?: ProjectBadge[];
+  links?: ProjectLink[];
+  year: number;
   icon?: string;
 }
 
 export interface WorkExperience {
   id: string;
-  position: Record<Language, string>;
-  company: Record<Language, string>;
-  period: string;
-  description: Record<Language, string>;
-  responsibilities?: Record<Language, string[]>;
+  position: Localized;
+  company: Localized;
+  start: YearMonth;
+  /** Не указан — работа продолжается. */
+  end?: YearMonth;
+  description: Localized;
+  responsibilities?: Localized<string[]>;
   techStack?: string[];
   projects?: Project[];
 }
 
 export interface Education {
   id: string;
-  institution: Record<Language, string>;
-  specialization: Record<Language, string>;
+  institution: Localized;
+  specialization: Localized;
   period: string;
-  location: Record<Language, string>;
+  location: Localized;
   url?: string;
   certificateNumber?: string;
   type?: 'education' | 'hackathon';
-  award?: Record<Language, string>;
-  description?: Record<Language, string>;
+  award?: Localized;
+  description?: Localized;
+}
+
+export interface Highlight {
+  value: string;
+  label: Localized;
+}
+
+export interface Advantage {
+  id: 'reliability' | 'transparency' | 'product-focus';
+  title: Localized;
+  description: Localized;
+}
+
+export interface SkillGroup {
+  id: string;
+  title: Localized;
+  items: string[];
 }
 
 export interface PersonalInfo {
   nickname: string;
-  fullName: Record<Language, string>;
-  position: Record<Language, string>;
+  fullName: Localized;
+  position: Localized;
+  tagline: Localized;
   avatar?: string;
   email: string;
   telegram: string;
-  age?: number;
-  country?: Record<Language, string>;
-  city?: Record<Language, string>;
-  summary?: Record<Language, string>;
+  github: string;
+  linkedin: string;
+  resumeUrl?: string;
+  /** `YYYY-MM-DD` */
+  birthDate: string;
+  /** `YYYY-MM-DD` — начало коммерческой разработки, от него считается стаж. */
+  careerStart: string;
+  country: Localized;
+  city: Localized;
+  summary: Localized;
 }
 
 export interface SiteData {
   personalInfo: PersonalInfo;
+  highlights: Highlight[];
+  advantages: Advantage[];
+  skills: SkillGroup[];
   workExperience: WorkExperience[];
   education: Education[];
-  projects?: Project[];
 }
-

@@ -1,362 +1,171 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useLanguage } from '../context/LanguageContext';
-import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
-import { t } from '../utils/i18n';
-import type { Project } from '../types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import defaultIcon from '@/assets/images/projects/default.png';
+import { useLanguage, useT } from '../context/language';
+import { findProjectEntry, projectEntries, projectYears, type ProjectEntry } from '../data/derived';
+import { splitTitle } from '../utils/format';
+import { clearHash, projectHref, projectIdFromHash } from '../utils/projectHash';
+import { IconArrowUpRight } from './icons';
+import { ProjectBadge } from './ProjectBadge';
+import { ProjectDialog } from './ProjectDialog';
+import { SectionHeader } from './SectionHeader';
 import './Projects.css';
 
-import defaultIcon from '@/assets/images/projects/default.png';
+type YearFilter = number | 'all';
 
+// На карточке — до 3 технологий, но не длиннее бюджета символов, чтобы чипы влезали в одну строку
+const CARD_TECH_LIMIT = 3;
+const CARD_TECH_CHAR_BUDGET = 24;
+const HIDDEN_ON_CARD = new Set(['Flutter', 'Dart']);
 
-// Утилита для извлечения года из периода
-const getYear = (period?: string): number => {
-  if (!period) return 0;
-  const years = period.match(/\d{4}/g);
-  if (!years || years.length === 0) return 0;
-  return parseInt(years[years.length - 1], 10);
-};
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export function Projects() {
-  const { data, language } = useLanguage();
-  const sectionRef = useIntersectionObserver<HTMLElement>({
-    selector: '.project-card',
-  });
-  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
-  
-  // Оптимизируем вычисления с помощью useMemo
-  const { projectsByYear, sortedYears } = useMemo(() => {
-    // Собираем все проекты из опыта работы
-    const allProjects = data.workExperience.flatMap((exp) => exp.projects || []);
+  const t = useT();
+  const [year, setYear] = useState<YearFilter>('all');
+  const [openId, setOpenId] = useState<string | null>(() => projectIdFromHash());
+  // true — окно открыто переходом по ссылке (есть запись в истории, закрываем через back)
+  const openedViaNavigation = useRef(false);
 
-    // Группируем проекты по годам
-    const grouped = allProjects.reduce((acc, project) => {
-      const year = getYear(project.period);
-      if (year === 0) {
-        return acc;
-      }
-      if (!acc[year]) {
-        acc[year] = [];
-      }
-      acc[year].push(project);
-      return acc;
-    }, {} as Record<number, Project[]>);
-
-    // Сортируем годы по убыванию (новые сначала)
-    const sorted = Object.keys(grouped)
-      .map(Number)
-      .filter(year => year > 0)
-      .sort((a, b) => b - a);
-
-    return { projectsByYear: grouped, sortedYears: sorted };
-  }, [data.workExperience]);
-
-  const handleToggleProject = useCallback((projectId: string) => {
-    const isExpanding = expandedProjectId !== projectId;
-    setExpandedProjectId(prev => prev === projectId ? null : projectId);
-    
-    // Прокручиваем к карточке при раскрытии
-    if (isExpanding) {
-      // Используем requestAnimationFrame для ожидания обновления DOM
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const cardElement = document.querySelector(`[data-project-id="${projectId}"].expanded`);
-          if (cardElement) {
-            const rect = cardElement.getBoundingClientRect();
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const headerHeight = 80; // Высота шапки
-            const targetY = rect.top + scrollTop - headerHeight - 30; // Отступ сверху
-            
-            window.scrollTo({
-              top: Math.max(0, targetY),
-              behavior: 'smooth'
-            });
-          }
-        });
-      });
-    }
-  }, [expandedProjectId]);
-
-  // Эффект для прокрутки к развернутой карточке
   useEffect(() => {
-    if (expandedProjectId) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const cardElement = document.querySelector(`[data-project-id="${expandedProjectId}"].expanded`);
-          if (cardElement) {
-            const rect = cardElement.getBoundingClientRect();
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const headerHeight = 80;
-            const offset = 30;
-            const targetY = rect.top + scrollTop - headerHeight - offset;
+    const onHashChange = () => {
+      const id = projectIdFromHash();
+      openedViaNavigation.current = id !== null;
+      setOpenId(id);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
-            window.scrollTo({
-              top: Math.max(0, targetY),
-              behavior: 'smooth'
-            });
-          }
-        });
-      });
+  const closeProject = useCallback(() => {
+    if (openedViaNavigation.current) {
+      openedViaNavigation.current = false;
+      history.back(); // hashchange сбросит openId
+    } else {
+      clearHash();
+      setOpenId(null);
     }
-  }, [expandedProjectId]);
+  }, []);
 
-  const allProjectsCount = useMemo(() => {
-    return data.workExperience.reduce((acc, exp) => acc + (exp.projects?.length || 0), 0);
-  }, [data.workExperience]);
+  const changeYear = (next: YearFilter) => {
+    if (next === year) return;
+    const commit = () => flushSync(() => setYear(next));
+    if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
+      document.startViewTransition(commit);
+    } else {
+      commit();
+    }
+  };
 
-  if (allProjectsCount === 0) {
-    return null;
-  }
+  const visible = year === 'all' ? projectEntries : projectEntries.filter(({ project }) => project.year === year);
+  const filters: { value: YearFilter; label: string; count: number }[] = [
+    { value: 'all', label: t('projects.all'), count: projectEntries.length },
+    ...projectYears.map((y) => ({
+      value: y,
+      label: String(y),
+      count: projectEntries.filter(({ project }) => project.year === y).length,
+    })),
+  ];
+
+  const openEntry = openId ? findProjectEntry(openId) : undefined;
 
   return (
-    <section ref={sectionRef} className="projects-section">
+    <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="container">
-        <h2 className="section-title">
-          {t('projects.title', language)}
-        </h2>
-        {sortedYears.map((year) => (
-          <div key={year} className="projects-year-group">
-            <h3 className="projects-year-title">{year}</h3>
-            {expandedProjectId && projectsByYear[year].some(p => p.id === expandedProjectId) ? (
-              <div className="projects-expanded-layout">
-                <div className="projects-expanded-left">
-                  {projectsByYear[year]
-                    .filter(project => project.id === expandedProjectId)
-                    .map((project) => {
-                      const originalIndex = projectsByYear[year].findIndex(p => p.id === project.id);
-                      return (
-                        <ProjectCard 
-                          key={project.id} 
-                          project={project} 
-                          isExpanded={true}
-                          onToggle={() => handleToggleProject(project.id)}
-                          data-order={originalIndex}
-                        />
-                      );
-                    })}
-                </div>
-                <div className="projects-expanded-right">
-                  {projectsByYear[year]
-                    .filter(project => project.id !== expandedProjectId)
-                    .map((project) => {
-                      const originalIndex = projectsByYear[year].findIndex(p => p.id === project.id);
-                      return (
-                        <ProjectCard 
-                          key={project.id} 
-                          project={project} 
-                          isExpanded={false}
-                          onToggle={() => handleToggleProject(project.id)}
-                          data-order={originalIndex}
-                        />
-                      );
-                    })}
-                </div>
-              </div>
-            ) : (
-              <div className="projects-flex-container">
-                {projectsByYear[year].map((project) => (
-                  <ProjectCard 
-                    key={project.id} 
-                    project={project} 
-                    isExpanded={false}
-                    onToggle={() => handleToggleProject(project.id)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+        <SectionHeader index={3} titleId="projects-title" title={t('projects.title')} lead={t('projects.lead')} />
+
+        <div className="project-filters reveal" role="group" aria-label={t('projects.filter')}>
+          {filters.map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              className="project-filter"
+              aria-pressed={year === filter.value}
+              onClick={() => changeYear(filter.value)}
+            >
+              {filter.label}
+              <span className="project-filter__count">{filter.count}</span>
+            </button>
+          ))}
+        </div>
+
+        <ul className="projects-grid">
+          {visible.map((entry) => (
+            <li key={entry.project.id} style={{ viewTransitionName: `project-${entry.project.id}` }}>
+              <ProjectCard entry={entry} />
+            </li>
+          ))}
+        </ul>
       </div>
+
+      <ProjectDialog entry={openEntry ?? null} onRequestClose={closeProject} />
     </section>
   );
 }
 
-function ProjectCard({ 
-  project, 
-  isExpanded, 
-  onToggle,
-  'data-order': dataOrder
-}: { 
-  project: Project; 
-  isExpanded: boolean; 
-  onToggle: () => void;
-  'data-order'?: number;
-}) {
+function ProjectCard({ entry }: { entry: ProjectEntry }) {
   const { language } = useLanguage();
-  const [iconError, setIconError] = useState(false);
-  const [defaultIconError, setDefaultIconError] = useState(false);
-
-  const handleToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggle();
-  };
-
-  // Получаем инициалы из названия проекта для placeholder
-  const getInitials = (title: string): string => {
-    const words = title.split(' ');
-    if (words.length >= 2) {
-      return (words[0][0] + words[1][0]).toUpperCase();
-    }
-    return title.substring(0, 2).toUpperCase();
-  };
+  const { project, experience } = entry;
+  const { name, subtitle } = splitTitle(project.title[language]);
+  const tech = (project.technologies ?? []).filter((item) => !HIDDEN_ON_CARD.has(item));
+  const shownTech: string[] = [];
+  let usedChars = 0;
+  for (const item of tech) {
+    if (shownTech.length === CARD_TECH_LIMIT) break;
+    if (shownTech.length > 0 && usedChars + item.length > CARD_TECH_CHAR_BUDGET) break;
+    shownTech.push(item);
+    usedChars += item.length;
+  }
+  const hiddenTechCount = tech.length - shownTech.length;
 
   return (
-    <div 
-      data-project-id={project.id}
-      className={`project-card visible ${isExpanded ? 'expanded' : ''}`}
-      style={dataOrder !== undefined ? { '--card-order': dataOrder } as React.CSSProperties & { '--card-order': number } : undefined}
-    >
-      <div className="project-header" onClick={handleToggle}>
-        <div className="project-header-content">
-          <div className="project-icon-container">
-            {project.icon && !iconError ? (
-              <img 
-                src={project.icon} 
-                alt={project.title[language]} 
-                className="project-icon"
-                onError={() => setIconError(true)}
-              />
-            ) : !defaultIconError ? (
-              <img 
-                src={defaultIcon} 
-                alt={project.title[language]} 
-                className="project-icon"
-                onError={() => setDefaultIconError(true)}
-              />
-            ) : (
-              <div className="project-icon-placeholder">
-                <span>{getInitials(project.title[language])}</span>
-              </div>
-            )}
+    <article className="project-card reveal">
+      <div className="project-card__top">
+        <img
+          className="project-card__icon"
+          src={project.icon ?? defaultIcon}
+          alt=""
+          width={56}
+          height={56}
+          loading="lazy"
+          decoding="async"
+        />
+        {project.badges && (
+          <div className="project-card__badges">
+            {project.badges.map((badge) => (
+              <ProjectBadge key={badge} badge={badge} />
+            ))}
           </div>
-          <div className="project-text-content">
-            <h3 className="project-title">{project.title[language]}</h3>
-            <p className="project-description">{project.description[language]}</p>
-          <div className="project-meta">
-            {project.period && (
-              <span className="project-period">{project.period}</span>
-            )}
-            {project.tags && project.tags.length > 0 && (
-              <div className="project-tags">
-                {project.tags.map((tag, index) => {
-                  const tagText = tag[language];
-                  const isFavorite = tagText === 'Любимый проект' || tagText === 'Favorite Project';
-                  const isFirst = tagText === '# Первый Flutter проект' || tagText === 'Первый Flutter проект' || tagText === '# First Flutter Project' || tagText === 'First Flutter Project';
-                  const isFreelance = tagText === '# Первый фриланс проект' || tagText === 'Первый фриланс проект' || tagText === '# First Freelance Project' || tagText === 'First Freelance Project';
-                  const isComplex = tagText === '# Самый сложный проект' || tagText === '# Most Complex Project';
-                  const hasHash = tagText.startsWith('#');
-                  
-                  return (
-                    <span 
-                      key={index} 
-                      className={`project-tag ${
-                        isFavorite 
-                          ? 'project-tag-favorite' 
-                          : isFirst
-                          ? 'project-tag-first'
-                          : isFreelance
-                          ? 'project-tag-freelance'
-                          : isComplex
-                          ? 'project-tag-complex'
-                          : ''
-                      }`}
-                    >
-                      {isFavorite && (
-                        <svg 
-                          className="star-icon" 
-                          width="12" 
-                          height="12" 
-                          viewBox="0 0 24 24" 
-                          fill="currentColor"
-                        >
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                      )}
-                      {!isFavorite && hasHash && (
-                        <>
-                          <span className="hash-icon">#</span>
-                          {' '}
-                        </>
-                      )}
-                      {tagText.replace(/^#\s*/, '')}
-                    </span>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          </div>
-        </div>
-        <button 
-          className="expand-btn" 
-          aria-label={isExpanded ? 'Collapse project' : 'Expand project'}
-          onClick={handleToggle}
-        >
-          <span className={`arrow-icon ${isExpanded ? 'rotated' : ''}`}>▼</span>
-        </button>
+        )}
       </div>
-      
-      {isExpanded && (
-        <div className="project-details">
-          {project.detailedDescription ? (
-            <p className="project-detailed-description">
-              {project.detailedDescription[language]}
-            </p>
-          ) : (
-            <p className="project-detailed-description">
-              {project.description[language]}
-            </p>
-          )}
-          {project.technicalChallenges && (
-            <div className="project-technical-challenges">
-              <h4>{t('projects.technical', language)}</h4>
-              <p>{project.technicalChallenges[language]}</p>
-            </div>
-          )}
-          {project.problemSolved && (
-            <div className="project-problem-solved">
-              <h4>{t('projects.impact', language)}</h4>
-              <p>{project.problemSolved[language]}</p>
-            </div>
-          )}
-          {project.technologies && project.technologies.length > 0 ? (
-            <div className="project-technologies">
-              <h4>{t('projects.technologies', language)}</h4>
-              <div className="tech-tags">
-                {project.technologies.map((tech: string, index: number) => (
-                  <span key={index} className="tech-tag">{tech}</span>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="project-technologies">
-              <h4>{t('projects.technologies', language)}</h4>
-              <div className="tech-tags">
-                <span className="tech-tag">Flutter</span>
-                <span className="tech-tag">Dart</span>
-              </div>
-            </div>
-          )}
-          {project.links && project.links.length > 0 && (
-            <div className="project-links">
-              <h4>{t('projects.links', language)}</h4>
-              <div className="links-list">
-                {project.links.map((link, index) => (
-                  <a
-                    key={index}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-link"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+
+      <h3 className="project-card__title">
+        <a href={projectHref(project.id)} className="stretched-link" aria-haspopup="dialog">
+          {name}
+        </a>
+      </h3>
+      {subtitle && <p className="project-card__subtitle">{subtitle}</p>}
+      <p className="project-card__desc">{project.description[language]}</p>
+
+      {shownTech.length > 0 && (
+        <ul className="chips project-card__tech">
+          {shownTech.map((item) => (
+            <li key={item} className="chip">
+              {item}
+            </li>
+          ))}
+          {hiddenTechCount > 0 && <li className="chip">+{hiddenTechCount}</li>}
+        </ul>
       )}
-    </div>
+
+      <div className="project-card__footer">
+        <span className="project-card__meta">
+          {project.year} · {experience.company[language]}
+        </span>
+        <IconArrowUpRight className="project-card__arrow" />
+      </div>
+    </article>
   );
 }
-

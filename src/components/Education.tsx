@@ -1,103 +1,75 @@
-import { useMemo } from 'react';
-import { useLanguage } from '../context/LanguageContext';
-import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
-import { t } from '../utils/i18n';
-import type { Education } from '../types';
+import { useLanguage, useT } from '../context/language';
+import { sortedEducation } from '../data/derived';
+import type { Education as EducationItem } from '../types';
+import { IconArrowUpRight, IconCode, IconGraduation, IconMapPin, IconTrophy } from './icons';
+import { SectionHeader } from './SectionHeader';
 import './Education.css';
 
-const getYear = (period: string): number => {
-  if (!period) return 0;
-  const years = period.match(/\d{4}/g);
-  if (!years || years.length === 0) return 0;
-  // Берем последний год из периода (например, из "2023 - 2028" берем 2028)
-  return parseInt(years[years.length - 1], 10);
-};
-
 export function Education() {
-  const { data, language } = useLanguage();
-  const sectionRef = useIntersectionObserver<HTMLElement>({
-    selector: '.education-card',
-  });
-
-  const sortedEducation = useMemo(() => {
-    return [...data.education].sort((a, b) => {
-      const yearA = getYear(a.period);
-      const yearB = getYear(b.period);
-      return yearB - yearA; // Сортировка от нового к старому
-    });
-  }, [data.education]);
+  const t = useT();
 
   return (
-    <section ref={sectionRef} className="education-section">
+    <section id="education" className="section" aria-labelledby="education-title">
       <div className="container">
-        <h2 className="section-title">
-          {t('education.title', language)}
-        </h2>
-        <div className="education-grid">
-          {sortedEducation.map((edu) => (
-            <EducationCard key={edu.id} education={edu} />
+        <SectionHeader index={5} titleId="education-title" title={t('education.title')} />
+
+        <ul className="education-grid">
+          {sortedEducation.map((item) => (
+            <li key={item.id}>
+              <EducationCard item={item} />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
 }
 
-function EducationCard({ education }: { education: Education }) {
+function EducationCard({ item }: { item: EducationItem }) {
   const { language } = useLanguage();
-  const isHackathon = education.type === 'hackathon';
-
-  const handleClick = () => {
-    if (education.url) {
-      window.open(education.url, '_blank', 'noopener,noreferrer');
-    }
-  };
+  const t = useT();
+  const Icon = item.type === 'hackathon' ? IconCode : IconGraduation;
+  const institution = item.institution[language];
 
   return (
-    <div 
-      className={`education-card ${education.url ? 'clickable' : ''} ${isHackathon ? 'hackathon-card' : ''}`}
-      onClick={education.url ? handleClick : undefined}
-      style={education.url ? { cursor: 'pointer' } : undefined}
-    >
-      <div className="education-icon">
-        {isHackathon ? (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 2L2 7l10 5 10-5-10-5z" />
-            <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
+    <article className={`card edu-card reveal${item.url ? ' edu-card--link' : ''}`}>
+      <div className="edu-card__top">
+        <span className="edu-card__icon">
+          <Icon />
+        </span>
+        <span className="edu-card__period">{item.period}</span>
+      </div>
+
+      <h3 className="edu-card__title">
+        {item.url ? (
+          <a className="stretched-link" href={item.url} target="_blank" rel="noopener noreferrer">
+            {institution}
+            <IconArrowUpRight className="edu-card__arrow" />
+          </a>
         ) : (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-            <path d="M6 12v5c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-5" />
-          </svg>
+          institution
+        )}
+      </h3>
+      <p className="edu-card__spec">{item.specialization[language]}</p>
+      {item.description && <p className="edu-card__desc">{item.description[language]}</p>}
+
+      <div className="edu-card__footer">
+        <span className="edu-card__location">
+          <IconMapPin />
+          {item.location[language]}
+        </span>
+        {item.award && (
+          <span className="badge badge--award">
+            <IconTrophy />
+            {item.award[language]}
+          </span>
+        )}
+        {item.certificateNumber && (
+          <span className="edu-card__cert">
+            {t('education.certificate')} <code>{item.certificateNumber}</code>
+          </span>
         )}
       </div>
-      <h3 className="education-institution">{education.institution[language]}</h3>
-      <p className="education-specialization">{education.specialization[language]}</p>
-      {education.description && (
-        <p className="education-description">{education.description[language]}</p>
-      )}
-      <div className="education-meta">
-        <span className="education-period">{education.period}</span>
-        <span className="education-location">{education.location[language]}</span>
-      </div>
-      {education.award && (
-        <div className="education-award">
-          <span className="education-award-label">
-            {language === 'ru' ? 'Награда:' : 'Award:'}
-          </span>
-          <span className="education-award-text">{education.award[language]}</span>
-        </div>
-      )}
-      {education.certificateNumber && (
-        <div className="education-certificate">
-          <span className="education-certificate-label">
-            {language === 'ru' ? 'Номер сертификата:' : 'Certificate Number:'}
-          </span>
-          <span className="education-certificate-number">{education.certificateNumber}</span>
-        </div>
-      )}
-    </div>
+    </article>
   );
 }
-
