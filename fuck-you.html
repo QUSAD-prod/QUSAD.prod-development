@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fuck you | QUSAD.prod</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Тема — тот же ключ localStorage, что и на основном сайте -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fafafa');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="page">
+      <div class="page__bg" aria-hidden="true"></div>
+
+      <p class="prompt" aria-hidden="true">
+        <span class="prompt__dot"></span>
+        qusad.prod <span class="prompt__accent">~</span> $ echo
+      </p>
+
+      <h1 class="typed fy__title" aria-label="Fuck you">
+        <span class="typed__text" aria-hidden="true">Fuck you</span><span class="caret" aria-hidden="true"></span>
+      </h1>
+    </main>
+
+    <script type="module" src="/src/pages/fuck-you/main.ts"></script>
+  </body>
+</html>

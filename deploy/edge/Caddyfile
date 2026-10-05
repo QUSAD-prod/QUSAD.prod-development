@@ -1,15 +1,33 @@
-# Caddy сам выпускает и продлевает сертификаты Let's Encrypt для каждого домена ниже.
-# После правок: docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
-
-# Портфолио
 qusad-prod.tech {
-	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy portfolio:8080
+        header Strict-Transport-Security "max-age=31536000"
+        reverse_proxy portfolio:8080
 }
 
-# Публичная страница подписок Remnawave.
-# Замените домен на свой; удалите блок целиком, если подписки снаружи не нужны.
-sub.example.com {
-	encode
-	reverse_proxy remnawave-subscription-page:3010
+reg.qusad-prod.tech {
+        encode
+        header Strict-Transport-Security "max-age=31536000"
+
+        # Подписки Remnawave: /fuck-you/hihih/<shortUuid>
+        handle_path /fuck-you/hihih/* {
+                rewrite * /api/sub{uri}
+                reverse_proxy remnawave:3000
+        }
+
+        # Ровно /fuck-you/hihih (без хвоста) — страница из портфолио
+        handle /fuck-you/hihih {
+                rewrite * /fuck-you.html
+                reverse_proxy portfolio:8080
+        }
+
+        # Скрипты, стили и шрифты страниц выше и 404
+        @static path /assets/* /favicon.svg
+        handle @static {
+                reverse_proxy portfolio:8080
+        }
+
+        # Всё остальное — 404 от nginx портфолио (статус 404 + страница 404.html)
+        handle {
+                rewrite * /__not-found
+                reverse_proxy portfolio:8080
+        }
 }

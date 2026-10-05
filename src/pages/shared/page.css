@@ -1,0 +1,142 @@
+/* Общий каркас отдельных страниц: всё по центру экрана, фон как в hero */
+
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 28px);
+  min-height: 100dvh;
+  padding: 24px var(--gutter);
+  text-align: center;
+}
+
+@media (max-height: 480px) {
+  .page {
+    gap: 12px;
+    padding-block: 12px;
+  }
+}
+
+.page__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px 440px at 70% 30%, var(--glow-1), transparent 70%),
+    radial-gradient(560px 400px at 25% 72%, var(--glow-2), transparent 70%);
+}
+
+.page__bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 25%, transparent 75%);
+}
+
+/* ---------- Prompt (как .hero__eyebrow) ---------- */
+
+.prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 14px 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  /* Как у .hero__eyebrow, но на больших экранах чуть растёт вместе с заголовком */
+  font-size: clamp(13px, 0.75vw, 16px);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.prompt__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.prompt__accent {
+  color: var(--accent);
+}
+
+.prompt__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+/* ---------- Typed display text ---------- */
+
+.typed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Высота строки фиксирована, чтобы пустая строка не схлопывалась */
+  min-height: 1.1em;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  white-space: pre;
+}
+
+.typed__text {
+  /* Запас справа, чтобы градиентный клип не обрезал последнюю букву */
+  padding-right: 0.04em;
+  color: transparent;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.caret {
+  flex-shrink: 0;
+  width: 0.08em;
+  height: 0.82em;
+  margin-left: 0.06em;
+  border-radius: 2px;
+  background: var(--accent-2);
+  box-shadow: 0 0 24px var(--accent-2);
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+/* Тонкий курсор для моноширинной строки */
+.caret--thin {
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 2px;
+  border-radius: 1px;
+  box-shadow: none;
+  opacity: 0.8;
+}
+
+.caret.is-busy {
+  animation: none;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}

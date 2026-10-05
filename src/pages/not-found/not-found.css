@@ -1,0 +1,39 @@
+.nf__code {
+  /* На низких экранах (телефон горизонтально) ограничиваем ещё и по высоте, чтобы кнопка влезала */
+  font-size: min(max(96px, 24vw), 30vh, 220px);
+  letter-spacing: -0.06em;
+}
+
+.nf__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.nf__title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.nf__text {
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+
+.page .btn {
+  margin-top: 8px;
+}
+
+@media (max-height: 480px) {
+  .nf__copy {
+    gap: 4px;
+  }
+
+  .page .btn {
+    margin-top: 0;
+  }
+}

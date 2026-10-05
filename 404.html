@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 — Not found | QUSAD.prod</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!--
+      Страница отдаётся по любому пути и на любом домене, поэтому все ссылки на ресурсы абсолютные.
+      Тема и язык — те же ключи localStorage, что и на основном сайте.
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        var language = null;
+        try {
+          theme = localStorage.getItem('theme');
+          language = localStorage.getItem('language');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        if (language !== 'ru' && language !== 'en') {
+          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
+        }
+        root.dataset.theme = theme;
+        root.lang = language;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fafafa');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="page">
+      <div class="page__bg" aria-hidden="true"></div>
+
+      <p class="prompt">
+        <span class="prompt__dot" aria-hidden="true"></span>
+        <span class="prompt__accent">GET</span>
+        <span class="prompt__value" data-path>/</span><span class="caret caret--thin" aria-hidden="true"></span>
+      </p>
+
+      <h1 class="nf__code typed" aria-label="404">
+        <span class="typed__text" aria-hidden="true">404</span>
+      </h1>
+
+      <div class="nf__copy">
+        <p class="nf__title" data-i18n="title">Page not found</p>
+        <p class="nf__text" data-i18n="text">There is nothing here. Maybe there never was.</p>
+      </div>
+
+      <a class="btn btn--primary" href="/" data-home data-i18n="home">Back to home</a>
+    </main>
+
+    <script type="module" src="/src/pages/not-found/main.ts"></script>
+  </body>
+</html>

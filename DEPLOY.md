@@ -292,6 +292,8 @@ docker exec remnawave-db pg_dump -U postgres postgres | gzip > /root/remnawave-$
 | `qusad-prod.tech` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
 | Caddy не стартует: `network remnawave-network not found` | Сначала запустите Remnawave (шаг 3), потом edge. |
 | `compose.server.yaml`: ошибка про `!reset` | Обновите Docker Compose до 2.24.4+ (`curl -fsSL https://get.docker.com \| sudo sh`). |
+| Браузер: «не удаётся найти сервер» для `*.ts.net` | Адрес должен быть ровно `<машина>.<tailnet>.ts.net`: поддомены вида `panel.<машина>…` MagicDNS не поддерживает. Устройство должно быть подключено к Tailscale. Чтобы получить адрес `panel.<tailnet>.ts.net`, переименуйте машину в `panel` в админке, затем выполните `sudo tailscale serve reset` и снова шаг 4. |
+| Имя разрешается, но «не удаётся подключиться» | `tailscale serve` не запущен: `tailscale serve status`, повторите шаг 4. |
 | Панель по `*.ts.net` не открывается | `tailscale serve status`. Включены ли MagicDNS и HTTPS Certificates в админке? Подключено ли устройство к tailnet? |
 | По `*.ts.net` открывается сайт вместо панели или ошибка сертификата | Вынесите панель на другой порт: `sudo tailscale serve --bg --https=8443 http://127.0.0.1:3000` и откройте `https://vps.tailXXXX.ts.net:8443`. |
 | Подписки отдают 502 | Страница подписок не в `remnawave-network` или неверный токен: `cd /opt/remnawave/subscription && docker compose logs`. |

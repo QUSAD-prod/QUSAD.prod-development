@@ -1,5 +1,3 @@
-# Общий reverse proxy сервера: единственный, кто слушает публичные 80/443.
-# Разворачивается отдельно от сайта: cp -r deploy/edge /opt/edge
 name: edge
 
 services:
@@ -8,9 +6,9 @@ services:
     container_name: edge-caddy
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "13.143.161.202:80:80"
+      - "13.143.161.202:443:443"
+      - "13.143.161.202:443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -20,10 +18,8 @@ services:
       - remnawave-network
 
 networks:
-  # Сеть для сайтов за прокси; создаётся этим стеком
   edge:
     name: edge
-  # Сеть Remnawave — нужна только для страницы подписок. Должна существовать до запуска Caddy.
   remnawave-network:
     external: true
 
