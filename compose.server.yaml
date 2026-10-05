@@ -1,10 +1,3 @@
-# Серверный режим: сайт за общим reverse proxy (стек deploy/edge).
-# Портов на хосте нет — Caddy ходит в контейнер по сети `edge` по имени `portfolio`.
-#
-#   docker compose -f compose.yaml -f compose.server.yaml up -d --build
-# или один раз пропишите в .env: COMPOSE_FILE=compose.yaml:compose.server.yaml
-#
-# `!reset` требует Docker Compose 2.24.4+.
 services:
   web:
     ports: !reset []
