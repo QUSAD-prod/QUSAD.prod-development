@@ -692,6 +692,7 @@ export const siteData: SiteData = {
         en: 'Intellera LLC',
       },
       start: '2025-11',
+      end: '2026-10',
       description: {
         ru: 'Полная разработка мультиплатформенного VPN приложения Reserve VPN для Android и iOS с нуля. Самостоятельное проектирование архитектуры, выбор протокола XRAY core, продумывание пользовательских взаимодействий и минималистичного интерфейса. Управление разработкой, выбор стратегических локаций для VPN серверов, интеграция с нативными системными API, разработка системы подписок и обеспечение безопасности данных. Приложение получило более 1300 пользователей за первый день релиза в App Store без вложений в рекламу.',
         en: 'Full development of cross-platform VPN application Reserve VPN for Android and iOS from scratch. Independent architecture design, XRAY core protocol selection, user interaction design and minimalist interface development. Development management, strategic VPN server location selection, native system API integration, subscription system development and data security. The application received over 1300 users on the first day of App Store release without advertising investments.',

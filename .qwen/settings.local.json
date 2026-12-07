@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la && git status --short | head -20)"
+    ]
+  }
+}

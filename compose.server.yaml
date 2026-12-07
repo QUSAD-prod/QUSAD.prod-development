@@ -1,3 +1,4 @@
+# Режим за общим Caddy (стек edge): встроенный caddy отключается профилем
 services:
   web:
     ports: !reset []
@@ -5,6 +6,10 @@ services:
       edge:
         aliases:
           - portfolio
+
+  caddy:
+    profiles:
+      - standalone-tls
 
 networks:
   edge:

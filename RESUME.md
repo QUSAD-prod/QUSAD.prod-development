@@ -5,11 +5,11 @@ Ryazan, Russia · qusad.prod@gmail.com · Telegram: @prodbyqusad
 GitHub: QUSAD-prod · LinkedIn: dmitriy-ostrovskiy · Portfolio: qusad-prod.tech
 
 ## Summary
-Flutter developer with 5 years of experience building Android and iOS apps end to end: architecture, native APIs, integrations, UI, and store release. Background in fintech, VPN, and large-scale games. Currently Lead Flutter Developer on Reserve VPN (Intellera LLC).
+Flutter developer with 5 years of experience building Android and iOS apps end to end: architecture, native APIs, integrations, UI, and store release. Background in fintech, VPN, and large-scale games. Most recently Lead Flutter Developer on Reserve VPN (Intellera LLC).
 
 ## Experience
 
-**Lead Flutter Developer — Intellera LLC** · Nov 2025 – Present  
+**Lead Flutter Developer — Intellera LLC** · Nov 2025 – Oct 2026  
 Built Reserve VPN (Android/iOS) from scratch: architecture, XRAY core, native VPN APIs, auth (Email, Google, Apple), subscriptions via Google Play Billing, App Store IAP, VTB, and YooKassa. Live on App Store and Google Play; 1300+ users on day one, no paid ads.  
 *Flutter, Dart, Bloc, GoRouter, Firebase, GetIt, Hive, Dio, FlutterVless*
 

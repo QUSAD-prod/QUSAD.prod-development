@@ -203,7 +203,21 @@ docker compose up -d --build
 docker compose ps                # web — healthy
 ```
 
-Файл `compose.server.yaml` убирает публикацию порта и подключает контейнер к сети `edge` под именем `portfolio`. Остальные переменные из `.env` (`HTTP_PORT`, `HTTP_BIND`, `DOMAIN`) в этом режиме не используются. Профиль `tls` из `compose.yaml` здесь тоже не нужен: TLS обслуживает Caddy из стека edge.
+Файл `compose.server.yaml` отключает встроенный Caddy (профиль `standalone-tls`), убирает публикацию портов и подключает контейнер к сети `edge` под именем `portfolio`. Переменные из `.env` (`HTTP_BIND`, `DOMAIN`) в этом режиме не используются: TLS обслуживает Caddy из стека edge.
+
+### Прямой деплой без сторонних контейнеров
+
+Базовый `compose.yaml` самодостаточен: `web` + собственный Caddy с сертификатами Let's Encrypt. Внешних сетей и сторонних контейнеров (Remnawave, общий edge и т.п.) не требует — шаги 3–6 пропускаются, `COMPOSE_FILE` в `.env` не добавляется:
+
+```bash
+cd /opt/portfolio
+cp .env.example .env    # DOMAIN=qusad-prod.tech; A-запись домена должна указывать на этот сервер
+docker compose up -d --build
+docker compose logs -f caddy    # дождитесь "certificate obtained successfully", выход — Ctrl+C
+curl -sI https://qusad-prod.tech | head -1   # HTTP/2 200
+```
+
+Caddy публикует 80/443 (адрес привязки — `HTTP_BIND`), `web` наружу портов не имеет и доступен только внутри стека. HTTP автоматически редиректится на HTTPS.
 
 Проверка:
 

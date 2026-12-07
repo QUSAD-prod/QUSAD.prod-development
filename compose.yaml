@@ -12,11 +12,24 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    networks:
-      edge:
-        aliases:
-          - portfolio
 
-networks:
-  edge:
-    external: true
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND:-0.0.0.0}:80:80"
+      - "${HTTP_BIND:-0.0.0.0}:443:443"
+      - "${HTTP_BIND:-0.0.0.0}:443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-qusad-prod.tech}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:
