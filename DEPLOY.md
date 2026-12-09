@@ -227,32 +227,46 @@ Caddy публикует 80/443 (адрес привязки — `HTTP_BIND`), `
 curl -sI https://qusad-prod.com | head -1    # HTTP/2 200
 ```
 
-### Расписание РГРТУ (rsreu-rasp-icloud)
-
-Отдельный репозиторий, тот же стек edge: контейнер `rsreu-schedule` подключается
-к сети `edge`, Caddy проксирует `schedule.qusad-prod.com → rsreu-schedule:8080`
-(блок уже есть в `deploy/edge/Caddyfile`). Нужна A-запись `schedule` на IP сервера.
-Ничего дополнительно устанавливать не надо — ни Caddy, ни nginx.
+В этом режиме сеть стека называется `qusad-portfolio_default`. К ней подключается
+расписание РГРТУ (репозиторий `rsreu-rasp-icloud`, `PROXY_NETWORK=qusad-portfolio_default`):
+блок `schedule.qusad-prod.com → rsreu-schedule:8080` уже есть в `deploy/caddy/Caddyfile`.
+Деплой расписания — в его README; после правок Caddyfile:
 
 ```bash
-git clone <репозиторий rsreu-rasp-icloud> /opt/rsreu-schedule
-cd /opt/rsreu-schedule
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+### Расписание РГРТУ (rsreu-rasp-icloud)
+
+Отдельный репозиторий, тот же Caddy: контейнер `rsreu-schedule` подключается
+к сети прокси, Caddy проксирует `schedule.qusad-prod.com → rsreu-schedule:8080`
+(блок уже есть и в `deploy/caddy/Caddyfile`, и в `deploy/edge/Caddyfile`).
+Нужна A-запись `schedule` на IP сервера. Ничего дополнительно устанавливать не надо.
+
+```bash
+git clone <репозиторий rsreu-rasp-icloud> /opt/rsreu-rasp-icloud
+cd /opt/rsreu-rasp-icloud
 cp .env.example .env
 nano .env    # ADMIN_PASSWORD обязательно; PUBLIC_BASE_URL=https://schedule.qusad-prod.com
 docker compose up -d --build
 docker compose ps               # schedule — healthy
 ```
 
-В `.env` уже выставлено `PROXY_NETWORK=edge`, `APP_BASE_PATH=/`, `TRAEFIK_ENABLE=false`.
-Если блок `schedule.qusad-prod.com` в Caddyfile добавляли после запуска edge — перечитайте конфиг без простоя:
+В `.env` уже выставлено `APP_BASE_PATH=/`, `TRAEFIK_ENABLE=false` и сеть прокси:
+`PROXY_NETWORK=qusad-portfolio_default` для standalone-режима (шаг 7) или
+`PROXY_NETWORK=edge`, если поднят общий стек edge (шаг 6).
+Если блок `schedule.qusad-prod.com` в Caddyfile добавляли после запуска Caddy — перечитайте конфиг без простоя:
 
 ```bash
+# standalone:
+cd /opt/QUSAD.prod-development && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+# общий edge:
 cd /opt/edge && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
 Студенты получают календарь на `https://schedule.qusad-prod.com/join` (без пароля),
 админ-панель — `/login` под `ADMIN_PASSWORD`. Данные и ежедневные бэкапы лежат
-в `/opt/rsreu-schedule/data/`. Если расписание не нужно — удалите блок
+в `/opt/rsreu-rasp-icloud/data/`. Если расписание не нужно — удалите блок
 `schedule.qusad-prod.com` из Caddyfile, иначе Caddy будет пытаться выпустить
 для него сертификат.
 
@@ -312,7 +326,7 @@ sudo ufw status verbose
 cd /opt/portfolio && git pull && docker compose up -d --build && docker image prune -f
 
 # расписание РГРТУ
-cd /opt/rsreu-schedule && git pull && docker compose up -d --build && docker image prune -f
+cd /opt/rsreu-rasp-icloud && git pull && docker compose up -d --build && docker image prune -f
 
 # Remnawave (+ страница подписок)
 cd /opt/remnawave && docker compose pull && docker compose up -d
@@ -338,7 +352,7 @@ docker exec remnawave-db pg_dump -U postgres postgres | gzip > /root/remnawave-$
 | --- | --- |
 | Caddy не получает сертификат | `docker logs edge-caddy`. Проверьте A-запись домена (`dig +short qusad-prod.com`) и что 80/443 открыты у хостера. |
 | `qusad-prod.com` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
-| `schedule.qusad-prod.com` отдаёт 502 | Расписание не запущено или не в сети `edge`: `cd /opt/rsreu-schedule && docker compose ps`, `docker network inspect edge`. |
+| `schedule.qusad-prod.com` отдаёт 502 | Расписание не запущено или не в сети прокси: `cd /opt/rsreu-rasp-icloud && docker compose ps`, `docker network inspect qusad-portfolio_default` (или `edge`). |
 | Caddy не получает сертификат для `schedule` | Нет A-записи `schedule.qusad-prod.com` или расписание не деплоилось — удалите блок из Caddyfile и сделайте `caddy reload`. |
 | Caddy не стартует: `network remnawave-network not found` | Сначала запустите Remnawave (шаг 3), потом edge. |
 | `compose.server.yaml`: ошибка про `!reset` | Обновите Docker Compose до 2.24.4+ (`curl -fsSL https://get.docker.com \| sudo sh`). |

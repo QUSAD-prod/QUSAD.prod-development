@@ -2,3 +2,12 @@
 	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy web:8080
 }
+
+# Расписание РГРТУ (репозиторий rsreu-rasp-icloud). Контейнер rsreu-schedule
+# подключается к сети этого стека (qusad-portfolio_default).
+# Нужна A-запись schedule.qusad-prod.com на IP сервера; если сервис не деплоился —
+# удалите блок, иначе Caddy будет безуспешно запрашивать для него сертификат.
+schedule.qusad-prod.com {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy rsreu-schedule:8080
+}
