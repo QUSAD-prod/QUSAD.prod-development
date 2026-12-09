@@ -5,7 +5,7 @@ import '../shared/page.css';
 import './not-found.css';
 import { reducedMotion, sleep, type } from '../shared/typewriter';
 
-const MAIN_HOST = 'qusad-prod.tech';
+const MAIN_HOST = 'qusad-prod.com';
 
 const strings = {
   ru: {

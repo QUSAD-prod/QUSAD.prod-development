@@ -1,12 +1,12 @@
 # Деплой на VPS рядом с Remnawave
 
-Пошаговая инструкция: портфолио открыто всем на `qusad-prod.tech`, а панель Remnawave доступна только из вашей сети Tailscale.
+Пошаговая инструкция: портфолио открыто всем на `qusad-prod.com`, а панель Remnawave доступна только из вашей сети Tailscale.
 
 ## Как это устроено
 
 ```text
 Интернет ──► :80 / :443  Caddy (стек /opt/edge)
-               ├─ qusad-prod.tech   → контейнер портфолио   (сеть edge)
+               ├─ qusad-prod.com   → контейнер портфолио   (сеть edge)
                └─ sub.example.com   → страница подписок     (сеть remnawave-network)
 
 Tailnet  ──► https://vps.tailXXXX.ts.net  →  tailscale serve  →  127.0.0.1:3000  →  панель Remnawave
@@ -34,8 +34,8 @@ Tailnet  ──► https://vps.tailXXXX.ts.net  →  tailscale serve  →  127.0
 
 - VPS на Ubuntu 22.04/24.04 или Debian 12 с root или sudo.
 - DNS-записи, указывающие на публичный IP сервера:
-  - `A` для `qusad-prod.tech`, а также `AAAA`, если у сервера есть IPv6;
-  - `A` для поддомена подписок, если он нужен. Это может быть любой ваш домен, не обязательно `qusad-prod.tech`.
+  - `A` для `qusad-prod.com`, а также `AAAA`, если у сервера есть IPv6;
+  - `A` для поддомена подписок, если он нужен. Это может быть любой ваш домен, не обязательно `qusad-prod.com`.
 - Аккаунт Tailscale. В [админке](https://login.tailscale.com/admin/dns) на вкладке **DNS** включите **MagicDNS** и **HTTPS Certificates**.
 - Входящие 80/tcp, 443/tcp и 443/udp, открытые у хостинг-провайдера (security group или firewall в панели хостера), если он у вас есть.
 
@@ -183,7 +183,7 @@ nano Caddyfile
 
 В `Caddyfile`:
 
-- блок `qusad-prod.tech` оставьте как есть;
+- блок `qusad-prod.com` оставьте как есть;
 - в блоке `sub.example.com` замените домен на свой. Если шаг 5 пропустили, удалите блок целиком: иначе Caddy будет безуспешно пытаться выпустить для него сертификат.
 
 ```bash
@@ -191,7 +191,7 @@ docker compose up -d
 docker compose logs -f caddy     # дождитесь "certificate obtained successfully", выход — Ctrl+C
 ```
 
-Пока портфолио не запущено, `qusad-prod.tech` будет отдавать 502. Это нормально.
+Пока портфолио не запущено, `qusad-prod.com` будет отдавать 502. Это нормально.
 
 ## 7. Портфолио
 
@@ -211,10 +211,10 @@ docker compose ps                # web — healthy
 
 ```bash
 cd /opt/portfolio
-cp .env.example .env    # DOMAIN=qusad-prod.tech; A-запись домена должна указывать на этот сервер
+cp .env.example .env    # DOMAIN=qusad-prod.com; A-запись домена должна указывать на этот сервер
 docker compose up -d --build
 docker compose logs -f caddy    # дождитесь "certificate obtained successfully", выход — Ctrl+C
-curl -sI https://qusad-prod.tech | head -1   # HTTP/2 200
+curl -sI https://qusad-prod.com | head -1   # HTTP/2 200
 ```
 
 Caddy публикует 80/443 (адрес привязки — `HTTP_BIND`), `web` наружу портов не имеет и доступен только внутри стека. HTTP автоматически редиректится на HTTPS.
@@ -222,7 +222,7 @@ Caddy публикует 80/443 (адрес привязки — `HTTP_BIND`), `
 Проверка:
 
 ```bash
-curl -sI https://qusad-prod.tech | head -1    # HTTP/2 200
+curl -sI https://qusad-prod.com | head -1    # HTTP/2 200
 ```
 
 ## 8. Firewall
@@ -264,7 +264,7 @@ sudo ufw status verbose
 
 С телефона **без** Tailscale, через мобильный интернет:
 
-- [ ] `https://qusad-prod.tech` открывается, замок в адресной строке есть.
+- [ ] `https://qusad-prod.com` открывается, замок в адресной строке есть.
 - [ ] `https://vps.tailXXXX.ts.net` не открывается (имя не разрешается).
 - [ ] `http://<IP сервера>:3000` не открывается.
 - [ ] Ссылка на подписку `https://sub.example.com/<shortUuid>` открывается (если делали шаг 5).
@@ -302,8 +302,8 @@ docker exec remnawave-db pg_dump -U postgres postgres | gzip > /root/remnawave-$
 
 | Симптом | Куда смотреть |
 | --- | --- |
-| Caddy не получает сертификат | `docker logs edge-caddy`. Проверьте A-запись домена (`dig +short qusad-prod.tech`) и что 80/443 открыты у хостера. |
-| `qusad-prod.tech` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
+| Caddy не получает сертификат | `docker logs edge-caddy`. Проверьте A-запись домена (`dig +short qusad-prod.com`) и что 80/443 открыты у хостера. |
+| `qusad-prod.com` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
 | Caddy не стартует: `network remnawave-network not found` | Сначала запустите Remnawave (шаг 3), потом edge. |
 | `compose.server.yaml`: ошибка про `!reset` | Обновите Docker Compose до 2.24.4+ (`curl -fsSL https://get.docker.com \| sudo sh`). |
 | Браузер: «не удаётся найти сервер» для `*.ts.net` | Адрес должен быть ровно `<машина>.<tailnet>.ts.net`: поддомены вида `panel.<машина>…` MagicDNS не поддерживает. Устройство должно быть подключено к Tailscale. Чтобы получить адрес `panel.<tailnet>.ts.net`, переименуйте машину в `panel` в админке, затем выполните `sudo tailscale serve reset` и снова шаг 4. |

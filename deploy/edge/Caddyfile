@@ -1,9 +1,9 @@
-qusad-prod.tech {
+qusad-prod.com {
         header Strict-Transport-Security "max-age=31536000"
         reverse_proxy portfolio:8080
 }
 
-reg.qusad-prod.tech {
+reg.qusad-prod.com {
         encode
         header Strict-Transport-Security "max-age=31536000"
 
