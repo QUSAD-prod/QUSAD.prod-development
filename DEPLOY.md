@@ -248,6 +248,7 @@ git clone <репозиторий rsreu-rasp-icloud> /opt/rsreu-rasp-icloud
 cd /opt/rsreu-rasp-icloud
 cp .env.example .env
 nano .env    # ADMIN_PASSWORD обязательно; PUBLIC_BASE_URL=https://schedule.qusad-prod.com
+mkdir -p data && chown 1000:1000 data   # контейнер работает под 1000:1000
 docker compose up -d --build
 docker compose ps               # schedule — healthy
 ```
@@ -353,6 +354,7 @@ docker exec remnawave-db pg_dump -U postgres postgres | gzip > /root/remnawave-$
 | Caddy не получает сертификат | `docker logs edge-caddy`. Проверьте A-запись домена (`dig +short qusad-prod.com`) и что 80/443 открыты у хостера. |
 | `qusad-prod.com` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
 | `schedule.qusad-prod.com` отдаёт 502 | Расписание не запущено или не в сети прокси: `cd /opt/rsreu-rasp-icloud && docker compose ps`, `docker network inspect qusad-portfolio_default` (или `edge`). |
+| `rsreu-schedule` в Restarting (1) | `docker compose logs --tail=20 schedule`. Частое: `data/` принадлежит root — `chown -R 1000:1000 data`; или пустой `ADMIN_PASSWORD` в `.env`. |
 | Caddy не получает сертификат для `schedule` | Нет A-записи `schedule.qusad-prod.com` или расписание не деплоилось — удалите блок из Caddyfile и сделайте `caddy reload`. |
 | Caddy не стартует: `network remnawave-network not found` | Сначала запустите Remnawave (шаг 3), потом edge. |
 | `compose.server.yaml`: ошибка про `!reset` | Обновите Docker Compose до 2.24.4+ (`curl -fsSL https://get.docker.com \| sudo sh`). |
