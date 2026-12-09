@@ -6,8 +6,9 @@
 
 ```text
 Интернет ──► :80 / :443  Caddy (стек /opt/edge)
-               ├─ qusad-prod.com   → контейнер портфолио   (сеть edge)
-               └─ sub.example.com   → страница подписок     (сеть remnawave-network)
+               ├─ qusad-prod.com          → контейнер портфолио   (сеть edge)
+               ├─ schedule.qusad-prod.com → расписание РГРТУ      (сеть edge)
+               └─ sub.example.com          → страница подписок     (сеть remnawave-network)
 
 Tailnet  ──► https://vps.tailXXXX.ts.net  →  tailscale serve  →  127.0.0.1:3000  →  панель Remnawave
 ```
@@ -35,6 +36,7 @@ Tailnet  ──► https://vps.tailXXXX.ts.net  →  tailscale serve  →  127.0
 - VPS на Ubuntu 22.04/24.04 или Debian 12 с root или sudo.
 - DNS-записи, указывающие на публичный IP сервера:
   - `A` для `qusad-prod.com`, а также `AAAA`, если у сервера есть IPv6;
+  - `A` для `schedule.qusad-prod.com` (расписание РГРТУ, шаг 7);
   - `A` для поддомена подписок, если он нужен. Это может быть любой ваш домен, не обязательно `qusad-prod.com`.
 - Аккаунт Tailscale. В [админке](https://login.tailscale.com/admin/dns) на вкладке **DNS** включите **MagicDNS** и **HTTPS Certificates**.
 - Входящие 80/tcp, 443/tcp и 443/udp, открытые у хостинг-провайдера (security group или firewall в панели хостера), если он у вас есть.
@@ -225,6 +227,35 @@ Caddy публикует 80/443 (адрес привязки — `HTTP_BIND`), `
 curl -sI https://qusad-prod.com | head -1    # HTTP/2 200
 ```
 
+### Расписание РГРТУ (rsreu-rasp-icloud)
+
+Отдельный репозиторий, тот же стек edge: контейнер `rsreu-schedule` подключается
+к сети `edge`, Caddy проксирует `schedule.qusad-prod.com → rsreu-schedule:8080`
+(блок уже есть в `deploy/edge/Caddyfile`). Нужна A-запись `schedule` на IP сервера.
+Ничего дополнительно устанавливать не надо — ни Caddy, ни nginx.
+
+```bash
+git clone <репозиторий rsreu-rasp-icloud> /opt/rsreu-schedule
+cd /opt/rsreu-schedule
+cp .env.example .env
+nano .env    # ADMIN_PASSWORD обязательно; PUBLIC_BASE_URL=https://schedule.qusad-prod.com
+docker compose up -d --build
+docker compose ps               # schedule — healthy
+```
+
+В `.env` уже выставлено `PROXY_NETWORK=edge`, `APP_BASE_PATH=/`, `TRAEFIK_ENABLE=false`.
+Если блок `schedule.qusad-prod.com` в Caddyfile добавляли после запуска edge — перечитайте конфиг без простоя:
+
+```bash
+cd /opt/edge && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+Студенты получают календарь на `https://schedule.qusad-prod.com/join` (без пароля),
+админ-панель — `/login` под `ADMIN_PASSWORD`. Данные и ежедневные бэкапы лежат
+в `/opt/rsreu-schedule/data/`. Если расписание не нужно — удалите блок
+`schedule.qusad-prod.com` из Caddyfile, иначе Caddy будет пытаться выпустить
+для него сертификат.
+
 ## 8. Firewall
 
 Делайте это **только после того, как проверили вход через Tailscale SSH (шаг 2)**.
@@ -280,6 +311,9 @@ sudo ufw status verbose
 # портфолио
 cd /opt/portfolio && git pull && docker compose up -d --build && docker image prune -f
 
+# расписание РГРТУ
+cd /opt/rsreu-schedule && git pull && docker compose up -d --build && docker image prune -f
+
 # Remnawave (+ страница подписок)
 cd /opt/remnawave && docker compose pull && docker compose up -d
 cd /opt/remnawave/subscription && docker compose pull && docker compose up -d
@@ -304,6 +338,8 @@ docker exec remnawave-db pg_dump -U postgres postgres | gzip > /root/remnawave-$
 | --- | --- |
 | Caddy не получает сертификат | `docker logs edge-caddy`. Проверьте A-запись домена (`dig +short qusad-prod.com`) и что 80/443 открыты у хостера. |
 | `qusad-prod.com` отдаёт 502 | Портфолио не запущено или не в сети `edge`: `cd /opt/portfolio && docker compose ps`, `docker network inspect edge`. |
+| `schedule.qusad-prod.com` отдаёт 502 | Расписание не запущено или не в сети `edge`: `cd /opt/rsreu-schedule && docker compose ps`, `docker network inspect edge`. |
+| Caddy не получает сертификат для `schedule` | Нет A-записи `schedule.qusad-prod.com` или расписание не деплоилось — удалите блок из Caddyfile и сделайте `caddy reload`. |
 | Caddy не стартует: `network remnawave-network not found` | Сначала запустите Remnawave (шаг 3), потом edge. |
 | `compose.server.yaml`: ошибка про `!reset` | Обновите Docker Compose до 2.24.4+ (`curl -fsSL https://get.docker.com \| sudo sh`). |
 | Браузер: «не удаётся найти сервер» для `*.ts.net` | Адрес должен быть ровно `<машина>.<tailnet>.ts.net`: поддомены вида `panel.<машина>…` MagicDNS не поддерживает. Устройство должно быть подключено к Tailscale. Чтобы получить адрес `panel.<tailnet>.ts.net`, переименуйте машину в `panel` в админке, затем выполните `sudo tailscale serve reset` и снова шаг 4. |

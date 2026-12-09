@@ -3,6 +3,13 @@ qusad-prod.com {
         reverse_proxy portfolio:8080
 }
 
+# Расписание РГРТУ (репозиторий rsreu-rasp-icloud, контейнер rsreu-schedule в сети edge).
+# Нужна A-запись schedule.qusad-prod.com на IP этого сервера.
+schedule.qusad-prod.com {
+        header Strict-Transport-Security "max-age=31536000"
+        reverse_proxy rsreu-schedule:8080
+}
+
 reg.qusad-prod.com {
         encode
         header Strict-Transport-Security "max-age=31536000"
