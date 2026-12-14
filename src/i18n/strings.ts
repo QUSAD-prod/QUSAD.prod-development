@@ -2,12 +2,12 @@ import type { Localized } from '../types';
 
 export const strings = {
   'meta.title': {
-    ru: 'Дмитрий Островский — Flutter-разработчик | QUSAD.prod',
-    en: 'Dmitry Ostrovsky — Flutter Developer | QUSAD.prod',
+    ru: 'Дмитрий Островский — фулстек-разработчик | QUSAD.prod',
+    en: 'Dmitry Ostrovsky — Full-Stack Developer | QUSAD.prod',
   },
   'meta.description': {
-    ru: 'Портфолио Flutter-разработчика: кроссплатформенные приложения для Android и iOS — fintech, VPN, игры. Проекты, опыт работы и контакты.',
-    en: 'Flutter developer portfolio: cross-platform Android & iOS apps — fintech, VPN, games. Projects, work experience and contacts.',
+    ru: 'Разработка сайтов, мобильных приложений и API. Проекты Дмитрия Островского, опыт работы и контакты.',
+    en: 'Websites, mobile apps and APIs by Dmitry Ostrovsky. Selected projects, work experience and contact details.',
   },
 
   'nav.label': { ru: 'Основная навигация', en: 'Main navigation' },
@@ -15,6 +15,7 @@ export const strings = {
   'nav.about': { ru: 'Обо мне', en: 'About' },
   'nav.skills': { ru: 'Стек', en: 'Stack' },
   'nav.projects': { ru: 'Проекты', en: 'Projects' },
+  'nav.articles': { ru: 'Статьи', en: 'Articles' },
   'nav.experience': { ru: 'Опыт', en: 'Experience' },
   'nav.education': { ru: 'Образование', en: 'Education' },
   'nav.contact': { ru: 'Контакты', en: 'Contact' },
@@ -29,9 +30,13 @@ export const strings = {
   'theme.light': { ru: 'Светлая', en: 'Light' },
   'theme.dark': { ru: 'Тёмная', en: 'Dark' },
 
+  'hero.line1': { ru: 'Сайты,', en: 'Websites,' },
+  'hero.line2': { ru: 'приложения', en: 'mobile apps' },
+  'hero.line3': { ru: 'и API.', en: 'and APIs.' },
+  'hero.jumpSkip': { ru: 'Пропустить полёт', en: 'Skip flight' },
+  'hero.work': { ru: 'Смотреть работы', en: 'Explore projects' },
   'hero.telegram': { ru: 'Написать в Telegram', en: 'Message on Telegram' },
   'hero.resume': { ru: 'Резюме (PDF)', en: 'Resume (PDF)' },
-  'hero.platforms': { ru: 'Android · iOS', en: 'Android · iOS' },
 
   'about.title': { ru: 'Обо мне', en: 'About me' },
   'about.age': { ru: 'Возраст', en: 'Age' },
@@ -41,25 +46,69 @@ export const strings = {
 
   'skills.title': { ru: 'Технологии', en: 'Tech stack' },
   'skills.lead': {
-    ru: 'Языки и платформы, с которыми работаю, и библиотеки Flutter-экосистемы из реальных проектов.',
-    en: 'Languages and platforms I work with, plus Flutter ecosystem libraries from real projects.',
+    ru: 'Языки, платформы и библиотеки, которые я использую в проектах.',
+    en: 'Languages, platforms and libraries I use in my projects.',
   },
   'skills.languages': { ru: 'Языки и платформы', en: 'Languages & platforms' },
-  'skills.ecosystem': { ru: 'Flutter-экосистема', en: 'Flutter ecosystem' },
+  'skills.ecosystem': { ru: 'Технологии в проектах', en: 'Project technologies' },
   'skills.ecosystemHint': {
-    ru: 'Число — в скольких проектах из портфолио использовалось',
-    en: 'Number — how many portfolio projects used it',
+    ru: 'В скольких проектах я использовал каждую технологию',
+    en: 'How many projects used each technology',
   },
 
+  'articles.metaTitle': { ru: 'Статьи о разработке | QUSAD.prod', en: 'Development articles | QUSAD.prod' },
+  'articles.lead': {
+    ru: 'Статьи о веб-разработке, мобильных приложениях и API. Примеры из проектов Дмитрия Островского и ссылки на первоисточники.',
+    en: 'Web, mobile and API engineering articles with examples from Dmitry Ostrovsky’s projects and links to the originals.',
+  },
+  'race.metaTitle': {
+    ru: 'Гонка запросов в расписании: интерактивный разбор | QUSAD.prod',
+    en: 'A request race in a timetable: interactive case study | QUSAD.prod',
+  },
+  'race.lead': {
+    ru: 'Переключите месяц и сравните две версии календаря. Разбор ошибки в «Расписании радика»: почему запоздавший ответ подменял данные и как отсеивать устаревшие ответы.',
+    en: 'Switch months and compare two calendar versions. See how a late response replaced the selected timetable and how to discard stale results.',
+  },
+  'race.teaser': { ru: 'Интерактивный кейс / 01', en: 'Interactive case / 01' },
+  'race.title': { ru: 'Сломай мой проект', en: 'Break my project' },
+  'race.challenge': {
+    ru: 'Смени месяц быстрее, чем ответит сервер. Сравни календарь до и после исправления.',
+    en: 'Switch months faster than the server replies. Compare the calendar before and after the fix.',
+  },
+
+  'articles.featured': { ru: 'На практике', en: 'In practice' },
+  'articles.related': { ru: 'Открыть проект', en: 'View project' },
+  'articles.original': { ru: 'Читать в', en: 'Read on' },
+  'articles.feed': { ru: 'Из других источников', en: 'From the web' },
+  'articles.demo': { ru: 'Пример подборки', en: 'Sample selection' },
+  'articles.snapshot': { ru: 'Снимок лент от', en: 'Feed snapshot from' },
+  'articles.filter': { ru: 'Фильтр по источнику', en: 'Filter by source' },
+  'articles.all': { ru: 'Все', en: 'All' },
+  'articles.search': { ru: 'Поиск по статьям', en: 'Search articles' },
+  'articles.count': { ru: 'Найдено:', en: 'Results:' },
+  'articles.empty': { ru: 'Совпадений нет', en: 'No matches' },
+  'articles.reset': { ru: 'Сбросить фильтры', en: 'Clear filters' },
+
+  'projects.scale': { ru: 'Масштаб проектов', en: 'Projects in numbers' },
+  'projects.exampleScreens': { ru: 'Экраны приложения-примера', en: 'Example app screens' },
+  'projects.select': { ru: 'Перейти к избранному проекту', en: 'Jump to a selected project' },
+  'projects.show': { ru: 'Показать', en: 'Show' },
+  'projects.scroll': { ru: 'Прокручивай страницу', en: 'Scroll to browse' },
+  'projects.featured': { ru: 'Избранные проекты', en: 'Selected projects' },
+  'projects.viewAll': { ru: 'Все проекты', en: 'All projects' },
+  'projects.metaTitle': {
+    ru: 'Проекты Дмитрия Островского | QUSAD.prod',
+    en: 'Projects by Dmitry Ostrovsky | QUSAD.prod',
+  },
   'projects.title': { ru: 'Проекты', en: 'Projects' },
   'projects.lead': {
-    ru: 'От первых фриланс-приложений до MMORPG и fintech. Откройте карточку — внутри задачи, решения и ссылки.',
-    en: 'From first freelance apps to an MMORPG and fintech. Open a card to see challenges, solutions and links.',
+    ru: 'Корпоративные сайты, приложения для Android и iOS и открытые библиотеки. Задачи, технические решения и ссылки на проекты.',
+    en: 'Corporate websites, mobile apps and open-source packages. Explore technical decisions, project details and links.',
   },
   'projects.filter': { ru: 'Фильтр по году', en: 'Filter by year' },
   'projects.all': { ru: 'Все', en: 'All' },
   'projects.technical': { ru: 'Технические решения', en: 'Technical solutions' },
-  'projects.impact': { ru: 'Влияние проекта', en: 'Project impact' },
+  'projects.impact': { ru: 'Результат', en: 'Project impact' },
   'projects.technologies': { ru: 'Технологии', en: 'Technologies' },
   'projects.links': { ru: 'Ссылки', en: 'Links' },
   'projects.close': { ru: 'Закрыть', en: 'Close' },
@@ -78,15 +127,18 @@ export const strings = {
   'education.title': { ru: 'Образование и достижения', en: 'Education & achievements' },
   'education.certificate': { ru: 'Сертификат №', en: 'Certificate No.' },
 
-  'contact.title': { ru: 'Есть проект? Давайте обсудим', en: "Have a project in mind? Let's talk" },
+  'contact.title': { ru: 'Есть проект?', en: 'Have a project in mind?' },
+  'contact.invite': { ru: 'Давайте обсудим', en: "Let's talk" },
   'contact.text': {
-    ru: 'Быстрее всего отвечаю в Telegram. Для подробного брифа подойдёт почта.',
-    en: 'Telegram is the fastest way to reach me. Email works great for detailed briefs.',
+    ru: 'Опишите задачу, сроки и то, что уже готово. Напишите в Telegram или пришлите бриф на почту.',
+    en: 'Tell me what you need, your timeline and what’s already in place. Message me on Telegram or email a brief.',
   },
   'contact.copy': { ru: 'Скопировать email', en: 'Copy email' },
   'contact.copied': { ru: 'Email скопирован', en: 'Email copied' },
 
   'footer.built': { ru: 'Сделано на React + TypeScript', en: 'Built with React + TypeScript' },
+  'footer.noMotion': { ru: 'Без анимаций', en: 'Disable animations' },
+  'footer.replayJump': { ru: 'Повторить гиперпрыжок', en: 'Replay the hyperspace jump' },
   'footer.top': { ru: 'Наверх', en: 'Back to top' },
 } satisfies Record<string, Localized>;
 

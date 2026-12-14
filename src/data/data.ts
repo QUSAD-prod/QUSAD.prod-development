@@ -1,17 +1,18 @@
 import type { SiteData } from '../types';
-import airportBoardIcon from '@/assets/images/projects/airport-board.png';
-import blablacarLikeIcon from '@/assets/images/projects/blablacar-like.png';
-import chatgptClientIcon from '@/assets/images/projects/chatgpt-client.png';
-import cryptoTerminalIcon from '@/assets/images/projects/crypto-terminal.png';
-import diarySchoolIcon from '@/assets/images/projects/diary-school.png';
-import grandMobileIcon from '@/assets/images/projects/grand-mobile.png';
-import nftGameIcon from '@/assets/images/projects/nft-game.png';
-import quizGamesIcon from '@/assets/images/projects/quiz-games.png';
-import referenceBooksIcon from '@/assets/images/projects/reference-books.png';
-import sleepyAlarmIcon from '@/assets/images/projects/sleepy-alarm.png';
-import weatherAppIcon from '@/assets/images/projects/weather-app.png';
-import monetrixIcon from '@/assets/images/projects/monetrix.png';
-import reserveIcon from '@/assets/images/projects/reserve.png';
+import airportBoardIcon from '@/assets/images/projects/airport-board.webp';
+import blablacarLikeIcon from '@/assets/images/projects/blablacar-like.webp';
+import chatgptClientIcon from '@/assets/images/projects/chatgpt-client.webp';
+import cryptoTerminalIcon from '@/assets/images/projects/crypto-terminal.webp';
+import diarySchoolIcon from '@/assets/images/projects/diary-school.webp';
+import grandMobileIcon from '@/assets/images/projects/grand-mobile.webp';
+import nftGameIcon from '@/assets/images/projects/nft-game.webp';
+import quizGamesIcon from '@/assets/images/projects/quiz-games.webp';
+import referenceBooksIcon from '@/assets/images/projects/reference-books.webp';
+import sleepyAlarmIcon from '@/assets/images/projects/sleepy-alarm.webp';
+import weatherAppIcon from '@/assets/images/projects/weather-app.webp';
+import monetrixIcon from '@/assets/images/projects/monetrix.webp';
+import intelleraIcon from '@/assets/images/projects/intellera.png';
+import reserveIcon from '@/assets/images/projects/reserve.webp';
 
 export const siteData: SiteData = {
   personalInfo: {
@@ -21,12 +22,12 @@ export const siteData: SiteData = {
       en: 'Dmitry Ostrovsky',
     },
     position: {
-      ru: 'Middle Flutter Developer',
-      en: 'Middle Flutter Developer',
+      ru: 'Фулстек-разработчик',
+      en: 'Full-stack developer',
     },
     tagline: {
-      ru: 'Проектирую и запускаю кроссплатформенные приложения для Android и iOS — от архитектуры до публикации в сторах.',
-      en: 'I design and ship cross-platform Android & iOS apps — from architecture to store release.',
+      ru: 'Проектирую архитектуру, пишу серверную часть и интерфейсы. Довожу продукты до запуска в вебе, App Store и Google Play.',
+      en: 'I design the architecture, build the backend and interfaces, and ship products to the web, App Store and Google Play.',
     },
     email: 'qusad.prod@gmail.com',
     telegram: '@prodbyqusad',
@@ -44,61 +45,68 @@ export const siteData: SiteData = {
       en: 'Ryazan',
     },
     summary: {
-      ru: 'Flutter разработчик, специализируюсь на создании кроссплатформенных мобильных приложений для Android и iOS. Разрабатываю приложения с нуля: от проектирования архитектуры до публикации в магазинах. Имею опыт работы над fintech приложениями, VPN сервисами, игровыми проектами и различными мобильными решениями. Работаю с нативными API платформ, интегрирую сторонние сервисы, проектирую пользовательские интерфейсы и управляю разработкой.',
-      en: 'Flutter developer specializing in cross-platform mobile application development for Android and iOS. Develop applications from scratch: from architecture design to app store publication. Have experience working on fintech applications, VPN services, game projects, and various mobile solutions. Work with native platform APIs, integrate third-party services, design user interfaces, and manage development.',
+      ru: 'С 2021 года разрабатываю мобильные приложения и веб-сервисы. Для Intellera создал корпоративный сайт и запустил Reserve VPN. В Grand Mobile работал над переносом игрового движка на Flutter. Для других разработчиков выпустил открытый пакет sing_box.',
+      en: 'I’ve built mobile apps and web services since 2021. I created Intellera’s website and launched Reserve VPN. At Grand Mobile, I helped port the game engine to Flutter. I also published sing_box, an open-source plugin for Flutter developers.',
     },
   },
   highlights: [
     {
+      projectId: 'grand-mobile-game',
       value: '10M+',
       label: { ru: 'загрузок у Grand Mobile', en: 'Grand Mobile downloads' },
     },
     {
-      value: '1300+',
+      projectId: 'reserve-vpn',
+      value: '1 300+',
       label: { ru: 'пользователей Reserve VPN в день релиза', en: 'Reserve VPN users on launch day' },
     },
   ],
   advantages: [
     {
-      id: 'reliability',
-      title: { ru: 'Надежность', en: 'Reliability' },
+      id: 'architecture',
+      title: { ru: 'Архитектура и API', en: 'Architecture and APIs' },
       description: {
-        ru: 'Соблюдаю сроки, ответственно подхожу к каждому проекту. Гарантирую качественный код и стабильную работу приложений.',
-        en: 'I meet deadlines and approach each project responsibly. I guarantee quality code and stable application performance.',
+        ru: 'Определяю, какие данные нужны интерфейсу, проектирую API и интегрирую платежи, авторизацию и сторонние сервисы.',
+        en: 'I model the data each interface needs, design APIs and integrate payments, authentication and external services.',
       },
     },
     {
-      id: 'transparency',
-      title: { ru: 'Прозрачность', en: 'Transparency' },
+      id: 'interfaces',
+      title: { ru: 'Веб и мобильные приложения', en: 'Web and mobile apps' },
       description: {
-        ru: 'Все этапы разработки видны от идеи до релиза. Чистый код, понятная архитектура и полная отчетность по проекту.',
-        en: 'All development stages are visible from idea to release. Clean code, clear architecture, and full project reporting.',
+        ru: 'Собираю адаптивные сайты на React и приложения на Flutter. Для доступа к системным функциям пишу нативный код на Swift и Kotlin.',
+        en: 'I build responsive sites with React and mobile apps with Flutter. I use Swift and Kotlin for platform-specific features.',
       },
     },
     {
-      id: 'product-focus',
-      title: { ru: 'Фокус на продукт', en: 'Product Focus' },
+      id: 'release',
+      title: { ru: 'Выпуск и поддержка', en: 'Release and maintenance' },
       description: {
-        ru: 'Приоритет на UX, производительность и масштабируемость. Создаю решения, которые приносят реальную пользу пользователям.',
-        en: 'Priority on UX, performance, and scalability. I create solutions that bring real value to users.',
+        ru: 'Готовлю приложения к публикации в App Store и Google Play, настраиваю развёртывание веб-сервисов и выпускаю обновления.',
+        en: 'I prepare apps for the App Store and Google Play, set up web deployments and ship updates.',
       },
     },
   ],
   skills: [
     {
-      id: 'mobile',
-      title: { ru: 'Мобильная разработка', en: 'Mobile' },
-      items: ['Dart/Flutter', 'Swift', 'Kotlin', 'Java', 'Adapty SDK'],
-    },
-    {
       id: 'web',
-      title: { ru: 'Веб', en: 'Web' },
-      items: ['React', 'TypeScript', 'JavaScript', 'HTML/CSS'],
+      title: { ru: 'Веб-разработка', en: 'Web development' },
+      items: ['React', 'TypeScript', 'JavaScript', 'Sass', 'WebGL', 'GSAP'],
     },
     {
       id: 'backend',
-      title: { ru: 'Бэкенд и инструменты', en: 'Backend & tools' },
-      items: ['Go', 'Python', 'Firebase', 'REST API', 'Docker', 'Git'],
+      title: { ru: 'Серверная часть и API', en: 'Backend and APIs' },
+      items: ['Go', 'Python', 'Firebase', 'REST API', 'GraphQL'],
+    },
+    {
+      id: 'mobile',
+      title: { ru: 'Мобильная разработка', en: 'Mobile development' },
+      items: ['Flutter', 'Dart', 'Swift', 'Kotlin', 'Java', 'Adapty SDK'],
+    },
+    {
+      id: 'tools',
+      title: { ru: 'Сборка и инфраструктура', en: 'Build and infrastructure' },
+      items: ['Vite', 'Docker', 'Nginx', 'Caddy', 'Git'],
     },
     {
       id: 'other',
@@ -694,11 +702,12 @@ export const siteData: SiteData = {
       start: '2025-11',
       end: '2026-10',
       description: {
-        ru: 'Полная разработка мультиплатформенного VPN приложения Reserve VPN для Android и iOS с нуля. Самостоятельное проектирование архитектуры, выбор протокола XRAY core, продумывание пользовательских взаимодействий и минималистичного интерфейса. Управление разработкой, выбор стратегических локаций для VPN серверов, интеграция с нативными системными API, разработка системы подписок и обеспечение безопасности данных. Приложение получило более 1300 пользователей за первый день релиза в App Store без вложений в рекламу.',
-        en: 'Full development of cross-platform VPN application Reserve VPN for Android and iOS from scratch. Independent architecture design, XRAY core protocol selection, user interaction design and minimalist interface development. Development management, strategic VPN server location selection, native system API integration, subscription system development and data security. The application received over 1300 users on the first day of App Store release without advertising investments.',
+        ru: 'Для Intellera разработал корпоративный сайт и Reserve VPN для Android и iOS. Отвечал за архитектуру приложения, интеграцию сетевого ядра и подписок. В первый день после публикации в App Store приложение привлекло более 1 300 пользователей.',
+        en: 'I built Intellera’s website and Reserve VPN for Android and iOS. I designed the app architecture and integrated the networking core and subscriptions. Reserve VPN reached over 1,300 users on its first day in the App Store.',
       },
       responsibilities: {
         ru: [
+          'Разработка сайта Intellera и лендинга Reserve VPN на React',
           'Полная разработка мобильного приложения для Android и iOS с нуля',
           'Самостоятельное проектирование архитектуры приложения и выбор технологического стека',
           'Выбор и интеграция протокола XRAY core для VPN подключений',
@@ -709,6 +718,7 @@ export const siteData: SiteData = {
           'Оптимизация производительности для обеспечения стабильного VPN соединения',
         ],
         en: [
+          'Built the Intellera website and Reserve VPN landing page in React',
           'Full mobile application development for Android and iOS from scratch',
           'Independent application architecture design and technology stack selection',
           'XRAY core protocol selection and integration for VPN connections',
@@ -719,8 +729,28 @@ export const siteData: SiteData = {
           'Performance optimization to ensure stable VPN connection',
         ],
       },
-      techStack: ['Flutter', 'Dart', 'GoRouter', 'Firebase', 'GetIt', 'Bloc', 'GoogleSignIn', 'Slang', 'Talker', 'Hive', 'Dio', 'FlutterVless', 'UrlLauncher', 'SignInWithApple', 'VpnConnectionDetector', 'REST API'],
+      techStack: ['Flutter', 'Dart', 'React', 'Vite', 'i18next', 'GoRouter', 'Firebase', 'GetIt', 'Bloc', 'GoogleSignIn', 'Slang', 'Talker', 'Hive', 'Dio', 'FlutterVless', 'UrlLauncher', 'SignInWithApple', 'VpnConnectionDetector', 'REST API'],
       projects: [
+        {
+          id: 'intellera-online',
+          icon: intelleraIcon,
+          title: { ru: 'intellera.online - Корпоративный сайт', en: 'intellera.online - Company website' },
+          description: {
+            ru: 'Двуязычный сайт Intellera с каталогом продуктов и отдельным лендингом Reserve VPN.',
+            en: 'Intellera’s bilingual corporate site with a product catalogue and a dedicated Reserve VPN landing page.',
+          },
+          detailedDescription: {
+            ru: 'Разработал для Intellera LLC сайт на русском и английском языках. На странице Reserve VPN пользователи могут выбрать версию приложения для своей платформы, найти ответы на частые вопросы и открыть документы для App Store или Google Play.',
+            en: 'I built a Russian and English website for Intellera LLC. The Reserve VPN page helps visitors find the app for their platform, get answers to common questions and read the appropriate App Store or Google Play documents.',
+          },
+          technicalChallenges: {
+            ru: 'Связал выбор языка с адресом страницы через React Router и i18next. При смене языка пользователь остаётся на том же документе. Настроил перенаправления со старых адресов и загрузку страниц продуктов и документов по мере необходимости.',
+            en: 'I used React Router and i18next to keep the current page and document in sync with the selected language. I added redirects for legacy URLs and lazy loading for product pages and documents.',
+          },
+          technologies: ['React', 'Vite', 'i18next', 'React Router', 'JavaScript', 'CSS', 'Markdown'],
+          links: [{ label: 'intellera.online', url: 'https://intellera.online/' }],
+          year: 2026,
+        },
         {
           id: 'reserve-vpn',
           icon: reserveIcon,

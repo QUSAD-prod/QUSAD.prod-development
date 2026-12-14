@@ -1,0 +1,4 @@
+[
+  { "name": "web.dev", "url": "https://web.dev/static/blog/feed.xml" },
+  { "name": "Go Blog", "url": "https://go.dev/blog/feed.atom" }
+]

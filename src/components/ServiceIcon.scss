@@ -1,0 +1,20 @@
+@use '@/styles/tools' as ui;
+
+.service-icon {
+  @include ui.square(clamp(46px, 4vw, 64px));
+  stroke: var(--metal-edge);
+  stroke-linejoin: round;
+  stroke-width: 1.15;
+  overflow: visible;
+
+  path {
+    transition: translate 480ms var(--ease-out);
+    &:nth-of-type(1) { opacity: .48; }
+    &:nth-of-type(2) { opacity: .76; }
+  }
+}
+
+[data-motion='full'] .advantage:hover .service-icon {
+  path:first-of-type { translate: 0 3px; }
+  path:last-of-type { translate: 0 -4px; }
+}

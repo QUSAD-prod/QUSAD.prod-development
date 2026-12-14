@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru" data-page="articles" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Статьи о разработке | QUSAD.prod</title>
+    <meta
+      name="description"
+      content="Статьи о веб-разработке, мобильных приложениях и API. Примеры из проектов Дмитрия Островского и ссылки на первоисточники."
+    />
+    <meta name="theme-color" content="#030305" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://qusad-prod.com/articles/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="QUSAD.prod" />
+    <meta property="og:title" content="Статьи о разработке" />
+    <meta
+      property="og:description"
+      content="Статьи о веб-разработке, мобильных приложениях и API. Примеры из проектов Дмитрия Островского и ссылки на первоисточники."
+    />
+    <meta property="og:url" content="https://qusad-prod.com/articles/" />
+    <meta property="og:image" content="https://qusad-prod.com/avatar.jpg" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+
+    <!--
+      Тема и язык выставляются до первой отрисовки, чтобы не было вспышки.
+      Ключи localStorage должны совпадать с ThemeProvider / LanguageProvider.
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        var language = null;
+        try {
+          theme = localStorage.getItem('theme');
+          language = localStorage.getItem('language');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        if (language !== 'ru' && language !== 'en') {
+          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
+        }
+        root.dataset.theme = theme;
+        root.lang = language;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
+        }
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <div id="root">
+      <main class="container">
+        <nav aria-label="Навигация"><a href="/">QUSAD.prod</a> · <a href="/projects/">Проекты</a></nav>
+        <h1>Статьи о разработке</h1>
+        <article>
+          <h2><a href="/articles/request-race/">Сломай мой проект: гонка запросов</a></h2>
+          <p>Смените месяц в модели «Расписания радика» и сравните, как две версии календаря обрабатывают запоздавшие ответы.</p>
+        </article>
+        <article>
+          <h2>Зачем рисовать то, чего не видно?</h2>
+          <p>На главной странице Intersection Observer останавливает отрисовку ленты WebGL за пределами экрана. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">Описание API на MDN</a>.</p>
+        </article>
+      </main>
+    </div>
+    <noscript>
+      <p style="padding: 24px; font-family: system-ui, sans-serif">
+        Для просмотра сайта включите JavaScript. / Please enable JavaScript to view this site.
+      </p>
+    </noscript>
+    <script type="module" src="/src/articles.tsx"></script>
+  </body>
+</html>

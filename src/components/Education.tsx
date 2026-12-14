@@ -2,26 +2,23 @@ import { useLanguage, useT } from '../context/language';
 import { sortedEducation } from '../data/derived';
 import type { Education as EducationItem } from '../types';
 import { IconArrowUpRight, IconCode, IconGraduation, IconMapPin, IconTrophy } from './icons';
-import { SectionHeader } from './SectionHeader';
-import './Education.css';
+import { Section } from './Section';
+import './Education.scss';
 
 export function Education() {
   const t = useT();
 
   return (
-    <section id="education" className="section" aria-labelledby="education-title">
-      <div className="container">
-        <SectionHeader index={5} titleId="education-title" title={t('education.title')} />
+    <Section id="education" title={t('education.title')}>
 
-        <ul className="education-grid">
-          {sortedEducation.map((item) => (
-            <li key={item.id}>
-              <EducationCard item={item} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+      <ul className="education-grid">
+        {sortedEducation.map((item) => (
+          <li key={item.id}>
+            <EducationCard item={item} />
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
@@ -32,7 +29,7 @@ function EducationCard({ item }: { item: EducationItem }) {
   const institution = item.institution[language];
 
   return (
-    <article className={`card edu-card reveal${item.url ? ' edu-card--link' : ''}`}>
+    <article data-reveal="from-right" className={`edu-card${item.url ? ' edu-card--link' : ''}`}>
       <div className="edu-card__top">
         <span className="edu-card__icon">
           <Icon />

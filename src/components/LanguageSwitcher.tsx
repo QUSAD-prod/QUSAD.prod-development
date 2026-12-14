@@ -1,6 +1,6 @@
 import { useLanguage, useT } from '../context/language';
 import type { Language } from '../types';
-import './LanguageSwitcher.css';
+import './LanguageSwitcher.scss';
 
 const LANGUAGES: Language[] = ['ru', 'en'];
 

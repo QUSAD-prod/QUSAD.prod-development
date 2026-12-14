@@ -1,0 +1,84 @@
+/* Тёмная тема — по умолчанию (атрибут ставит inline-скрипт в index.html до отрисовки) */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --icon-color: #d3e2ff;
+  --icon-border: #b7ceff35;
+  --icon-surface: linear-gradient(145deg, #273451b3, #0c1221cc);
+  --metal-edge: #f0f7ff;
+  --metal-face: #adcaff;
+  --metal-shadow: #5263b8;
+  --cover-bg: #171e39;
+  --bg: #030305;
+  --bg-elevated: #080a11;
+  --art-filter: none;
+  --action-bg: var(--ice);
+  --action-text: var(--ink);
+  --surface: rgb(97 133 255 / 0.09);
+  --surface-2: rgb(104 145 255 / 0.13);
+  --surface-hover: rgb(104 145 255 / 0.21);
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.16);
+
+  --text: #f3f6ff;
+  --text-muted: #b0b8cb;
+  --text-subtle: #969fb6;
+
+  --accent: var(--ice);
+  --accent-strong: #394d95;
+  --accent-soft: rgb(98 131 246 / 0.08);
+  --accent-2: #c6c1fc;
+
+  --glow-1: rgb(138 164 244 / 0.22);
+  --glow-2: rgb(54 91 215 / 0.055);
+  --grid-line: rgb(104 145 255 / 0.13);
+
+  --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  --header-bg: rgb(3 3 5 / 0.87);
+  --overlay: rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --icon-color: #253e89;
+  --icon-border: #314db428;
+  --icon-surface: linear-gradient(145deg, #fff, #e0e9ffe8);
+  --metal-edge: #4559ae;
+  --metal-face: #bddeff;
+  --metal-shadow: #657cea;
+  --cover-bg: #dce5ff;
+  --bg: #f3f6ff;
+  --bg-elevated: #ffffff;
+  --art-filter: invert(1) hue-rotate(180deg) saturate(1.35);
+  --action-bg: #314db4;
+  --action-text: white;
+  --surface: #ffffff;
+  --surface-2: #e2eaff;
+  --surface-hover: #d5e1ff;
+  --border: rgb(9 9 11 / 0.08);
+  --border-strong: rgb(9 9 11 / 0.16);
+
+  --text: #030305;
+  --text-muted: #46516a;
+  --text-subtle: #5f6880;
+
+  --accent: #2d48a7;
+  --accent-strong: #394d95;
+  --accent-soft: rgb(83 110 190 / 0.08);
+  --accent-2: #594b98;
+
+  --glow-1: rgb(83 110 190 / 0.12);
+  --glow-2: rgb(79 121 254 / 0.10);
+  --grid-line: rgb(9 9 11 / 0.05);
+
+  --shadow-lg: 0 24px 64px -14px rgb(9 9 11 / 0.2);
+  --header-bg: rgb(243 246 255 / 0.88);
+  --overlay: rgb(9 9 11 / 0.35);
+
+  --amber: #b45309;
+  --emerald: #047857;
+  --cyan: #0e7490;
+  --rose: #be123c;
+}

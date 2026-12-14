@@ -1,0 +1,119 @@
+@use '@/styles/tools' as ui;
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--layer-nav);
+  height: var(--header-h);
+  border-bottom: 0;
+  transition: background-color 250ms, border-color 250ms;
+}
+
+[data-theme='light'] .header[data-scrolled='false'] {
+  background: linear-gradient(var(--bg), transparent);
+}
+
+[data-theme='dark'] .header[data-scrolled='false'] {
+  --bg: #030305;
+  --text: #fff;
+  --text-muted: #e4e6ed;
+  --surface: #11162680;
+  --surface-hover: #ffffff22;
+  --border: #ffffff38;
+  --accent: var(--ice);
+  color: white;
+  background: linear-gradient(#030305bf, transparent);
+}
+
+.header[data-scrolled='true'] {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+}
+
+.header__inner,
+.header__actions,
+.nav__list {
+  @include ui.row;
+}
+
+.header__inner {
+  height: 100%;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@include ui.above(menu) {
+  // Держим меню по центру, но оставляем место более широкой правой группе.
+  .header__inner {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) max-content minmax(max-content, 1fr);
+  }
+  .header__inner > .brand { justify-self: start; }
+  .header__actions { justify-self: end; }
+}
+
+.nav__list { gap: clamp(14px, 1.8vw, 36px); }
+
+.nav__link {
+  display: block;
+  position: relative;
+  padding-block: 10px;
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 480;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  transition: color 250ms;
+}
+
+.nav__link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 6px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale .35s var(--ease-out);
+}
+
+.nav__link:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--accent);
+  &::after { scale: 1; }
+}
+
+.header__actions { gap: 10px; }
+
+.header__articles {
+  @include ui.row(7px, $display: inline-flex);
+  min-height: var(--control-h);
+  margin-inline-end: clamp(4px, .75vw, 14px);
+  font-weight: 550;
+
+  svg { @include ui.square(1.15em); }
+}
+
+.header__menu-btn { display: none; }
+
+@include ui.down(menu) {
+  .nav, .header__lang { display: none; }
+  .header__menu-btn { display: inline-grid; }
+}
+
+@include ui.down(sheet) {
+  .header__articles { margin-inline-end: 0; }
+  .header__articles svg { display: none; }
+}
+
+@include ui.down(compact) {
+  .header__inner { gap: 8px; }
+  .header__actions { gap: 6px; }
+}
+
+@include ui.motion {
+  .header__actions .icon-btn > svg { animation: icon-in 420ms var(--ease-out); }
+  @keyframes icon-in {
+    from { rotate: -50deg; scale: .65; opacity: .4; }
+    to { rotate: 0deg; scale: 1; opacity: 1; }
+  }
+}

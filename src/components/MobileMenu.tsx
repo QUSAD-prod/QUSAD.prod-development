@@ -3,13 +3,13 @@ import { useT } from '../context/language';
 import { Brand } from './Brand';
 import { IconClose } from './icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { NAV_ITEMS } from './navigation';
 import { SocialLinks } from './SocialLinks';
+import { Navigation } from './SiteNavigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
-import './MobileMenu.css';
+import breakpoints from '../styles/breakpoints.module.scss';
+import './MobileMenu.scss';
 
-// Должно совпадать с брейкпоинтом в Header.css, где прячется кнопка меню
-const DESKTOP_QUERY = '(min-width: 961px)';
+const DESKTOP_QUERY = `(width > ${breakpoints.menu})`;
 
 interface MobileMenuProps {
   open: boolean;
@@ -44,6 +44,7 @@ export function MobileMenu({ open, onClose, activeId }: MobileMenuProps) {
 
   return (
     <dialog
+      id="mobile-menu"
       ref={dialogRef}
       className="menu-sheet"
       aria-label={t('nav.label')}
@@ -60,22 +61,7 @@ export function MobileMenu({ open, onClose, activeId }: MobileMenuProps) {
           </button>
         </div>
 
-        <nav aria-label={t('nav.label')}>
-          <ul className="menu-sheet__nav">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className="menu-sheet__link"
-                  aria-current={activeId === item.id ? 'true' : undefined}
-                  onClick={closeNow}
-                >
-                  {t(item.label)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <Navigation activeId={activeId} mobile onNavigate={closeNow} />
 
         <div className="menu-sheet__footer">
           <SocialLinks onNavigate={closeNow} />

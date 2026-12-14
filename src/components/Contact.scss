@@ -1,0 +1,70 @@
+@use '@/styles/tools' as ui;
+
+#contact {
+  position: relative;
+  isolation: isolate;
+  --surface-2: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+
+#contact::before {
+  content: '';
+  @include ui.fill(-1);
+  @include ui.artwork;
+  mask-image: linear-gradient(90deg, transparent 8%, #0002 41%, #000e 95%),
+    linear-gradient(0deg, transparent, black 40%);
+  mask-composite: intersect;
+}
+
+.contact-card__title {
+  @include ui.display-title(clamp(48px, 7.7vw, 128px), .98, -.073em);
+}
+.contact-card__invite { color: var(--accent); }
+.contact-card__text {
+  max-width: 40ch;
+  margin-top: 28px;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.45;
+  letter-spacing: -.015em;
+  color: var(--text-muted);
+}
+.contact-card__actions, .contact-card__email {
+  @include ui.row(10px);
+}
+.contact-card__actions { flex-wrap: wrap; margin-top: clamp(28px, 4vw, 64px); }
+.contact-card__email { min-width: 0; }
+.contact-card__email .btn { min-width: 0; white-space: normal; line-height: 1.3; }
+.contact-card__email span { overflow-wrap: anywhere; }
+.contact-card__actions .btn { min-height: 56px; padding-inline: 24px; font-size: var(--font-body); }
+.contact-card__actions .icon-btn { @include ui.square(54px); }
+.contact-card__actions .icon-btn:hover { background: var(--surface-hover); }
+.contact-card .btn--primary { @include ui.action-colors; box-shadow: none; }
+.contact-card .btn--primary:hover { background: color-mix(in srgb, var(--action-bg) 85%, var(--text)); }
+.contact-card__socials { margin-top: 24px; gap: 26px; }
+.contact-card__socials .btn { padding: 0; border: 0; background: none; font-weight: 450; }
+.contact-card__socials svg { color: var(--icon-color); }
+.contact-card__socials .btn:hover { color: var(--accent); }
+
+@include ui.down(phone) {
+  #contact {
+    padding-top: clamp(114px, 37vw, 240px);
+  }
+  #contact::before {
+    background-position: 72% top;
+    background-size: auto 85%;
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(0deg, transparent 27%, #0003 60%, #000e);
+  }
+  .contact-card__title { font-size: clamp(38px, 10.5vw, 70px); }
+  .contact-card__actions .btn { font-size: var(--font-ui); padding-inline: 14px; }
+  .contact-card__actions > * { width: 100%; }
+  .contact-card__email .btn { flex: 1; }
+}
+
+@media (max-width: 360px) {
+  .contact-card__email .btn { font-size: 14px; padding-inline: 8px; gap: 5px; }
+}
+
+.contact-card__actions.reveal.in-view > * {
+  animation: reveal-detail 700ms var(--ease-out) 140ms backwards;
+}
+.contact-card__actions.reveal.in-view > :nth-child(2) { animation-delay: 240ms; }

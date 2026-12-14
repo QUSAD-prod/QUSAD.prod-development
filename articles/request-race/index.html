@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru" data-page="articles" data-article="request-race" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Гонка запросов в расписании: интерактивный разбор | QUSAD.prod</title>
+    <meta
+      name="description"
+      content="Переключите месяц и сравните две версии календаря. Разбор ошибки в «Расписании радика»: почему запоздавший ответ подменял данные и как отсеивать устаревшие ответы."
+    />
+    <meta name="theme-color" content="#030305" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://qusad-prod.com/articles/request-race/" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="QUSAD.prod" />
+    <meta property="og:title" content="Гонка запросов в расписании: интерактивный разбор" />
+    <meta
+      property="og:description"
+      content="Переключите месяц и сравните две версии календаря. Разбор ошибки в «Расписании радика»: почему запоздавший ответ подменял данные и как отсеивать устаревшие ответы."
+    />
+    <meta property="og:url" content="https://qusad-prod.com/articles/request-race/" />
+    <meta property="og:image" content="https://qusad-prod.com/avatar.jpg" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+
+    <!--
+      Тема и язык выставляются до первой отрисовки, чтобы не было вспышки.
+      Ключи localStorage должны совпадать с ThemeProvider / LanguageProvider.
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        var language = null;
+        try {
+          theme = localStorage.getItem('theme');
+          language = localStorage.getItem('language');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        if (language !== 'ru' && language !== 'en') {
+          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
+        }
+        root.dataset.theme = theme;
+        root.lang = language;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
+        }
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <div id="root">
+      <main class="container race-case">
+        <nav aria-label="Навигация"><a href="/">QUSAD.prod</a> · <a href="/articles/">Все статьи</a> · <a href="/projects/">Проекты</a></nav>
+        <article class="race-story">
+          <h1>Сломай мой проект: гонка запросов в «Расписании радика»</h1>
+          <p>Откройте май и сразу выберите июнь. Если первый запрос задержится, июнь появится раньше мая. В календаре без проверки запоздавший май подменит расписание, хотя выбран июнь.</p>
+          <h2>Почему порядок ответов важен</h2>
+          <p>Быстрое переключение месяца или факультета запускает несколько загрузок. Если обновлять экран после каждой, результат зависит от скорости ответа, а не от последнего выбора.</p>
+          <h2>Как оставить последний выбор</h2>
+          <p>В этой модели запрос получает порядковый номер. Перед обновлением календаря он сверяется с номером последнего запроса. Устаревший ответ не меняет экран.</p>
+          <h2>Как проверить</h2>
+          <p>После перехода с мая на июнь дождитесь обоих ответов. Исправленная версия должна показывать июнь. Затем повторите проверку, выбрав июль.</p>
+          <noscript>Для интерактивного сравнения включите JavaScript. Используются только демонстрационные данные без обращения в университет.</noscript>
+          <a href="/#contact">Обсудить проект</a>
+        </article>
+      </main>
+    </div>
+    <script type="module" src="/src/request-race.tsx"></script>
+  </body>
+</html>

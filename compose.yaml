@@ -2,7 +2,10 @@ name: qusad-portfolio
 
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_NEW_YEAR: "${VITE_NEW_YEAR:-false}"
     image: ${IMAGE:-qusad-portfolio:latest}
     restart: unless-stopped
     read_only: true

@@ -1,8 +1,6 @@
-import '../../styles/fonts.css';
-import '../../styles/theme.css';
-import '../../styles/base.css';
-import '../shared/page.css';
-import './not-found.css';
+import '../../styles/index.scss';
+import '../shared/page.scss';
+import './not-found.scss';
 import { reducedMotion, sleep, type } from '../shared/typewriter';
 
 const MAIN_HOST = 'qusad-prod.com';
@@ -52,7 +50,9 @@ async function intro() {
   pathEl.textContent = '';
   codeEl.textContent = '';
   await sleep(300);
-  await type(pathEl, path, pathCaret, 25, 70);
+  const preview = path.length > 64 ? `${path.slice(0, 63)}…` : path;
+  await type(pathEl, preview, pathCaret, 12, 24);
+  pathEl.textContent = path;
   await sleep(350);
   await type(codeEl, '404', null, 110, 200);
 }
