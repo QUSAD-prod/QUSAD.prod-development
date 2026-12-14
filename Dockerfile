@@ -9,6 +9,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 COPY . .
+ARG VITE_NEW_YEAR=false
 RUN npm run build
 
 # ---------- Раздача статики ----------

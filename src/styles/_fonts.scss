@@ -1,0 +1,11 @@
+@use '@fontsource-variable/geist/index.css';
+
+@each $weight, $style in (400: Regular, 500: Medium) {
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('@/assets/fonts/JetBrainsMono-#{$style}.woff2') format('woff2');
+  }
+}

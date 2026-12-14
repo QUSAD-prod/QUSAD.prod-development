@@ -1,8 +1,6 @@
-import '../../styles/fonts.css';
-import '../../styles/theme.css';
-import '../../styles/base.css';
-import '../shared/page.css';
-import './fuck-you.css';
+import '../../styles/index.scss';
+import '../shared/page.scss';
+import './fuck-you.scss';
 import { erase, reducedMotion, sleep, type } from '../shared/typewriter';
 
 const TEXT = 'Fuck you';

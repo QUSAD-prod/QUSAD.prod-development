@@ -1,0 +1,132 @@
+import { useLayoutEffect, useRef } from 'react';
+import { useReducedMotion } from './useReducedMotion';
+
+const REEL_MEDIA = '(min-width: 970px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const NATIVE_TIMELINE = '(animation-timeline: view()) and (animation-range: contain 0% contain 100%) and (view-timeline-inset: 20px 30px)';
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+export function useWorkReel() {
+  const stage = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const clip = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLOListElement>(null);
+  const seek = useRef<((index: number) => void) | null>(null);
+  const reduced = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const scene = stage.current;
+    const panel = pin.current;
+    const viewport = clip.current;
+    const list = track.current;
+    if (reduced || !scene || !panel || !viewport || !list) return;
+    const media = window.matchMedia(REEL_MEDIA);
+    const native = typeof CSS !== 'undefined' && CSS.supports(NATIVE_TIMELINE);
+    const mode = native ? 'native' : 'fallback';
+    let frame = 0;
+    let active = false;
+    let travel = 0;
+    let duration = 0;
+    let stickyTop = 0;
+    let last = Number.NaN;
+
+    const clear = () => {
+      active = false;
+      seek.current = null;
+      delete scene.dataset.reel;
+      ['--reel-run', '--reel-inset-end', '--reel-travel', '--reel-progress']
+        .forEach((key) => scene.style.removeProperty(key));
+      last = Number.NaN;
+    };
+
+    const render = (next: number) => {
+      const progress = Math.round(clamp(next, 0, 1) * 10000) / 10000;
+      if (progress === last) return;
+      last = progress;
+      scene.style.setProperty('--reel-progress', String(progress));
+    };
+
+    const paint = () => {
+      frame = 0;
+      if (active && !native) render((stickyTop - scene.getBoundingClientRect().top) / duration);
+    };
+
+    const onScroll = () => {
+      if (active && !native && !frame) frame = requestAnimationFrame(paint);
+    };
+
+    const measure = () => {
+      if (!media.matches) {
+        clear();
+        return;
+      }
+      scene.dataset.reel = mode;
+      const panelHeight = panel.offsetHeight;
+      stickyTop = parseFloat(getComputedStyle(panel).top);
+      travel = list.scrollWidth - list.clientWidth;
+      const endInset = window.innerHeight - stickyTop - panelHeight;
+      // At larger text sizes the entire panel may not fit. Keep the readable
+      // vertical list in that case, rather than clipping controls below it.
+      if (!Number.isFinite(endInset) || endInset < -2 || viewport.clientHeight < 300 || travel < 1) {
+        clear();
+        return;
+      }
+      const steps = Math.max(1, list.children.length - 1);
+      duration = Math.round(clamp(window.innerHeight * .55, 330, 455) * steps);
+      scene.style.setProperty('--reel-run', `${duration}px`);
+      scene.style.setProperty('--reel-inset-end', `${Math.max(0, endInset)}px`);
+      scene.style.setProperty('--reel-travel', `${travel}px`);
+      active = true;
+      seek.current = (index) => {
+        if (!active) return;
+        moveTo(index / steps, 'smooth');
+      };
+      if (!native) {
+        cancelAnimationFrame(frame);
+        paint();
+      }
+    };
+
+    function moveTo(progress: number, behavior: ScrollBehavior) {
+      const next = clamp(progress, 0, 1);
+      const top = window.scrollY + scene!.getBoundingClientRect().top - stickyTop + duration * next;
+      window.scrollTo({ top, behavior });
+      if (!native && behavior === 'instant') render(next);
+    }
+
+    const followFocus = (event: FocusEvent) => {
+      if (!active || !(event.target instanceof HTMLElement)) return;
+      const link = event.target.closest<HTMLElement>('.work-index__link');
+      const card = link?.parentElement;
+      if (!link || !card || !link.matches(':focus-visible')) return;
+      const bounds = viewport.getBoundingClientRect();
+      const position = card.getBoundingClientRect();
+      if (position.left >= bounds.left - 1 && position.right <= bounds.right + 1) return;
+
+      // Put the focused card in the viewport before continuing the Tab order.
+      // Moving the vertical position preserves the same scroll-to-track mapping.
+      const offset = clamp(card.offsetLeft - (list.clientWidth - card.offsetWidth) / 2, 0, travel);
+      moveTo(offset / travel, 'instant');
+    };
+
+    measure();
+    media.addEventListener('change', measure);
+    window.addEventListener('resize', measure, { passive: true });
+    if (!native) window.addEventListener('scroll', onScroll, { passive: true });
+    list.addEventListener('focusin', followFocus);
+    const resize = new ResizeObserver(measure);
+    resize.observe(panel);
+    resize.observe(list);
+    resize.observe(viewport);
+    return () => {
+      cancelAnimationFrame(frame);
+      media.removeEventListener('change', measure);
+      window.removeEventListener('resize', measure);
+      if (!native) window.removeEventListener('scroll', onScroll);
+      list.removeEventListener('focusin', followFocus);
+      resize.disconnect();
+      clear();
+    };
+  }, [reduced]);
+
+  return { stage, pin, clip, track, select: (index: number) => seek.current?.(index) };
+}

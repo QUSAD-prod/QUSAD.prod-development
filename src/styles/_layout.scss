@@ -1,0 +1,31 @@
+@use '@/styles/tools' as ui;
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-start) var(--space);
+  border-top: 1px solid var(--border);
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.section-title {
+  @include ui.display-title(var(--section-heading), 1, -.071em);
+  overflow-wrap: anywhere;
+}
+
+.section-lead {
+  font-size: var(--font-body);
+  color: var(--text-muted);
+}

@@ -1,0 +1,187 @@
+@use '@/styles/tools' as ui;
+
+:is(.projects-grid, .work-index) > li:nth-child(2n) {
+  --art-position: 55% 85%;
+}
+
+:is(.projects-grid, .work-index) > li:nth-child(3n) {
+  --art-position: 100% 10%;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+
+.project-card .stretched-link::after {
+  border-radius: var(--radius-card);
+}
+
+.project-card__top {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: clamp(215px, 78cqw, 380px);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--cover-bg);
+  box-shadow: inset 0 0 0 1px var(--icon-border);
+}
+
+/* The original app artwork supplies the reflected colour behind each icon. */
+.project-card__glow {
+  position: absolute;
+  z-index: -2;
+  width: 92%;
+  max-width: none;
+  filter: blur(46px) saturate(.95);
+  opacity: .58;
+}
+
+.project-card__top::before {
+  content: '';
+  @include ui.fill(-1);
+  background:
+    linear-gradient(145deg, #10142b50, transparent 48%, #080b14af),
+    var(--art-image) var(--art-position, 80% 45%) / 205% auto;
+  filter: var(--art-filter);
+  mix-blend-mode: soft-light;
+  opacity: .84;
+  transition: transform 800ms var(--ease-out);
+}
+
+.project-card__icon {
+  width: clamp(90px, 28cqw, 140px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 23%;
+  background: var(--icon-surface);
+  outline: 1px solid #ffffff44;
+  outline-offset: -1px;
+  box-shadow: 0 2px 2px #0002, 0 15px 25px -10px #08091880, 0 35px 48px -16px #08091860;
+  transform: translateY(7px) perspective(600px) rotateX(10deg) rotateY(-14deg) rotateZ(-8deg);
+  transition: transform 650ms var(--ease-out);
+}
+
+.project-card__badges {
+  position: absolute;
+  inset: 14px 64px auto 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.project-card__badges .badge {
+  color: var(--icon-color);
+  background: var(--icon-surface);
+  border: 1px solid var(--icon-border);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.project-card__arrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  @include ui.square(38px);
+  padding: 9px;
+  @include ui.icon-surface;
+  transition: background-color 250ms, color 250ms;
+}
+
+.project-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(18px, 5cqw, 28px) 2px 0;
+}
+
+.project-card__meta {
+  color: var(--text-muted);
+  font-size: var(--font-caption);
+  line-height: 1.4;
+}
+
+.project-card__title {
+  margin-block: 8px 10px;
+  font-size: clamp(28px, 9.2cqw, 46px);
+  font-weight: 500;
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
+}
+
+.project-card__desc {
+  margin-bottom: 22px;
+  color: var(--text-muted);
+  font-size: clamp(15px, 3.2cqw, 17px);
+  line-height: 1.45;
+}
+
+.project-card__tech {
+  margin-top: auto;
+}
+
+.project-card__tech .chip {
+  padding: 0 8px;
+  min-height: 25px;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 6px;
+}
+
+.project-card:is(:hover, :focus-within) {
+  color: var(--accent);
+}
+
+.project-card:is(:hover, :focus-within) .project-card__arrow {
+  @include ui.action-colors;
+}
+
+@include ui.motion {
+  .project-card:is(:hover, :focus-within) .project-card__top::before { transform: scale(1.09); }
+  .project-card:is(:hover, :focus-within) .project-card__icon {
+    transform: translateY(3px) scale(1.06);
+  }
+}
+
+@container (min-width: 700px) {
+  .project-card {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--gap);
+  }
+
+  .project-card__top {
+    width: 40%;
+    height: auto;
+    min-height: 260px;
+    border-radius: var(--radius-card);
+  }
+
+  .project-card__body { padding: 0; }
+
+  .project-card__icon {
+    width: 100px;
+    margin-top: 24px;
+  }
+}
+
+.project-card__top.reveal.in-view .project-card__icon {
+  animation: lift-icon 950ms var(--ease-out) var(--delay) backwards;
+}
+
+@keyframes lift-icon {
+  from { opacity: 0; scale: .68; rotate: -22deg; translate: 0 36px; }
+  to { opacity: 1; scale: 1; rotate: 0deg; translate: 0 0; }
+}
+
+.project-card__body.reveal.in-view .project-card__tech {
+  animation: reveal-detail 700ms var(--ease-out) 140ms backwards;
+}

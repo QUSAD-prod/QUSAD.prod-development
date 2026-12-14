@@ -1,0 +1,67 @@
+@use '@/styles/tools' as ui;
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.skills-card__title {
+  margin-bottom: 28px;
+  font-weight: 500;
+  font-size: clamp(24px, 2.8vw, 42px);
+  letter-spacing: -.055em;
+}
+.skill-groups > div {
+  padding-block: 20px;
+  border-top: 1px solid var(--border-strong);
+}
+.skill-group__title {
+  font: 450 15px var(--font-display);
+  color: var(--text-muted);
+  letter-spacing: -.01em;
+  margin-bottom: 9px;
+}
+.skill-groups ul { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.skill-groups li {
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: -.045em;
+  line-height: 1.28;
+}
+.skill-groups li:not(:last-child)::after { content: ' /'; color: var(--accent); margin-left: 8px; }
+.skills-card:last-child {
+  padding: clamp(22px, 3.6vw, 56px);
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 100% 0, var(--accent-soft), transparent 78%), var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.skills-card__hint { color: var(--text-muted); margin: -14px 0 24px; font-size: var(--font-ui); }
+.skill-rank li {
+  display: grid;
+  grid-template-columns: 8ch 1fr 2ch;
+  align-items: center;
+  gap: 14px;
+  padding-block: 10px;
+  font-size: clamp(16px, 1.55vw, 22px);
+  letter-spacing: -.03em;
+}
+.skill-rank meter { width: 100%; height: 7px; border: 0; background: var(--border); border-radius: 8px; appearance: none; }
+.skill-rank meter::-webkit-meter-bar { background: transparent; height: 7px; border: 0; }
+.skill-rank meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 8px; }
+.skill-rank meter::-moz-meter-bar { background: var(--accent); border-radius: 8px; }
+.skill-rank b { font-weight: 500; text-align: right; color: var(--accent); }
+.skill-library { margin-top: 24px; border-top: 1px solid var(--border-strong); padding-top: 12px; }
+.skill-library ul { margin-top: 12px; }
+@include ui.down(skills) {
+  .skills-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.skills-card.in-view .skill-rank meter {
+  transform-origin: left center;
+  animation: draw-meter 950ms var(--ease-out) backwards;
+}
+
+@for $index from 2 through 5 {
+  .skill-rank li:nth-child(#{$index}) meter { animation-delay: ($index - 1) * 80ms; }
+}
+@keyframes draw-meter { from { scale: 0 1; } }

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="198" height="224" viewBox="0 0 198 224">
+  <defs>
+    <radialGradient id="blue" cx=".26" cy=".22" r=".83">
+      <stop stop-color="#f1fbff"/><stop offset=".22" stop-color="#9cc5ff"/><stop offset=".54" stop-color="#587de8"/><stop offset=".85" stop-color="#182c75"/><stop offset="1" stop-color="#6686d8"/>
+    </radialGradient>
+    <radialGradient id="silver" cx=".27" cy=".24" r=".8">
+      <stop stop-color="#fff"/><stop offset=".34" stop-color="#e1efff"/><stop offset=".64" stop-color="#96b6df"/><stop offset=".86" stop-color="#435784"/><stop offset="1" stop-color="#ccdafa"/>
+    </radialGradient>
+    <linearGradient id="cap">
+      <stop stop-color="#938268"/><stop offset=".23" stop-color="#ffdfaa"/><stop offset=".44" stop-color="#fffce1"/><stop offset=".58" stop-color="#cda665"/><stop offset="1" stop-color="#795b4e"/>
+    </linearGradient>
+    <g id="loop">
+      <circle cy="-4" r="3.3" stroke="#e8c999" stroke-width="1.4" fill="none"/>
+      <rect x="-7" y="-1" width="14" height="8" rx="2.4" fill="url(#cap)"/>
+      <path d="M-5 5V2M-2 5V2M2 5V2M5 5V2" stroke="#5d4935" opacity=".3"/>
+    </g>
+    <path id="twig" d="M0 0V-24M-6-19 0-13 6-19M-4-10 0-6 4-10" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55"/>
+    <path id="star" d="M0-14C1-3 3-1 12 0C3 1 1 3 0 14C-1 3-3 1-12 0C-3-1-1-3 0-14Z"/>
+  </defs>
+  <path d="M33 0V64M108 0V126M173 0V88" stroke="#a3b8dd" stroke-width="1" opacity=".85"/>
+  <g transform="translate(33 67)">
+    <use href="#loop" transform="scale(.68)"/>
+    <circle cy="24" r="21.5" fill="url(#silver)" stroke="#e1edff" stroke-width=".65"/>
+    <path d="M14 30Q3 45-13 35" fill="none" stroke="#e7f2ff" stroke-width="1.1" opacity=".45"/>
+    <ellipse cx="-8" cy="13" rx="5.8" ry="3.5" transform="rotate(-38 -8 13)" fill="white" opacity=".8"/>
+  </g>
+  <g transform="translate(108 131)">
+    <use href="#loop"/>
+    <circle cy="43" r="38" fill="url(#blue)" stroke="#cedfff" stroke-width=".9"/>
+    <ellipse cx="-16" cy="20" rx="13" ry="6" transform="rotate(-32 -16 20)" fill="white" opacity=".45"/>
+    <path d="M33 42C30 71-1 86-25 64" fill="none" stroke="#c2dbff" stroke-width="1.6" opacity=".38"/>
+    <g transform="translate(2 43) rotate(18)" opacity=".84">
+      <use href="#twig"/><use href="#twig" transform="rotate(60)"/><use href="#twig" transform="rotate(120)"/>
+      <use href="#twig" transform="rotate(180)"/><use href="#twig" transform="rotate(240)"/><use href="#twig" transform="rotate(300)"/>
+    </g>
+  </g>
+  <use href="#star" transform="translate(173 104) scale(1.33)" fill="#ffdd9a" stroke="#fff5cb" stroke-width=".6"/>
+  <use href="#star" transform="translate(52 166) scale(.54)" fill="#c0d8ff"/>
+  <use href="#star" transform="translate(145 72) scale(.4)" fill="#d2e4ff"/>
+  <use href="#star" transform="translate(160 192) scale(.5)" fill="#fff0d6"/>
+</svg>

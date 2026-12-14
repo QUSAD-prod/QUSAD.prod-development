@@ -3,17 +3,19 @@ import { useT } from '../context/language';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useScrolled } from '../hooks/useScrolled';
 import { Brand } from './Brand';
-import { IconMenu } from './icons';
+import { IconBookOpen, IconMenu } from './icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileMenu } from './MobileMenu';
-import { NAV_ITEMS, SPY_IDS } from './navigation';
+import { ARTICLES_LINK, catalog, sectionHref, SPY_IDS } from './navigation';
+import { Navigation } from './SiteNavigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
-import './Header.css';
+import './Header.scss';
 
 export function Header() {
   const t = useT();
   const scrolled = useScrolled();
-  const activeId = useActiveSection(SPY_IDS);
+  const activeSection = useActiveSection(SPY_IDS);
+  const activeId = catalog ?? activeSection;
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -23,27 +25,21 @@ export function Header() {
         {t('nav.skip')}
       </a>
 
-      <header className="header" data-scrolled={scrolled}>
+      <header className="header" data-scrolled={catalog !== null || scrolled}>
         <div className="container header__inner">
           <Brand />
 
-          <nav className="nav" aria-label={t('nav.label')}>
-            <ul className="nav__list">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    className="nav__link"
-                    aria-current={activeId === item.id ? 'true' : undefined}
-                  >
-                    {t(item.label)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Navigation activeId={activeId} />
 
           <div className="header__actions">
+            <a
+              className="nav__link header__articles"
+              href={sectionHref(ARTICLES_LINK.id)}
+              aria-current={activeId === ARTICLES_LINK.id ? 'page' : undefined}
+            >
+              <IconBookOpen />
+              {t(ARTICLES_LINK.label)}
+            </a>
             <LanguageSwitcher className="header__lang" />
             <ThemeSwitcher />
             <button
@@ -51,6 +47,7 @@ export function Header() {
               className="icon-btn header__menu-btn"
               aria-label={t('nav.openMenu')}
               aria-haspopup="dialog"
+              aria-controls="mobile-menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
             >

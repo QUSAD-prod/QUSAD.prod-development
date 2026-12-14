@@ -3,22 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Дмитрий Островский — Flutter-разработчик | QUSAD.prod</title>
+    <title>Дмитрий Островский — фулстек-разработчик | QUSAD.prod</title>
     <meta
       name="description"
-      content="Портфолио Flutter-разработчика: кроссплатформенные приложения для Android и iOS — fintech, VPN, игры. Проекты, опыт работы и контакты."
+      content="Разработка сайтов, мобильных приложений и API. Проекты Дмитрия Островского, опыт работы и контакты."
     />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#030305" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://qusad-prod.com/" />
 
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="QUSAD.prod" />
-    <meta property="og:title" content="Дмитрий Островский — Flutter-разработчик" />
+    <meta property="og:title" content="Дмитрий Островский — фулстек-разработчик" />
     <meta
       property="og:description"
-      content="Кроссплатформенные приложения для Android и iOS — от архитектуры до публикации в сторах."
+      content="Разработка сайтов, мобильных приложений и API. Проекты Дмитрия Островского, опыт работы и контакты."
     />
     <meta property="og:url" content="https://qusad-prod.com/" />
     <meta property="og:image" content="https://qusad-prod.com/avatar.jpg" />
@@ -35,9 +35,11 @@
         var root = document.documentElement;
         var theme = null;
         var language = null;
+        var motion = null;
         try {
           theme = localStorage.getItem('theme');
           language = localStorage.getItem('language');
+          motion = localStorage.getItem('motion');
         } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -45,16 +47,125 @@
         if (language !== 'ru' && language !== 'en') {
           language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
         }
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type === 'reload' && !location.hash) {
+          try {
+            var saved = JSON.parse(sessionStorage.getItem('home-scroll') || 'null');
+            if (saved && saved.path === location.pathname && saved.y > 2) root.dataset.restoreHome = saved.y;
+          } catch (e) {}
+        }
+        if (!root.dataset.restoreHome && !document.hidden && !location.hash && scrollY <= 2 &&
+            (!nav || nav.type === 'navigate' || nav.type === 'reload') &&
+            motion !== 'reduce' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.setAttribute('data-flight-pending', '');
+        }
         root.dataset.theme = theme;
         root.lang = language;
         if (theme === 'light') {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fafafa');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
         }
       })();
     </script>
+    <link rel="stylesheet" href="/src/components/FlightSkip.scss" />
+    <!-- First paint, before React and the first WebGL frame. The aft still
+         is rendered from the same hull, at the opening projection. -->
+    <style>
+      html[data-flight-pending] #home-opening {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+      }
+      html[data-flight-pending] {
+        scrollbar-gutter: stable;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: pinch-zoom;
+      }
+      html[data-flight-pending] body > :not(#root),
+      html[data-flight-pending] #home-opening > :not(.hero__jump-skip) { visibility: hidden; }
+      html:not([data-flight-pending]) #home-opening .hero__jump-skip { display: none; }
+      html[data-flight-pending] #home-opening,
+      .hero[data-jump-phase="boarding"]:not([data-jump-graphics="off"]) .hero__world:not(:has([data-ready])) {
+        background:
+          url("/src/assets/images/chase-aft.webp") 50% calc(52.25% + min(.9026vw, .8693svh)) / min(80.227vw, 77.273svh) auto no-repeat,
+          radial-gradient(circle at 33% 61%, #d2e7ff 0, transparent 1.4px) 0 0 / 147px 139px,
+          radial-gradient(circle at 88% 16%, #79aeec 0, transparent 1.6px) 0 0 / 219px 96px,
+          radial-gradient(circle at 64% 27%, #577bbf 0, transparent 1.1px) 0 0 / 65px 77px,
+          radial-gradient(circle at 8% 86%, #426898 0, transparent 1.3px) 0 0 / 113px 82px,
+          radial-gradient(ellipse at 50% 52%, #0e1b3a, #050a1a 55%, #020510);
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://qusad-prod.com/",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://qusad-prod.com/#person",
+          "name": "Дмитрий Островский",
+          "alternateName": [
+            "Dmitry Ostrovsky",
+            "QUSAD.prod"
+          ],
+          "url": "https://qusad-prod.com/",
+          "image": "https://qusad-prod.com/avatar.webp",
+          "jobTitle": "Фулстек-разработчик",
+          "sameAs": [
+            "https://github.com/QUSAD-prod",
+            "https://www.linkedin.com/in/dmitriy-ostrovskiy-ab6615355/"
+          ]
+        }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="home-opening">
+        <h1>Дмитрий Островский — фулстек-разработчик</h1>
+        <p>Разрабатываю веб-сервисы на React и мобильные приложения на Flutter. Проектирую API, пишу серверную часть и довожу продукты до запуска.</p>
+        <nav aria-label="Основная навигация">
+          <ul>
+            <li><a href="/projects/">Проекты</a></li>
+            <li><a href="/articles/">Статьи</a></li>
+          </ul>
+        </nav>
+        <button class="hero__jump-skip" type="button" aria-keyshortcuts="Escape">
+          <span>Пропустить полёт</span><kbd aria-hidden="true">Esc</kbd>
+        </button>
+      </main>
+    </div>
+    <script>
+      // The opening can be on screen before the app bundle has arrived.
+      (function () {
+        var root = document.documentElement;
+        if (!root.hasAttribute('data-flight-pending')) return;
+        var button = document.querySelector('#home-opening button');
+        if (root.lang === 'en') button.firstElementChild.textContent = 'Skip flight';
+        function exitOpening(focus) {
+          if (!root.hasAttribute('data-flight-pending')) return;
+          root.setAttribute('data-checked-home-flight', '');
+          root.removeAttribute('data-flight-pending');
+          window.removeEventListener('keydown', escape);
+          if (focus) {
+            root.setAttribute('data-opening-skipped', '');
+            document.querySelector('#home-opening nav a')?.focus({ preventScroll: true });
+          }
+        }
+        function skip() { exitOpening(true); }
+        function escape(event) {
+          if (button.isConnected && event.key === 'Escape' && !event.defaultPrevented &&
+              !event.isComposing && !event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+            event.preventDefault();
+            skip();
+          }
+        }
+        button.addEventListener('click', skip);
+        window.addEventListener('keydown', escape);
+        // A slow or failed app bundle must never leave the static site locked.
+        window.setTimeout(function () { exitOpening(false); }, 4000);
+      })();
+    </script>
     <noscript>
       <p style="padding: 24px; font-family: system-ui, sans-serif">
         Для просмотра сайта включите JavaScript. / Please enable JavaScript to view this site.

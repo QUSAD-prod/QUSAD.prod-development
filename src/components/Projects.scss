@@ -1,0 +1,131 @@
+@use '@/styles/tools' as ui;
+
+.project-catalog__index {
+  @include ui.row(20px, $justify: space-between, $wrap: wrap);
+  margin-bottom: clamp(24px, 3.8vw, 56px);
+}
+
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.project-filter {
+  @include ui.row(5px, $justify: center, $display: inline-flex);
+  padding-inline: 14px;
+  min-height: var(--control-h);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  font-size: var(--font-ui);
+  font-weight: 500;
+  transition: background-color var(--dur), color var(--dur);
+}
+
+.project-filter:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.project-filter[aria-pressed='true'] {
+  background: var(--ice);
+  color: var(--ink);
+}
+
+.project-filter__count {
+  font: 11px var(--font-mono);
+  transform: translateY(-4px);
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(42px, 4.5vw, 76px) clamp(16px, 2vw, 32px);
+}
+
+.projects-grid > li {
+  display: flex;
+  container-type: inline-size;
+}
+
+/* Lead with a pair when it leaves complete rows of three. */
+@include ui.above(two-columns) {
+  .projects-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .projects-grid > li {
+    grid-column: span 2;
+  }
+  .projects-grid:has(> li:last-child:nth-child(3n + 2)) > li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .projects-grid:has(> li:last-child:nth-child(3n + 4)) > li:nth-last-child(-n + 4) {
+    grid-column: span 3;
+  }
+
+  .projects-grid > li:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@include ui.between(single-column, two-columns) {
+  .projects-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@include ui.down(single-column) {
+  .projects-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .project-filters {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface-2);
+    border-radius: var(--radius-card);
+    padding: 4px;
+  }
+  .project-filter:first-child:nth-last-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+  .project-filter {
+    padding: 0;
+    font-size: 14px;
+  }
+}
+
+#projects {
+  background: radial-gradient(ellipse at 80% 0, var(--glow-2), transparent 60%);
+  border: 0;
+}
+
+#projects.projects-page {
+  padding-top: calc(var(--header-h) + clamp(16px, 2.5vw, 44px));
+}
+
+.projects-back {
+  @include ui.row;
+  transition: color var(--dur);
+  width: fit-content;
+  gap: 8px;
+  min-height: var(--control-h);
+  margin-bottom: clamp(12px, 1.5vw, 24px);
+  font-size: var(--font-ui);
+  color: var(--text-muted);
+}
+
+.projects-back svg {
+  @include ui.square(18px);
+  rotate: -90deg;
+  transition: translate var(--dur);
+}
+
+.projects-back:is(:hover, :focus-visible) { color: var(--accent); }
+.projects-back:hover svg { translate: -4px 0; }
+
+@include ui.above(two-columns) {
+  .projects-grid { @include ui.stagger(3); }
+}

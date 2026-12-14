@@ -1,28 +1,40 @@
 import { useEffect, useState } from 'react';
 
-/**
- * Scroll-spy: возвращает id секции, которая сейчас пересекает полосу
- * чуть выше середины экрана. `ids` должен быть стабильным (константа модуля).
- */
 export function useActiveSection(ids: readonly string[]): string | null {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        }
-      },
-      { rootMargin: '-40% 0px -55% 0px' },
-    );
+    const sections = ids.map((id) => document.getElementById(id)).filter((section) => section !== null);
+    const fromBottom = [...sections].reverse();
+    let frame = 0;
 
-    for (const id of ids) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
+    const update = () => {
+      frame = 0;
+      const readingLine = window.innerHeight * 0.4;
+      const atBottom = window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const section = atBottom
+        ? sections.at(-1)
+        : fromBottom.find((item) => item.getBoundingClientRect().top <= readingLine);
+      setActive(section?.id ?? null);
+    };
 
-    return () => observer.disconnect();
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const observer = new ResizeObserver(schedule);
+    sections.forEach((section) => observer.observe(section));
+    schedule();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, [ids]);
 
   return active;

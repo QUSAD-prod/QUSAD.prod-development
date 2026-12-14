@@ -1,0 +1,234 @@
+@use '@/styles/tools' as ui;
+
+.project-dialog {
+  width: min(860px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  overflow: visible;
+}
+
+.project-dialog { @include ui.backdrop(6px); }
+
+.project-dialog[open]::backdrop {
+  animation: dialog-fade 200ms ease;
+}
+
+.project-dialog[open] .project-dialog__panel {
+  animation: dialog-in 320ms var(--ease-out);
+}
+
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.98;
+  }
+}
+
+.project-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 920px);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.project-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(22px, 3vw, 40px);
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.project-dialog__header::before {
+  content: '';
+  @include ui.fill(-1);
+  @include ui.artwork;
+  mask-image: linear-gradient(90deg, transparent, #0003 55%, #000b);
+}
+
+.project-dialog__icon {
+  flex-shrink: 0;
+  @include ui.square(64px);
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.project-dialog__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-dialog__meta {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.project-dialog__title {
+  margin-top: 4px;
+  font-size: clamp(24px, 4vw, 46px);
+  font-weight: 510;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+
+.project-dialog__subtitle {
+  margin-top: 4px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.project-dialog__close {
+  margin: -4px -8px 0 0;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.project-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: clamp(22px, 3vw, 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.project-dialog__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: -12px;
+}
+
+.project-dialog__lead {
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+
+.project-dialog__section h3 {
+  margin-bottom: 10px;
+  font-size: clamp(21px, 2.5vw, 30px);
+  font-weight: 510;
+  letter-spacing: -.045em;
+  color: var(--accent);
+}
+
+.project-dialog__section p {
+  font-size: var(--font-ui);
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.project-dialog__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-dialog__links .btn {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.project-dialog__links .btn svg {
+  @include ui.square(16px);
+  color: var(--text-subtle);
+}
+
+/* На телефонах — нижний лист на всю ширину */
+@include ui.down(sheet) {
+  .project-dialog {
+    width: 100%;
+    margin: auto 0 0;
+  }
+
+  .project-dialog__panel {
+    max-height: 92dvh;
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+  }
+
+  @keyframes dialog-in {
+    from {
+      translate: 0 48px;
+    }
+  }
+
+  .project-dialog__header {
+    padding: 20px;
+    gap: 10px;
+  }
+
+  .project-dialog__icon {
+    @include ui.square(52px);
+    border-radius: 14px;
+  }
+}
+
+.project-dialog__close:hover { color: var(--ink); background: var(--ice); }
+.project-dialog__subtitle { font-size: 14px; }
+.project-dialog__meta { overflow-wrap: anywhere; }
+@media (max-height: 530px) {
+  .project-dialog__panel { overflow-y: auto; }
+  .project-dialog__body { overflow: visible; }
+  .project-dialog__header { padding: 16px 22px; }
+}
+
+.project-dialog__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.project-dialog__gallery li { min-width: 0; }
+
+.project-dialog__gallery figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+}
+
+.project-dialog__gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(60dvh, 550px);
+  object-fit: contain;
+}
+
+.project-dialog__gallery figcaption {
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.project-dialog__gallery[data-single] li[data-portrait] {
+  width: min(100%, 410px);
+  justify-self: center;
+}

@@ -1,0 +1,25 @@
+@use '@/styles/tools' as ui;
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+
+html[data-motion='reduce'] {
+  scroll-behavior: auto;
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after,
+html[data-motion='reduce'] dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+
+@include ui.motion {
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
+  }
+}

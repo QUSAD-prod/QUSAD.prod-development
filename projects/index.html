@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru" data-page="projects" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Проекты Дмитрия Островского | QUSAD.prod</title>
+    <meta
+      name="description"
+      content="Корпоративные сайты, приложения для Android и iOS и открытые библиотеки. Задачи, технические решения и ссылки на проекты."
+    />
+    <meta name="theme-color" content="#030305" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://qusad-prod.com/projects/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="QUSAD.prod" />
+    <meta property="og:title" content="Проекты Дмитрия Островского" />
+    <meta
+      property="og:description"
+      content="Корпоративные сайты, приложения для Android и iOS и открытые библиотеки. Задачи, технические решения и ссылки на проекты."
+    />
+    <meta property="og:url" content="https://qusad-prod.com/projects/" />
+    <meta property="og:image" content="https://qusad-prod.com/avatar.jpg" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+
+    <!--
+      Тема и язык выставляются до первой отрисовки, чтобы не было вспышки.
+      Ключи localStorage должны совпадать с ThemeProvider / LanguageProvider.
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        var language = null;
+        try {
+          theme = localStorage.getItem('theme');
+          language = localStorage.getItem('language');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        if (language !== 'ru' && language !== 'en') {
+          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
+        }
+        root.dataset.theme = theme;
+        root.lang = language;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
+        }
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <div id="root">
+      <main>
+        <h1>Проекты Дмитрия Островского</h1>
+        <p>Веб-сервисы, мобильные приложения на Flutter и открытые библиотеки.</p>
+        <ul>
+          <li>Intellera — корпоративный сайт.</li>
+          <li>Grand Mobile — перенос игрового движка на Flutter.</li>
+          <li>sing_box — открытый Flutter-плагин с единым Dart API для Android и iOS.</li>
+        </ul>
+        <nav aria-label="Основная навигация"><a href="/">На главную</a> · <a href="/articles/">Статьи</a></nav>
+      </main>
+    </div>
+    <noscript>
+      <p style="padding: 24px; font-family: system-ui, sans-serif">
+        Для просмотра сайта включите JavaScript. / Please enable JavaScript to view this site.
+      </p>
+    </noscript>
+    <script type="module" src="/src/projects.tsx"></script>
+  </body>
+</html>

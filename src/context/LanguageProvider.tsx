@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Language } from '../types';
+import { catalog, isRequestRace } from '../components/navigation';
 import { strings } from '../i18n/strings';
 import { writeStorage } from '../utils/storage';
 import { LanguageContext } from './language';
 
 // Ключ совпадает с тем, что читает inline-скрипт в index.html
 const LANGUAGE_STORAGE_KEY = 'language';
+const meta = isRequestRace ? 'race' : catalog;
 
 // Стартовый язык уже выбран inline-скриптом в index.html (сохранённый или язык браузера)
 function initialLanguage(): Language {
@@ -17,10 +19,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = strings['meta.title'][language];
+    document.title = strings[meta ? `${meta}.metaTitle` as const : 'meta.title'][language];
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute('content', strings['meta.description'][language]);
+      ?.setAttribute('content', strings[meta ? `${meta}.lead` as const : 'meta.description'][language]);
   }, [language]);
 
   const setLanguage = useCallback((next: Language) => {

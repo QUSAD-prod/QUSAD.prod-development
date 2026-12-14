@@ -1,0 +1,130 @@
+@use '@/styles/tools' as ui;
+
+/* A different depth composition in each scene. The text and controls never
+   follow these paths. Scroll progress is native, or sampled only on scroll. */
+[data-scroll-story] { --depth-amplitude: 1; }
+
+.hero__depth {
+  @include ui.fill(-1);
+  overflow: clip;
+  pointer-events: none;
+}
+
+.hero__plane {
+  position: absolute;
+  max-width: none;
+  color: color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: .8;
+}
+
+.hero__plane--left {
+  left: max(-70px, -4vw);
+  bottom: 1%;
+  width: min(36vw, 520px);
+}
+.hero__plane--right {
+  top: 12%;
+  right: max(-145px, -9vw);
+  width: min(47vw, 740px);
+}
+
+.about-profile__rim {
+  position: absolute;
+  z-index: -1;
+  right: -15%;
+  bottom: -16%;
+  width: 76%;
+  aspect-ratio: 1.28;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+  border-radius: 23%;
+  box-shadow: inset 0 0 0 8px color-mix(in srgb, var(--accent) 7%, transparent);
+  rotate: -30deg;
+  pointer-events: none;
+}
+
+#contact { overflow: clip; }
+.contact-depth {
+  position: absolute;
+  z-index: -1;
+  right: max(-15%, -200px);
+  bottom: -13%;
+  width: min(55vw, 800px);
+  color: color-mix(in srgb, var(--accent) 39%, transparent);
+  pointer-events: none;
+}
+
+@include ui.down(phone) {
+  [data-scroll-story] { --depth-amplitude: .38; }
+  .hero__plane--left { width: 54vw; }
+  .hero__plane--right { width: 68vw; top: 16%; }
+  .contact-depth { width: 75vw; bottom: -4%; }
+}
+
+// Native scroll progress is preferred; only unsupported browsers read the
+// progress variable supplied by the bounded scroll fallback.
+@mixin travel($timeline, $x0, $y0, $x1, $y1, $range: entry 0% exit 100%) {
+  --depth-x0: #{$x0};
+  --depth-y0: #{$y0};
+  --depth-x1: #{$x1};
+  --depth-y1: #{$y1};
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) and (view-timeline: --test block) {
+    animation: depth-travel auto linear both;
+    animation-timeline: $timeline;
+    animation-range: $range;
+  }
+
+  @supports not ((animation-timeline: view()) and (animation-range: entry 0% exit 100%) and (view-timeline: --test block)) {
+    transform: translate(
+      calc((var(--depth-x0) + (var(--depth-x1) - var(--depth-x0)) * var(--depth-progress, .5)) * var(--depth-amplitude)),
+      calc((var(--depth-y0) + (var(--depth-y1) - var(--depth-y0)) * var(--depth-progress, .5)) * var(--depth-amplitude))
+    );
+  }
+}
+
+@include ui.motion {
+  html[data-motion='full'] [data-scroll-story] {
+    [data-depth-scene='hero'] { view-timeline: --hero-depth block; }
+    [data-depth-scene='profile'] { view-timeline: --profile-depth block; }
+    [data-depth-scene='contact'] { view-timeline: --contact-depth block; }
+
+    .hero__plane--left {
+      @include travel(--hero-depth, 26px, 26px, -82px, -29px, cover 50% exit 100%);
+    }
+    .hero__plane--right {
+      @include travel(--hero-depth, -20px, 20px, 77px, -51px, cover 50% exit 100%);
+    }
+    .about-profile::before {
+      inset: -36px;
+      @include travel(--profile-depth, 14px, -16px, -22px, 27px);
+    }
+    .about-profile__mark {
+      @include travel(--profile-depth, -26px, 23px, 34px, -19px);
+    }
+    .about-profile__rim {
+      @include travel(--profile-depth, 25px, 44px, -20px, -45px);
+    }
+    #contact::before {
+      inset: -32px 0;
+      @include travel(--contact-depth, 12px, 26px, -11px, -30px);
+    }
+    .contact-depth {
+      @include travel(--contact-depth, -54px, -6px, 41px, -28px);
+    }
+  }
+}
+
+@keyframes depth-travel {
+  from {
+    transform: translate(
+      calc(var(--depth-x0) * var(--depth-amplitude)),
+      calc(var(--depth-y0) * var(--depth-amplitude))
+    );
+  }
+  to {
+    transform: translate(
+      calc(var(--depth-x1) * var(--depth-amplitude)),
+      calc(var(--depth-y1) * var(--depth-amplitude))
+    );
+  }
+}

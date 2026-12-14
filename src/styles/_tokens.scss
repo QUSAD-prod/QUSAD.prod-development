@@ -1,0 +1,41 @@
+:root {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --art-image: url('@/assets/images/optical-loop.webp');
+  --radius-card: 22px;
+  --control-h: 44px;
+  --font-caption: 13px;
+  --font-ui: 15px;
+  --font-body: 17px;
+  --section-start: clamp(54px, 6vw, 108px);
+  --section-heading: clamp(40px, 6.6vw, 108px);
+  --wide-column: 1.618fr;
+  --layer-nav: 50;
+  --layer-skip: 100;
+
+  --ice: #b6ccff;
+  --ink: #101933;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
+
+  --container: 1380px;
+  --gutter: clamp(20px, 5.4vw, 96px);
+  --header-h: clamp(68px, 6vw, 88px);
+  --space: clamp(64px, 8.6vw, 144px);
+  --gap: clamp(20px, 4vw, 72px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 180ms;
+
+  /* Цвета бейджей проектов одинаковы по смыслу в обеих темах */
+  --amber: #fbbf24;
+  --emerald: #34d399;
+  --cyan: #22d3ee;
+  --rose: #fb7185;
+}

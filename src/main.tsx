@@ -1,12 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './styles/fonts.css';
-import './styles/theme.css';
-import './styles/base.css';
-import App from './App';
+import { Portfolio } from './Portfolio';
+import './styles/parallax.scss';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Portfolio />
   </StrictMode>,
 );

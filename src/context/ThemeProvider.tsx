@@ -1,17 +1,15 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { readStorage, writeStorage } from '../utils/storage';
 import { ThemeContext, type Theme } from './theme';
 
 // Ключ совпадает с тем, что читает inline-скрипт в index.html
 const THEME_STORAGE_KEY = 'theme';
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-// Совпадает с --bg в styles/theme.css: красит адресную строку мобильных браузеров
+// Совпадает с --bg в styles/_themes.scss: красит адресную строку мобильных браузеров
 const THEME_COLOR: Record<Theme, string> = {
-  dark: '#09090b',
-  light: '#fafafa',
+  dark: '#030305',
+  light: '#f3f6ff',
 };
 
 function applyTheme(theme: Theme) {
@@ -32,11 +30,13 @@ function initialTheme(): Theme {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
 
+  const selectedTheme = useRef<Theme | null>(null);
+
   // Пока пользователь сам не выбрал тему — следуем системной
   useEffect(() => {
     const media = window.matchMedia(LIGHT_QUERY);
     const onChange = () => {
-      if (hasStoredTheme()) return;
+      if (selectedTheme.current || hasStoredTheme()) return;
       const next: Theme = media.matches ? 'light' : 'dark';
       applyTheme(next);
       setTheme(next);
@@ -46,23 +46,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = (selectedTheme.current ?? theme) === 'dark' ? 'light' : 'dark';
+    selectedTheme.current = next;
     writeStorage(THEME_STORAGE_KEY, next);
 
-    const commit = () => {
-      applyTheme(next);
-      flushSync(() => setTheme(next));
-    };
-
-    const canAnimate =
-      typeof document.startViewTransition === 'function' &&
-      !window.matchMedia(REDUCED_MOTION_QUERY).matches;
-
-    if (canAnimate) {
-      document.startViewTransition(commit);
-    } else {
-      commit();
-    }
+    applyTheme(next);
+    setTheme(next);
   }, [theme]);
 
   const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);

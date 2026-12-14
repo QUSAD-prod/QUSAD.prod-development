@@ -1,16 +1,19 @@
-import type { Project, WorkExperience } from '../types';
+import { independentProjects } from './independent';
+import type { Localized, Project, WorkExperience } from '../types';
 import { fullYearsSince } from '../utils/format';
 import { siteData } from './data';
 
 export interface ProjectEntry {
   project: Project;
-  experience: WorkExperience;
+  attribution: Localized;
 }
 
-/** Все проекты из опыта работы, новые сверху (внутри года — порядок как в data.ts). */
-export const projectEntries: ProjectEntry[] = siteData.workExperience
-  .flatMap((experience) => (experience.projects ?? []).map((project) => ({ project, experience })))
-  .sort((a, b) => b.project.year - a.project.year);
+export const projectEntries: ProjectEntry[] = [
+  ...independentProjects.map((project) => ({ project, attribution: project.attribution })),
+  ...siteData.workExperience.flatMap(({ company, projects }) =>
+    (projects ?? []).map((project) => ({ project, attribution: company })),
+  ),
+].sort((a, b) => b.project.year - a.project.year);
 
 export const projectYears: number[] = [...new Set(projectEntries.map(({ project }) => project.year))].sort(
   (a, b) => b - a,
@@ -19,6 +22,11 @@ export const projectYears: number[] = [...new Set(projectEntries.map(({ project 
 export function findProjectEntry(id: string): ProjectEntry | undefined {
   return projectEntries.find(({ project }) => project.id === id);
 }
+
+// Порядок на главной независим от сортировки каталога.
+export const featuredProjects = ['intellera-online', 'grand-mobile-game', 'sing-box', 'rsreu-schedule', 'magic-flipper']
+  .map(findProjectEntry)
+  .filter((entry) => entry !== undefined);
 
 export const sortedExperience: WorkExperience[] = [...siteData.workExperience].sort((a, b) =>
   b.start.localeCompare(a.start),
@@ -36,15 +44,12 @@ export const sortedEducation = [...siteData.education].sort(
 export const age = fullYearsSince(siteData.personalInfo.birthDate);
 export const experienceYears = fullYearsSince(siteData.personalInfo.careerStart);
 
-// Flutter и Dart есть почти везде — в «экосистеме» они только шумят
-const ECOSYSTEM_EXCLUDE = new Set(['Flutter', 'Dart']);
-
-/** Библиотеки и сервисы из проектов, отсортированные по числу проектов, где они использовались. */
+// Учитываем каждую технологию один раз в пределах проекта.
 export const ecosystem: { name: string; count: number }[] = (() => {
   const counts = new Map<string, number>();
   for (const { project } of projectEntries) {
     for (const tech of new Set(project.technologies ?? [])) {
-      if (!ECOSYSTEM_EXCLUDE.has(tech)) counts.set(tech, (counts.get(tech) ?? 0) + 1);
+      counts.set(tech, (counts.get(tech) ?? 0) + 1);
     }
   }
   return [...counts.entries()]

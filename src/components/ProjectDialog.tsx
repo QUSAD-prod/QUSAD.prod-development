@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef } from 'react';
-import defaultIcon from '@/assets/images/projects/default.png';
+import defaultIcon from '@/assets/images/projects/default.webp';
 import { useLanguage, useT } from '../context/language';
 import type { ProjectEntry } from '../data/derived';
+import { reelMedia } from '../data/reelMedia';
 import { splitTitle } from '../utils/format';
 import { IconArrowUpRight, IconClose } from './icons';
 import { ProjectBadge } from './ProjectBadge';
-import './ProjectDialog.css';
+import './ProjectDialog.scss';
 
 interface ProjectDialogProps {
   entry: ProjectEntry | null;
@@ -25,11 +26,12 @@ export function ProjectDialog({ entry, onRequestClose }: ProjectDialogProps) {
     if (!dialog) return;
     if (entry && !dialog.open) dialog.showModal();
     if (!entry && dialog.open) dialog.close();
-    bodyRef.current?.scrollTo({ top: 0 });
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [entry]);
 
   const project = entry?.project;
   const title = project ? splitTitle(project.title[language]) : null;
+  const media = project ? reelMedia[project.id] : undefined;
 
   return (
     <dialog
@@ -60,7 +62,7 @@ export function ProjectDialog({ entry, onRequestClose }: ProjectDialogProps) {
             />
             <div className="project-dialog__heading">
               <p className="project-dialog__meta">
-                {project.year} · {entry.experience.company[language]}
+                {project.year} · {entry.attribution[language]}
               </p>
               <h2 id="project-dialog-title" className="project-dialog__title">
                 {title.name}
@@ -89,6 +91,29 @@ export function ProjectDialog({ entry, onRequestClose }: ProjectDialogProps) {
             <p className="project-dialog__lead">
               {(project.detailedDescription ?? project.description)[language]}
             </p>
+
+            {media && media.length > 0 && (
+              <section className="project-dialog__section">
+                <h3>{language === 'ru' ? 'Галерея проекта' : 'Project gallery'}</h3>
+                <ul className="project-dialog__gallery" data-single={media.length === 1 || undefined}>
+                  {media.map((item) => (
+                    <li key={item.src} data-portrait={item.height > item.width || undefined}>
+                      <figure>
+                        <img
+                          src={item.src}
+                          width={item.width}
+                          height={item.height}
+                          alt={item.alt[language]}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <figcaption>{item.caption[language]}</figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {project.technicalChallenges && (
               <section className="project-dialog__section">
@@ -124,7 +149,7 @@ export function ProjectDialog({ entry, onRequestClose }: ProjectDialogProps) {
                   {project.links.map((link) => (
                     <li key={link.url}>
                       <a className="btn btn--secondary" href={link.url} target="_blank" rel="noopener noreferrer">
-                        {link.label}
+                        {typeof link.label === 'string' ? link.label : link.label[language]}
                         <IconArrowUpRight />
                       </a>
                     </li>
