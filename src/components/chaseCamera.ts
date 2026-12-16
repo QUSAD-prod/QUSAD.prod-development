@@ -15,10 +15,11 @@ export function ease(a: number,b: number,t: number) {
   return p*p*(3-2*p);
 }
 
-export function galleryView(aspect: number): View {
+export function galleryView(aspect: number, height = 1): View {
+  aspect /= height;
   const portrait=ease(.75,1.35,1/aspect);
   const focal=EYE*mix(Math.max(.52,aspect*.29),.30,portrait);
-  return [mix(.48,.24,portrait),.45*portrait,focal/aspect,focal];
+  return [mix(.48,.24,portrait),1-(1-.45*portrait)*height,focal/aspect,focal*height];
 }
 
 // Timed Hermite spline in sculpture space. The ship banks into the first
@@ -78,8 +79,13 @@ export function jumpFrame(ms: number, aspect: number, galleryHeight = 1) {
   const speed=ease(300,1210,ms)*(1-ease(2650,3190,ms));
   const thrust=.27+.73*ease(0,840,ms)-.68*ease(2680,3320,ms)+.35*ease(4700,5240,ms);
   const arrival=ease(2850,3950,ms);
-  const settle=ease(8670,JUMP_DURATION,ms);
-  const [endX,endY,endFx,endFy]=galleryView(aspect/galleryHeight);
+  const landingStart=8670;
+  const settle=ease(landingStart,JUMP_DURATION,ms);
+  // Integrate a linear speed ramp from .57 to 1 so the ribbon keeps
+  // turning in the same direction at idle speed as the lens settles.
+  const ramp=Math.max(0,ms-landingStart);
+  const time=(ms-5890)*.00057+.00043*ramp*ramp/(2*(JUMP_DURATION-landingStart));
+  const [endX,endY,endFx,endFy]=galleryView(aspect,galleryHeight);
   const { position, angles }=sample(ms);
   const [x,,z]=position;
   const travelZoom=Math.min(.34,aspect*.353);
@@ -88,14 +94,14 @@ export function jumpFrame(ms: number, aspect: number, galleryHeight = 1) {
   // Pan upstream at the two closest approaches. Both subjects receive the
   // identical off-axis projection, including the change of framing at exit.
   const pan=-x*orbitZoom/aspect*.46;
-  const view: View = [mix(pan,endX,settle),mix(-.045*(1-ease(7650,8220,ms)),1-(1-endY)*galleryHeight,settle),
-    mix(focal/aspect,endFx,settle),mix(focal,endFy*galleryHeight,settle)];
+  const view: View = [mix(pan,endX,settle),mix(-.045*(1-ease(7650,8220,ms)),endY,settle),
+    mix(focal/aspect,endFx,settle),mix(focal,endFy,settle)];
   const pose: Pose = { position,angles,scale:.855,thrust,
     proximity:arrival*(1-ease(3,7,z)) };
   return {phase,speed,view,pose,settle,sky:1-ease(8370,9390,ms),
     ribbonZ:-47*(1-ease(2870,3820,ms))**3,
     reveal:ease(2890,3210,ms), orbit:ease(3400,7760,ms),
-    time:(ms-5890)*.00057*(1-settle),
+    time,
   };
 }
 export type JumpFrame = ReturnType<typeof jumpFrame>;

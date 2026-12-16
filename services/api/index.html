@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Разработка REST API и интеграций на заказ | QUSAD.prod</title>
+  <meta name="description" content="Разработка API для сайта и мобильного приложения: контракты, авторизация, работа с данными, интеграции и тесты." />
+  <link rel="canonical" href="https://qusad-prod.com/services/api/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Разработка REST API и интеграций на заказ" />
+  <meta property="og:description" content="Разработка API для сайта и мобильного приложения: контракты, авторизация, работа с данными, интеграции и тесты." />
+  <meta property="og:url" content="https://qusad-prod.com/services/api/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">REST API и интеграции</span></nav>
+    <div class="services-intro">
+      <h1>Разработка REST API <span>и интеграций</span></h1>
+      <p>Соединяем сайты, приложения и внешние сервисы. Проектируем контракты данных, авторизацию и обработку сбоев при обмене.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Проектирование API</h3><p>Определяем, какие данные нужны фронтенду и мобильному клиенту, как они передаются, какие ошибки должны обрабатываться и кто к чему имеет доступ.</p></li>
+        <li><h3>Интеграции</h3><p>Подключаем внешние сервисы, например авторизацию или платежи. Заранее обсуждаем, что делать при повторном запросе и недоступности поставщика.</p></li>
+        <li><h3>Передача и тестирование</h3><p>Описываем договорённости в спецификации, готовим примеры запросов и проверяем критичные сценарии, чтобы следующему разработчику было с чего начать.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Релевантный опыт</h2>
+<ul class="service-grid">
+        <li><div class="service-shot"><img src="/reel-media/reserve-vpn-status.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/reserve-vpn/"><img src="/project-icons/reserve.webp" width="32" height="32" alt="" loading="lazy" decoding="async">Reserve VPN</a></h3><p>Дмитрий подключил вход через Google и Apple и реализовал интеграцию подписок.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Что получает разработчик</h2><p>Передадим описание методов, примеры запросов и ответов, коды ошибок и набор проверок. В оценке разделим разработку своих методов и подключение внешних систем. Для последних важны документация, тестовый доступ и ограничения запросов.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Что произойдёт, если внешний сервис недоступен?</summary>
+          <p>Для каждого запроса определим тайм-аут и допустимость повтора. Для операций записи предусмотрим защиту от дублей. Если задачу можно отложить, сохраним её в очереди и покажем пользователю статус.</p></details>
+        <details><summary>Как изменить API без поломки старых версий приложения?</summary>
+          <p>Сначала проверим, какие поля используют выпущенные версии. Для несовместимых изменений оставим прежний контракт на период перехода и добавим тесты для обоих вариантов ответа.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/web/">Сайты для бизнеса</a></li><li><a href="/services/flutter/">Flutter для iOS и Android</a></li><li><a href="/services/systems/">Информационные системы</a></li><li><a href="/services/react/">Приложения на React</a></li><li><a href="/services/android/">Android на Kotlin и Java</a></li><li><a href="/services/ios/">iOS на Swift</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите список систем, которые нужно связать, пример данных без секретов и желаемый результат обмена.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

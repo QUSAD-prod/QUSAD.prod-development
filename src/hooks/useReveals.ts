@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 import '../styles/reveals.scss';
 
-export function useReveals(once: boolean) {
+export function useReveals() {
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
     if (reduced || !('IntersectionObserver' in window)) return;
@@ -10,20 +10,12 @@ export function useReveals(once: boolean) {
     if (!main) return;
     const elements = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting, intersectionRatio } of entries) {
-        if (!elements.has(target)) continue;
-        if (once) {
-          if (isIntersecting) {
-            target.classList.add('in-view');
-            observer.unobserve(target);
-          }
-        } else if (!isIntersecting) {
-          target.classList.remove('in-view');
-        } else if (intersectionRatio >= 0.24) {
-          target.classList.add('in-view');
-        }
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !elements.has(target)) continue;
+        target.classList.add('in-view');
+        observer.unobserve(target);
       }
-    }, once ? { rootMargin: '0px 0px -24px 0px' } : { threshold: [0, 0.24] });
+    }, { rootMargin: '64px 0px' });
 
     const watch = (element: Element) => {
       if (elements.has(element)) return;
@@ -46,10 +38,10 @@ export function useReveals(once: boolean) {
     const initial = [...main.querySelectorAll('[data-reveal]')];
     // Leave anything already on screen at load or at a direct anchor fully
     // laid out. Batch reads before applying any motion classes.
-    const upcoming = once ? initial.filter((element) => {
+    const upcoming = initial.filter((element) => {
       const { top, bottom } = element.getBoundingClientRect();
       return top >= window.innerHeight || bottom <= 0;
-    }) : initial;
+    });
     upcoming.forEach(watch);
 
     const changes = new MutationObserver((records) => {
@@ -64,5 +56,5 @@ export function useReveals(once: boolean) {
       changes.disconnect();
       elements.forEach((element) => element.classList.remove('reveal', 'in-view'));
     };
-  }, [once, reduced]);
+  }, [reduced]);
 }

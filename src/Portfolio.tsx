@@ -1,23 +1,18 @@
 import { useState } from 'react';
+import { Directions, StudioBlocks } from './components/StudioBlocks';
 import App from './App';
-import { About } from './components/About';
 import { Contact } from './components/Contact';
-import { Education } from './components/Education';
-import { Experience } from './components/Experience';
 import { Hero } from './components/Hero';
 import { SelectedWork } from './components/SelectedWork';
-import { Skills } from './components/Skills';
 
 export function Portfolio() {
   const [replaySlot, setReplaySlot] = useState<HTMLSpanElement | null>(null);
   return (
     <App scrollStory footerControls={<span className="footer__replay-slot" ref={setReplaySlot} />}>
       <Hero replaySlot={replaySlot} />
+      <Directions />
       <SelectedWork />
-      <About />
-      <Skills />
-      <Experience />
-      <Education />
+      <StudioBlocks />
       <Contact />
     </App>
   );

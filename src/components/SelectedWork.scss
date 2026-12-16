@@ -68,6 +68,14 @@
   height: clamp(215px, 70cqw, 360px);
 }
 
+// Blur at 1/5 size, then composite at the original size. The effective
+// blur remains 46px without filtering a full-size image during each scroll.
+.work-index__frame .project-card__glow {
+  width: 18.4%;
+  filter: blur(9.2px) saturate(.95);
+  transform: scale(5);
+}
+
 .work-index__copy {
   position: relative;
   display: grid;
@@ -220,6 +228,9 @@
 
   // Artwork only: the viewport, link, text and figures' captions do not scale.
   .work-index__frame {
+    // Composite the cover and screenshots together while the track moves.
+    isolation: isolate;
+    transform: translateZ(0);
     grid-area: 1 / 1 / 2 / -1;
     min-height: 0;
     border-radius: 0;
@@ -229,17 +240,37 @@
     border-radius: 0;
   }
   .work-index__frame .project-card__arrow { display: none; }
-  .work-index__frame .project-card__glow { width: min(78%, 680px); }
+  .work-index__frame .project-card__glow { width: min(15.6%, 136px); }
   .work-index__frame .project-card__icon { width: clamp(105px, min(18vw, 28vh), 230px); }
 
-  .work-index__frame[data-shots] .project-card__icon {
-    position: absolute;
-    left: max(var(--reel-gutter), 10vw);
+  // The cover spans the frame, but its icon and the previews use separate
+  // columns of the same centered grid, including on ultrawide screens.
+  .work-index__frame[data-shots] {
+    --media-columns: var(--reel-gutter) minmax(0, 27fr) minmax(0, 73fr) var(--reel-gutter);
+    display: grid;
+    grid-template-columns: var(--media-columns);
+    grid-template-rows: minmax(0, 1fr);
+
+    .project-card__top {
+      grid-area: 1 / 1 / 2 / -1;
+      grid-template-columns: var(--media-columns);
+      min-height: 0;
+    }
+    .project-card__icon {
+      grid-column: 2;
+      margin: 0;
+      max-width: 70%;
+      max-height: 64%;
+      width: min(18vw, 28vh, 230px);
+    }
   }
   .work-shots {
-    position: absolute;
+    grid-area: 1 / 3;
+    min-width: 0;
+    min-height: 0;
+    z-index: 1;
     grid-template-rows: minmax(0, 1fr);
-    inset: clamp(12px, 2vh, 22px) var(--reel-gutter) clamp(12px, 2vh, 22px) min(31%, 430px);
+    margin: clamp(12px, 2vh, 22px) 0;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(8px, 2.2vw, 28px);
     padding: 0;
@@ -342,27 +373,21 @@
 
 .work-reel[data-reel='native'] {
   .work-index {
-    animation: reel-travel auto linear both;
+    animation: reel-travel auto var(--reel-timing, linear) both;
     animation-timeline: --work-reel;
     animation-range: contain 0% contain 100%;
   }
   .work-reel__bar span {
-    animation: reel-progress auto linear both;
+    animation: reel-progress auto var(--reel-timing, linear) both;
     animation-timeline: --work-reel;
     animation-range: contain 0% contain 100%;
   }
 
-  :is(.project-card__icon, .work-shot__mask img) {
+  .project-card__icon {
     animation: reel-zoom auto linear both;
     animation-timeline: --work-reel;
     animation-range: contain var(--reel-zoom-in) contain var(--reel-zoom-out);
   }
-}
-// Pseudo-elements aren't selectable inside :is().
-.work-reel[data-reel='native'] .project-card__top::before {
-  animation: reel-zoom auto linear both;
-  animation-timeline: --work-reel;
-  animation-range: contain var(--reel-zoom-in) contain var(--reel-zoom-out);
 }
 @keyframes reel-travel { to { transform: translateX(calc(-1 * var(--reel-travel))); } }
 @keyframes reel-progress { from { transform: scaleX(0); } }
@@ -371,24 +396,8 @@
   52% { scale: 1.065; }
 }
 
-.work-reel[data-reel='fallback'] {
-  .work-index {
-    transform: translateX(calc(-1 * var(--reel-travel) * var(--reel-progress, 0)));
-  }
-  .work-reel__bar span {
-    transform: scaleX(var(--reel-progress, 0));
-  }
-  .work-index > li {
-    --reel-offset: calc(var(--reel-progress, 0) * var(--reel-steps) - var(--reel-slide));
-    --reel-distance: max(var(--reel-offset), calc(-1 * var(--reel-offset)));
-    --reel-zoom: calc(1 + .065 * max(0, 1 - var(--reel-distance)));
-  }
-  .project-card__top::before,
-  .project-card__icon,
-  .work-shot__mask img { scale: var(--reel-zoom, 1); }
-}
-
-// No waiting for reveals when tabbing into a card past the visible edge.
+// Horizontal travel already reveals the next slide. Keep large surfaces stable.
+[data-scroll-story] .work-reel[data-reel] :is(.work-index__copy, .work-index__frame).reveal,
 [data-scroll-story] .work-index__link:focus-visible :is(.work-index__copy, .work-index__frame).reveal {
   opacity: 1;
   translate: none;
@@ -401,7 +410,7 @@
 .work-index__shutter { display: none; }
 @include ui.motion {
   [data-motion='full'] .work-reel:not([data-reel]) .work-index__link:is(:hover, :focus-visible) .project-card__icon { transform: scale(1.05); }
-  .work-index__link:not(:focus-visible) .work-index__frame.reveal.in-view .work-index__shutter {
+  .work-reel:not([data-reel]) .work-index__link:not(:focus-visible) .work-index__frame.reveal.in-view .work-index__shutter {
     @include ui.fill(1);
     display: flex;
     pointer-events: none;
@@ -411,7 +420,7 @@
       background: var(--bg);
       transform-origin: top;
       transform: scaleY(0);
-      animation: open-shutter 600ms var(--ease-out) backwards;
+      animation: open-shutter 540ms var(--ease-enter) backwards;
       &:nth-child(2), &:nth-child(4) { animation-delay: 65ms; }
       &:nth-child(3) { animation-delay: 130ms; }
     }

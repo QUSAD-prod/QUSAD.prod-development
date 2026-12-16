@@ -1,0 +1,191 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtemp, readFile, readlink, rm, cp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { editor } from './app.mjs';
+import { backup, decrypt, entries } from './backup.mjs';
+import { release } from './jobs.mjs';
+
+async function temp(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'editor-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+test('editor rejects missing auth, wrong owner, unverified email, replay and CSRF', async t => {
+  const origin = 'http://localhost:5190';
+  const client = '1.apps.googleusercontent.com';
+  let claims, published = 0;
+  let uploaded;
+  const store = { read: async () => [], save: async () => [],
+    putImage: async bytes => { uploaded = bytes; return '1'.repeat(64); },
+    getImage: async () => uploaded,
+  };
+  const jobs = { publish() { published++; } };
+  const server = editor({ origin, client, store, jobs, verifyToken: async (_, aud) => {
+    assert.equal(aud, client);
+    return claims;
+  } }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const base = 'http://127.0.0.1:' + server.address().port + '/admin/';
+  const { request } = await import('node:http');
+  function send(path, cookie = '', data, source = origin) {
+    return new Promise((resolve, reject) => {
+      const req = request(base + path, { method: data ? 'POST' : 'GET',
+        headers: { host: 'localhost:5190', origin: source, cookie, 'content-type': Buffer.isBuffer(data) ? 'application/octet-stream' : 'application/json' } }, res => {
+        res.resume();
+        resolve([res.statusCode, res.headers['set-cookie']?.at(-1).split(';')[0]]);
+      });
+      req.on('error', reject);
+      req.end(Buffer.isBuffer(data) ? data : JSON.stringify(data));
+    });
+  }
+  assert.equal((await send('api', '', { action: 'list' }))[0], 401);
+  const credentials = { credential: '1' };
+  for (const bad of [{ email: '2' }, { email_verified: false }, { nonce: '2' }, null]) {
+    const [, cookie] = await send('');
+    claims = { sub: '1', email: 'qusad.prod@gmail.com', email_verified: true, nonce: cookie.split('=')[1], ...bad };
+    const [status, session] = await send('login', cookie, credentials);
+    assert.equal(status, bad ? 403 : 204);
+    assert.equal((await send('login', cookie, credentials))[0], 401);
+    if (bad) continue;
+    const { default: sharp } = await import('sharp');
+    const png = await sharp({ create: { width: 3, height: 3, channels: 3, background: '#123456' } }).png().toBuffer();
+    assert.equal((await send('upload', '', png))[0], 401);
+    assert.equal((await send('upload', session, png, 'https://example.org'))[0], 403);
+    assert.equal((await send('upload', session, png))[0], 200);
+    assert.equal((await sharp(uploaded).metadata()).format, 'webp');
+    const url = 'media/' + '1'.repeat(64) + '.webp';
+    assert.equal((await send(url))[0], 401);
+    assert.equal((await send(url, session))[0], 200);
+    const data = { action: 'publish' };
+    assert.equal((await send('api', session, data, 'https://example.org'))[0], 403);
+    assert.equal((await send('api', session, data))[0], 200);
+    assert.equal(published, 1);
+    assert.equal((await send('logout', session, {}))[0], 204);
+    assert.equal((await send('api', session, data))[0], 401);
+  }
+});
+
+test('encrypted recovery keeps a newer draft separate and detects tampering', async t => {
+  const dir = await temp(t);
+  const key = randomBytes(32);
+  await writeFile(join(dir, 'key'), key);
+  const pair = n => {
+    const copy = { title: '1', summary: '2', markdown: n, ready: true };
+    return { slug: '1', ru: copy, en: copy };
+  };
+  const records = [{ version: 2, liveVersion: 1, published: new Date().toISOString(), revisions: [pair('3'), pair('4')] }];
+  const data = await readFile(await backup({ archive: () => ({ schema: 1, records }) }, dir, join(dir, 'key')));
+  const [entry] = entries(decrypt(data, key));
+  assert.equal(entry.draft.ru.markdown, '4');
+  assert.equal(entry.live.en.markdown, '3');
+  data[30] ^= 1;
+  assert.throws(() => decrypt(data, key));
+});
+
+test('invalid build keeps previous site', async t => {
+  const dir = await temp(t);
+  await release(dir, target => cp('dist', target, { recursive: true }));
+  const current = await readlink(join(dir, 'current'));
+  await assert.rejects(release(dir, async () => {}));
+  assert.equal(await readlink(join(dir, 'current')), current);
+});
+
+test('rejects invalid image uploads and SVG', async () => {
+  const { encodeImage } = await import('./media.ts');
+  for (const input of ['1', '<svg width="2" height="2" xmlns="http://www.w3.org/2000/svg"></svg>']) {
+    await assert.rejects(encodeImage(Buffer.from(input)));
+  }
+});
+
+test('outgoing payloads preserve locale and canonical without network', async () => {
+  const { outgoing } = await import('./distribute.mjs');
+  const copy = { title: '1', summary: '2', markdown: '![3](/media/4.webp)' };
+  const post = { slug: '5', en: copy, ru: copy };
+  for (const channel of ['tg-ru', 'tg-en', 'dev', 'linkedin', 'daily']) {
+    const { body } = outgoing(channel, post, {});
+    assert.ok(JSON.stringify(body).includes('https://qusad-prod.com/' + (channel === 'tg-ru' ? 'ru' : 'en') + '/articles/5/'));
+  }
+  assert.ok(outgoing('dev', post, {}).body.article.body_markdown.includes('https://qusad-prod.com/media/'));
+  assert.throws(() => outgoing('other', post, {}));
+});
+
+test('connection verification uses reads only, keeps previous credentials private on error', async t => {
+  const { connections } = await import('./connections.mjs');
+  const file = join(await temp(t), 'channels.json');
+  const mock = async (url, opts) => {
+    assert.equal(opts.method, undefined);
+    assert.equal(opts.redirect, 'error');
+    if (url === 'https://dev.to/api/users/me') return Response.json({ username: 'owner' });
+    if (url.endsWith('getMe')) return Response.json({ result: { id: 8, username: 'bot' } });
+    if (url.includes('getChat?')) return Response.json({ result: { type: 'channel', id: url.endsWith('ru') ? -10 : -11, title: '1' } });
+    if (url.includes('getChatMember?')) return Response.json({ result: { can_post_messages: true } });
+    throw Error('unexpected request');
+  };
+  const local = connections('http://localhost:5190', {}, mock, file);
+  await assert.rejects(local.check({ key: 'dev', values: ['private-token', 'QUSAD.prod'] }), /@owner/);
+  const result = await local.check({ key: 'dev', values: ['private-token', ''] });
+  assert.deepEqual(result.accounts.dev.targets, ['owner']);
+  assert.equal((await local.check({ key: 'dev', values: ['', '@Owner'] })).message, '@owner');
+  assert.equal(result.accounts.dev.hasToken, true);
+  assert.ok(!JSON.stringify(result).includes('private-token'));
+  await assert.rejects(local.check({ key: 'dev', values: ['other', 'wrong'] }));
+  assert.equal(JSON.parse(await readFile(file)).DEV_TOKEN, 'private-token');
+  await assert.rejects(local.check({ key: 'telegram', values: ['8:secret', '@ru', '@ru'] }));
+  const telegram = await local.check({ key: 'telegram', values: ['8:secret', '@ru', '@en'] });
+  assert.deepEqual(telegram.accounts.telegram.targets, ['-10','-11']);
+  assert.ok(!JSON.stringify(telegram).includes('secret'));
+  const server = connections('https://qusad-prod.com', {}, mock, file);
+  assert.equal(server.list().accounts.dev.hasToken, false);
+  await assert.rejects(server.check({ key: 'dev', values: ['private-token','owner'] }));
+});
+
+test('daily resolves handles and IDs, verifies role and posting before saving', async t => {
+  const { connections } = await import('./connections.mjs');
+  const file = join(await temp(t), 'channels.json');
+  const data = { id: 'squad-id', handle: 'qusadprod', name: 'QUSAD.prod',
+    currentMember: { role: 'admin' }, memberPostingRole: 'moderator', features: { apiPosting: null } };
+  const local = connections('http://localhost:5190', {}, async url => {
+    assert.ok(['qusadprod', 'squad-id'].includes(url.split('/').pop()));
+    return Response.json({ data });
+  }, file);
+  const check = value => local.check({ key: 'daily', values: ['mock', value] });
+  await assert.rejects(check('qusadprod'), /apiPosting/);
+  assert.equal(local.list().accounts.daily.hasToken, false);
+  await assert.rejects(readFile(file), { code: 'ENOENT' });
+  data.features.apiPosting = true;
+  data.currentMember.role = 'member';
+  await assert.rejects(check('qusadprod'), /Недостаточно прав/);
+  data.currentMember.role = 'admin';
+  for (const name of ['qusadprod', '@qusadprod', 'squad-id']) {
+    assert.deepEqual((await check(name)).accounts.daily.targets, ['squad-id']);
+  }
+  data.handle = 'other';
+  await assert.rejects(check('qusadprod'), /не совпадает/);
+});
+
+test('Rollback verifies the last good release and keeps invalid links out',async t=>{
+  const {rollback}=await import('./jobs.mjs');
+  const dir=await temp(t);
+  const build=target=>cp('dist',target,{recursive:true});
+  await release(dir,build);
+  const first=await readlink(join(dir,'current'));
+  await release(dir,build);
+  const second=await readlink(join(dir,'current'));
+  assert.notEqual(first,second);
+  await assert.rejects(release(dir,async target=>{
+    await build(target);
+    const path=join(target,'ru/index.html');
+    await writeFile(path,(await readFile(path,'utf8')).replace('</main>','<a href="/ru/missing/">?</a></main>'));
+  }));
+  assert.equal(await readlink(join(dir,'current')),second);
+  assert.equal(await rollback(dir),first);
+  assert.equal(await readlink(join(dir,'current')),first);
+  assert.equal(await readlink(join(dir,'previous')),second);
+});

@@ -1,9 +1,8 @@
-import defaultIcon from '@/assets/images/projects/default.webp';
+import { projectHref } from './navigation';
 import { useLanguage, useT } from '../context/language';
 import { sortedExperience } from '../data/derived';
 import type { WorkExperience } from '../types';
 import { formatDuration, formatYearMonth, monthsBetween, splitTitle } from '../utils/format';
-import { openProjectLink, projectHref } from '../utils/projectHash';
 import { IconArrowUpRight } from './icons';
 import { Section } from './Section';
 import './Experience.scss';
@@ -63,8 +62,8 @@ function TimelineItem({ experience, expanded }: { experience: WorkExperience; ex
           <ul className="role__projects" aria-label={t('experience.projects')}>
             {experience.projects.map((project) => (
               <li key={project.id}>
-                <a href={projectHref(project.id)} aria-haspopup="dialog" onClick={openProjectLink}>
-                  <img src={project.icon ?? defaultIcon} alt="" width={36} height={36} loading="lazy" />
+                <a href={projectHref(project.id)}>
+                  <img src={project.icon ?? '/project-icons/default.webp'} alt="" width={36} height={36} loading="lazy" />
                   {splitTitle(project.title[language]).name}
                   <IconArrowUpRight />
                 </a>

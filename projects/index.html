@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Проекты Дмитрия Островского | QUSAD.prod</title>
+    <title>Кейсы | QUSAD.prod Studio</title>
     <meta
       name="description"
       content="Корпоративные сайты, приложения для Android и iOS и открытые библиотеки. Задачи, технические решения и ссылки на проекты."
@@ -15,7 +15,7 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="QUSAD.prod" />
-    <meta property="og:title" content="Проекты Дмитрия Островского" />
+    <meta property="og:title" content="Кейсы QUSAD.prod Studio" />
     <meta
       property="og:description"
       content="Корпоративные сайты, приложения для Android и iOS и открытые библиотеки. Задачи, технические решения и ссылки на проекты."
@@ -26,44 +26,37 @@
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
 
-    <!--
-      Тема и язык выставляются до первой отрисовки, чтобы не было вспышки.
-      Ключи localStorage должны совпадать с ThemeProvider / LanguageProvider.
-    -->
     <script>
       (function () {
         var root = document.documentElement;
         var theme = null;
-        var language = null;
         try {
           theme = localStorage.getItem('theme');
-          language = localStorage.getItem('language');
         } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
-        if (language !== 'ru' && language !== 'en') {
-          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
-        }
         root.dataset.theme = theme;
-        root.lang = language;
         if (theme === 'light') {
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
         }
       })();
     </script>
+    <link rel="stylesheet" href="/src/styles/index.scss" />
+    <link rel="stylesheet" href="/src/components/Projects.scss" />
+    <link rel="stylesheet" href="/src/components/ProjectPage.scss" />
   </head>
   <body id="top">
     <div id="root">
-      <main>
-        <h1>Проекты Дмитрия Островского</h1>
+      <main class="container initial-copy">
+        <h1>Кейсы QUSAD.prod Studio</h1>
         <p>Веб-сервисы, мобильные приложения на Flutter и открытые библиотеки.</p>
         <ul>
           <li>Intellera — корпоративный сайт.</li>
           <li>Grand Mobile — перенос игрового движка на Flutter.</li>
           <li>sing_box — открытый Flutter-плагин с единым Dart API для Android и iOS.</li>
         </ul>
-        <nav aria-label="Основная навигация"><a href="/">На главную</a> · <a href="/articles/">Статьи</a></nav>
+        <nav aria-label="Основная навигация"><a href="/">На главную</a> · <a href="/services/">Услуги</a> · <a href="/articles/">Блог</a></nav>
       </main>
     </div>
     <noscript>

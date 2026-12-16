@@ -13,6 +13,8 @@ export interface ProjectLink {
 }
 
 export interface Project {
+  /** Keep the detail URL and founder profile, omit the studio listing. */
+  founderOnly?: boolean;
   id: string;
   title: Localized;
   description: Localized;

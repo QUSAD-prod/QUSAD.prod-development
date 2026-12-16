@@ -75,6 +75,7 @@ img.hero__art { filter: var(--art-filter); }
     padding-top: calc(var(--header-h) + 54px);
   }
   .hero__art { object-position: 66% center; }
+  .hero__scene { min-height: 100svh; }
   .hero__veil { background: linear-gradient(0deg,#030305 0%,#030305da 22%,#03030582 61%,#03030533); }
   .hero__title { font-size: clamp(44px,12.8vw,82px); margin-block: 36px 24px; }
   .hero__foot { flex-direction: column; align-items: flex-start; }
@@ -106,26 +107,44 @@ html:has(.hero[data-in-transit]:not([data-jump-graphics='off'])) {
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: pinch-zoom;
-  body > :not(#root), #root > :not(main), #main > :not(.hero),
-  .hero__inner > *, .hero__depth, .hero__veil, .hero::before, img.hero__art {
+  #root > :not(main, .header), #main > :not(.hero), img.hero__art {
+    visibility: hidden;
+  }
+}
+html:has(.hero[data-in-transit]:not([data-landed], [data-jump-graphics='off'])) {
+  body > :not(#root), .header, .hero__inner > *, .hero__depth, .hero__veil, .hero::before {
     visibility: hidden;
   }
 }
 
-// Only the natural finish has both attributes. Skips restore the site at once.
-// Keep the winter background on .hero__inner::before below the canvas.
-@include ui.motion {
-  html:has(.hero[data-landed][data-jump-graphics='off']) {
-    .header, .hero__inner > *, .hero__depth, .hero__veil,
-    .hero::before, .winter-sky, .winter-lights {
-      animation: home-arrival .66s var(--ease-out);
+html[data-motion='full']:has(.hero[data-landed]) {
+    .hero__depth { animation: home-arrival 1450ms ease-in-out backwards; }
+    .hero__veil, .hero::before, .winter-sky, .winter-lights {
+      animation: home-arrival 1050ms ease-in-out backwards;
     }
+    .header { animation: home-arrival 800ms ease-in-out 220ms backwards; }
+    .hero__identity, .hero__line > span, .hero__foot {
+      animation: home-rise 820ms cubic-bezier(.3, 0, .2, 1) 290ms backwards;
+    }
+    .hero__line > span { animation-delay: 360ms; }
+    .hero__line:nth-child(2) > span { animation-delay: 430ms; }
+    .hero__line:nth-child(3) > span { animation-delay: 500ms; }
+    .hero__foot { animation-delay: 580ms; }
+    .hero__jump-skip { opacity: 0; transition: opacity 350ms ease; }
+    .header:focus-within, .hero__foot:focus-within { animation: none; }
     @include ui.down(phone) {
-      .hero + * { animation: home-arrival .66s var(--ease-out); }
+      .hero + * { animation: home-arrival 750ms ease-in-out 520ms backwards; }
     }
-  }
+    &:has(.hero[data-skip-fade]) {
+      .hero__depth, .hero__veil, .hero::before, .header, .hero__identity,
+      .hero__line > span, .hero__foot, .hero + *, .winter-sky, .winter-lights {
+        animation-duration: 280ms;
+        animation-delay: 0ms;
+      }
+    }
 }
 @keyframes home-arrival { from { opacity: 0; } }
+@keyframes home-rise { from { opacity: 0; transform: translateY(18px); } }
 .hero__title:focus { outline: none; }
 @include ui.down(phone) {
   // Keep the sky full-bleed through the last frame. The gallery projection
@@ -137,6 +156,7 @@ html:has(.hero[data-in-transit]:not([data-jump-graphics='off'])) {
       min-height: 100svh;
       clip-path: inset(0);
     }
+    .hero__veil { max-height: 730px; }
     .hero__world::before {
       content: '';
       position: absolute;

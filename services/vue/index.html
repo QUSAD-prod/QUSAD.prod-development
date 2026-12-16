@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Разработка Vue-приложений на заказ | QUSAD.prod</title>
+  <meta name="description" content="Vue-приложения на заказ: доработка внутреннего интерфейса, перенос модулей с Vue 2 на Vue 3 и подключение фронтенда к API." />
+  <link rel="canonical" href="https://qusad-prod.com/services/vue/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Разработка Vue-приложений на заказ" />
+  <meta property="og:description" content="Vue-приложения на заказ: доработка внутреннего интерфейса, перенос модулей с Vue 2 на Vue 3 и подключение фронтенда к API." />
+  <meta property="og:url" content="https://qusad-prod.com/services/vue/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">Приложения на Vue.js</span></nav>
+    <div class="services-intro">
+      <h1>Разработка приложений <span>на Vue.js</span></h1>
+      <p>Добавляем новые разделы в кабинеты и внутренние системы на Vue. Помогаем перейти на Vue 3 поэтапно, сохраняя привычные сценарии работы.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Новый модуль в существующем приложении</h3><p>Встраиваем формы, таблицы или сценарий согласования в текущую навигацию и дизайн, не создавая параллельный интерфейс.</p></li>
+        <li><h3>План перехода Vue 2 → Vue 3</h3><p>Проверяем совместимость роутера, хранилища и UI-библиотеки. Если позволяет архитектура, переносим модули по очереди и сверяем ключевые сценарии после каждого шага.</p></li>
+        <li><h3>Новый интерфейс на Vue</h3><p>Подходит, когда команда уже поддерживает Vue либо хочет использовать одну библиотеку компонентов в нескольких внутренних продуктах.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Когда это подходит</h2>
+      <p>Например, при переносе экрана заявок критерий готовности не просто «сборка работает»: должны сохраниться фильтры, права доступа, статусы и поведение при ошибках API.</p>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Что получит ваша команда</h2><p>Для миграции передадим карту зависимостей, первый перенесённый модуль и список проверок для остальных экранов. На сроки больше всего влияют общие компоненты, плагины и количество мест, где они используются.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>С чего начать переход с Vue 2 на Vue 3?</summary>
+          <p>Проверим сборщик, маршрутизацию, хранилище и библиотеки компонентов. Выберем небольшой экран с типичными зависимостями и перенесём его первым. По результату станет яснее объём оставшейся работы.</p></details>
+        <details><summary>Как проверить, что старые сценарии сохранились?</summary>
+          <p>Для каждой роли фиксируем действия и ожидаемый результат. Сравниваем старую и новую версии на одних данных, включая фильтры, переход по прямой ссылке, сохранение формы и ошибки.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/react/">Приложения на React</a></li><li><a href="/services/systems/">Информационные системы</a></li><li><a href="/services/api/">REST API и интеграции</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите версию Vue, список экранов и что важнее: новый модуль, исправление проблем или переход на Vue 3.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

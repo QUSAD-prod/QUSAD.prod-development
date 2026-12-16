@@ -59,12 +59,9 @@ body .hero__art { z-index: -3; }
 body .hero::after, body .hero__depth, body .page__bg, body #contact::before, body .contact-depth { z-index: -2; }
 
 // Непрозрачные подложки: частицы видны в полях и зазорах, а не сквозь карточки.
-body :is(.project-card, .reading-race, .reading-list, .timeline, .education-grid, .advantage,
-         .skills-card:first-child, .about-story, .race-story, .reading-tools [role='group']) {
+body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,
+         .skills-card:first-child, .about-story) {
   background-color: var(--bg);
-}
-body .reading-feature, body .reading-tools label {
-  background-color: var(--bg-elevated);
 }
 
 // Один тайл и одна transform-анимация, без полноэкранных масок и фильтров.

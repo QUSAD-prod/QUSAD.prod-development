@@ -1,13 +1,32 @@
 @use '@/styles/tools' as ui;
 
 .project-catalog__index {
-  @include ui.row(20px, $justify: space-between, $wrap: wrap);
+  display: grid;
+  gap: clamp(24px, 3vw, 42px);
+  h1 { max-width: 100%; text-align: center; }
   margin-bottom: clamp(24px, 3.8vw, 56px);
 }
 
+.project-controls {
+  @include ui.row(16px, $justify: center);
+}
+.project-year {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  min-height: calc(var(--control-h) + 8px);
+  padding: 0 14px;
+  font: inherit;
+  font-size: var(--font-ui);
+  cursor: pointer;
+  &:disabled { cursor: default; opacity: 1; appearance: none; }
+}
 .project-filters {
   display: flex;
-  flex-wrap: wrap;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
   gap: 4px;
 }
 
@@ -39,6 +58,7 @@
 
 .projects-grid {
   display: grid;
+  grid-auto-flow: dense;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(42px, 4.5vw, 76px) clamp(16px, 2vw, 32px);
 }
@@ -80,20 +100,21 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
-  .project-filters {
+  .project-controls {
     display: grid;
-    width: 100%;
-    grid-template-columns: repeat(3, 1fr);
-    background: var(--surface-2);
-    border-radius: var(--radius-card);
-    padding: 4px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-  .project-filter:first-child:nth-last-child(3n + 1) {
-    grid-column: 1 / -1;
-  }
+  .project-filters { display: contents; }
+  .project-year { grid-area: 1 / 2; min-width: 0; min-height: 44px; font-size: 14px; }
   .project-filter {
-    padding: 0;
+    padding: 6px;
+    min-height: 44px;
+    border-radius: 16px;
+    background: var(--surface-2);
     font-size: 14px;
+    line-height: 1.15;
+    text-wrap: balance;
   }
 }
 

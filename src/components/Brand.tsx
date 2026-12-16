@@ -1,11 +1,11 @@
 import { sectionHref } from './navigation';
-import { siteData } from '../data/data';
+import { personalInfo } from '../data/profile';
 import { useT } from '../context/language';
 import './Brand.scss';
 
 export function Brand({ onClick }: { onClick?: () => void }) {
   const t = useT();
-  const { nickname } = siteData.personalInfo;
+  const { nickname } = personalInfo;
   const dot = nickname.indexOf('.');
   const main = dot === -1 ? nickname : nickname.slice(0, dot);
   const suffix = dot === -1 ? '' : nickname.slice(dot);

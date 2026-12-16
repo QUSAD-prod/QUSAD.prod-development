@@ -1,0 +1,17 @@
+.prose {
+  max-width: 76ch;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+  font-size: 1.075rem;
+  line-height: 1.75;
+  h1, h2, h3 { line-height: 1.14; letter-spacing: -.035em; margin: 1.4em 0 .6em; }
+  h1 { margin-top: 0; font-size: clamp(32px, 4vw, 62px); }
+  p, pre, blockquote, ol, ul, table { margin-block: 1.2em; }
+  ol, ul { list-style: revert; padding-left: 1.5em; }
+  a { color: var(--accent); text-decoration: underline; }
+  img { max-width: 100%; height: auto; border-radius: 12px; }
+  pre, table { display: block; overflow: auto; }
+  pre { background: #101523; color: #e6edff; padding: 18px; border-radius: 12px; font-size: .9em; }
+  blockquote { border-left: 2px solid var(--accent); padding-left: 1em; }
+  td, th { padding: .5em; border-bottom: 1px solid var(--border); }
+}

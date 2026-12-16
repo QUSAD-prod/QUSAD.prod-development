@@ -5,16 +5,19 @@
   animation-duration: 260ms;
 }
 
-html[data-motion='reduce'] {
+@mixin reduce-motion {
   scroll-behavior: auto;
+  *, *::before, *::after, dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
-html[data-motion='reduce'] *,
-html[data-motion='reduce'] *::before,
-html[data-motion='reduce'] *::after,
-html[data-motion='reduce'] dialog::backdrop {
-  animation: none !important;
-  transition: none !important;
+html[data-motion='reduce'] { @include reduce-motion; }
+
+// Apply the OS preference even before boot and on static pages without scripts.
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) { @include reduce-motion; }
 }
 
 @include ui.motion {

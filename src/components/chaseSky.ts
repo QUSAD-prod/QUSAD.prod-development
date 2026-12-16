@@ -90,7 +90,7 @@ export function createSky(gl: WebGL2RenderingContext) {
   const cloud=makeProgram(gl,backdrop,atmosphere);
   const points=makeProgram(gl,stars,streaks);
   return {
-    draw(frame: JumpFrame, ms: number) {
+    draw(frame: JumpFrame, ms: number, cssHeight: number) {
       if (!frame.sky) return;
       const { speed,sky,view,reveal,pose }=frame;
       const aspect=gl.drawingBufferWidth/gl.drawingBufferHeight;
@@ -112,7 +112,7 @@ export function createSky(gl: WebGL2RenderingContext) {
       align(points);
       gl.uniform1f(points.at('travel'),travel);
       gl.uniform1f(points.at('pan'),pose.position[0]*reveal);
-      gl.uniform1f(points.at('pixel'),2/(gl.canvas as HTMLCanvasElement).clientHeight);
+      gl.uniform1f(points.at('pixel'),2/cssHeight);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,aspect<1?1480:2100);
       gl.disable(gl.BLEND);
       gl.enable(gl.DEPTH_TEST);

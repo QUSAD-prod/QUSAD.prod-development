@@ -18,3 +18,11 @@ deploy/edge
 README.md
 DEPLOY.md
 RESUME.md
+
+.editorial.local
+**/*.key
+**/*.pem
+**/*.enc
+**/google.json
+**/editor.env
+**/*firebase-adminsdk*.json

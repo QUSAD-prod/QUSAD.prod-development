@@ -1,13 +1,12 @@
 import type { CSSProperties } from 'react';
 import { useLanguage, useT } from '../context/language';
-import { siteData } from '../data/data';
-import { featuredProjects, findProjectEntry, projectEntries } from '../data/derived';
+import { creditKey } from '../data/derived';
+import { studioCases, featuredProjects } from '../data/placement';
 import { reelMedia } from '../data/reelMedia';
 import { useWorkReel } from '../hooks/useWorkReel';
 import { splitTitle } from '../utils/format';
-import { openProjectLink, projectHref } from '../utils/projectHash';
 import { IconArrowUp, IconArrowUpRight } from './icons';
-import { PROJECTS_URL } from './navigation';
+import { projectHref, PROJECTS_URL } from './navigation';
 import { ProjectCover, ProjectTech } from './ProjectCard';
 import './SelectedWork.scss';
 
@@ -19,14 +18,14 @@ export function SelectedWork() {
 
   return (
     <section id="projects" className="section selected-work" aria-labelledby="projects-title">
-      <div className="work-reel" ref={stage} style={{ '--reel-steps': steps } as CSSProperties}>
+      <div className="work-reel" ref={stage}>
         <div className="work-reel__pin" ref={pin}>
           <div className="container selected-work__head">
             <h2 data-reveal="lines" className="section-title" id="projects-title">
               <span className="motion-line"><span>{t('projects.featured')}</span></span>
             </h2>
             <a className="selected-work__all" href={PROJECTS_URL}>
-              {t('projects.viewAll')} <sup>{projectEntries.length}</sup>
+              {t('projects.viewAll')} <sup>{studioCases.length}</sup>
               <IconArrowUpRight aria-hidden="true" />
             </a>
           </div>
@@ -34,10 +33,10 @@ export function SelectedWork() {
           <div className="work-reel__window" ref={clip}>
             {/* The same ordered links are used in both reel and static layouts. */}
             <ol className="work-index" ref={track}>
-              {featuredProjects.map(({ project, attribution }, index) => {
+              {featuredProjects.map((entry, index) => {
+                const { project } = entry;
                 const shots = reelMedia[project.id];
                 const style = {
-                  '--reel-slide': index,
                   '--reel-zoom-in': `${Math.max(0, (index - .76) / steps * 100)}%`,
                   '--reel-zoom-out': `${Math.min(100, (index + .76) / steps * 100)}%`,
                 } as CSSProperties;
@@ -46,15 +45,13 @@ export function SelectedWork() {
                     <a
                       className="work-index__link"
                       href={projectHref(project.id)}
-                      aria-haspopup="dialog"
                       aria-labelledby={`work-${project.id}`}
                       aria-describedby={`intro-${project.id}`}
-                      onClick={openProjectLink}
                     >
                       <div className="work-index__copy" data-reveal="from-left">
                         <span className="work-index__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                         <div>
-                          <p className="work-index__credit">{attribution[language]} · {project.year}</p>
+                          <p className="work-index__credit">{entry.role ? entry.attribution[language] + ' · ' + entry.role[language] : t(creditKey(entry))} · {project.year}</p>
                           <h3 id={`work-${project.id}`}>{splitTitle(project.title[language]).name}</h3>
                           <p className="work-index__intro" id={`intro-${project.id}`}>{project.description[language]}</p>
                         </div>
@@ -62,7 +59,7 @@ export function SelectedWork() {
                       </div>
                       <div className="work-index__media">
                         <div className="work-index__frame" data-reveal="fade" data-shots={shots?.length}>
-                          <ProjectCover project={project} reveal={false} />
+                          <ProjectCover project={project} reveal={false} loading="eager" />
                           {shots && (
                             <ul className="work-shots" aria-label={t('projects.exampleScreens')}>
                               {shots.map((shot) => (
@@ -75,7 +72,8 @@ export function SelectedWork() {
                                           width={shot.width}
                                           height={shot.height}
                                           alt={shot.alt[language]}
-                                          loading="lazy"
+                                          loading="eager"
+                                          fetchPriority="low"
                                           decoding="async"
                                         />
                                       </span>
@@ -114,29 +112,6 @@ export function SelectedWork() {
         </div>
       </div>
 
-      <div className="container">
-        <div className="work-scale">
-          <h3 id="work-scale-title">{t('projects.scale')}</h3>
-          <ul aria-labelledby="work-scale-title">
-            {siteData.highlights.map(({ projectId, value, label }) => {
-              const entry = findProjectEntry(projectId);
-              if (!entry) return null;
-              return (
-                <li key={projectId} data-reveal="fade">
-                  <a href={projectHref(projectId)} aria-haspopup="dialog" onClick={openProjectLink}>
-                    <span className="work-scale__value"><strong>{value}</strong></span>
-                    <span className="work-scale__caption">
-                      <img src={entry.project.icon} width={44} height={44} loading="lazy" alt="" />
-                      {label[language]}
-                      <IconArrowUpRight aria-hidden="true" />
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
     </section>
   );
 }

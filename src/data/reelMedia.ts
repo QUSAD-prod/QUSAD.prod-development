@@ -157,6 +157,13 @@ export const reelMedia: Partial<Record<string, ReelScreen[]>> = {
   ],
   'qusad-prod': [
     {
+      src: '/reel-media/qusad-current-home.webp',
+      width: 1600,
+      height: 900,
+      caption: { ru: 'Главная, текущая версия', en: 'Homepage, current version' },
+      alt: { ru: 'Главная QUSAD.prod с заголовком «Сайты, приложения и API» и объёмной металлической петлёй', en: 'QUSAD.prod homepage with the websites, apps and APIs headline and a metallic 3D loop' },
+    },
+    {
       src: "/reel-media/qusad-archive-home.webp",
       width: 1440,
       height: 777,

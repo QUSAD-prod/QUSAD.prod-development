@@ -1,22 +1,16 @@
 import { useLayoutEffect, type ReactNode } from 'react';
-import './styles/index.scss';
 import { LanguageProvider } from './context/LanguageProvider';
 import { ThemeProvider } from './context/ThemeProvider';
 import { useReveals } from './hooks/useReveals';
 import { useDepthScenes } from './hooks/useDepthScenes';
-import { useSmoothWheel } from './hooks/useSmoothWheel';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { ProjectOverlay } from './components/ProjectOverlay';
 
 export default function App({ children, scrollStory = false, footerControls }: {
   children: ReactNode;
   scrollStory?: boolean;
   footerControls?: ReactNode;
 }) {
-  // The homepage story follows native wheel/trackpad scrolling.
-  useSmoothWheel(!scrollStory);
-
   // При переходе между страницами браузер может искать якорь до монтирования React.
   useLayoutEffect(() => {
     const id = window.location.hash.slice(1);
@@ -25,7 +19,7 @@ export default function App({ children, scrollStory = false, footerControls }: {
     }
   }, []);
 
-  useReveals(scrollStory);
+  useReveals();
   useDepthScenes(scrollStory);
 
   return (
@@ -36,7 +30,6 @@ export default function App({ children, scrollStory = false, footerControls }: {
           {children}
         </main>
         <Footer extraControls={footerControls} />
-        <ProjectOverlay />
       </LanguageProvider>
     </ThemeProvider>
   );

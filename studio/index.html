@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="section">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>STUDIO_TITLE</title>
+  <meta name="description" content="STUDIO_LEAD" />
+  <link rel="canonical" href="https://qusad-prod.com/studio/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="STUDIO_TITLE" />
+  <meta property="og:description" content="STUDIO_LEAD" />
+  <meta property="og:url" content="https://qusad-prod.com/studio/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+  <link rel="stylesheet" href="/src/styles/studioSite.scss" />
+</head>
+<body id="top">
+  <div id="service-shell"></div>
+  <main></main>
+  <div id="service-footer"></div>
+  <script type="module" src="/src/services.tsx"></script>
+</body></html>

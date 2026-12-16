@@ -5,12 +5,25 @@
   inset: 0 0 auto;
   z-index: var(--layer-nav);
   height: var(--header-h);
-  border-bottom: 0;
-  transition: background-color 250ms, border-color 250ms;
+  &::before, &::after {
+    @include ui.fill(-1);
+    content: '';
+    pointer-events: none;
+    transition: opacity 320ms var(--ease-enter);
+  }
+  &::before { background: linear-gradient(var(--bg), transparent); }
+  &::after {
+    opacity: 0;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  &[data-scrolled='true']::before { opacity: 0; }
+  &[data-scrolled='true']::after { opacity: 1; }
 }
 
-[data-theme='light'] .header[data-scrolled='false'] {
-  background: linear-gradient(var(--bg), transparent);
+[data-theme='dark'] .header::before {
+  background: linear-gradient(#030305bf, transparent);
 }
 
 [data-theme='dark'] .header[data-scrolled='false'] {
@@ -22,13 +35,6 @@
   --border: #ffffff38;
   --accent: var(--ice);
   color: white;
-  background: linear-gradient(#030305bf, transparent);
-}
-
-.header[data-scrolled='true'] {
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(24px);
 }
 
 .header__inner,
@@ -53,7 +59,7 @@
   .header__actions { justify-self: end; }
 }
 
-.nav__list { gap: clamp(14px, 1.8vw, 36px); }
+.nav__list { gap: clamp(12px, 1.42vw, 30px); }
 
 .nav__link {
   display: block;
@@ -116,4 +122,85 @@
     from { rotate: -50deg; scale: .65; opacity: .4; }
     to { rotate: 0deg; scale: 1; opacity: 1; }
   }
+}
+
+.product-menu {
+  position: relative;
+  > button { display: flex; align-items: center; gap: 9px; }
+  > button[aria-expanded=true] { color: var(--accent); }
+  > .menu-sheet__link { width: 100%; gap: 16px; }
+  .menu-sheet__link .product-menu__chevron { margin-left: auto; margin-right: 8px; }
+}
+.product-menu__chevron {
+  width: .5em;
+  height: .5em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-20%) rotate(45deg);
+  transition: transform 220ms var(--ease-out);
+  [aria-expanded=true] & { transform: translateY(20%) rotate(225deg); }
+}
+.product-menu__panel {
+  padding: 8px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -20px;
+  width: 346px;
+  max-height: calc(100dvh - var(--header-h) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  a {
+    @include ui.row(13px);
+    padding: 12px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 550;
+    transition: background-color var(--dur);
+    &:is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+      img { transform: scale(1.06); }
+      svg { color: var(--accent); }
+    }
+  }
+  img { border-radius: 10px; transition: transform 300ms var(--ease-out); }
+  small { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); line-height: 1.35; margin-top: 3px; }
+  svg { margin-left: auto; flex: none; width: 17px; height: 17px; color: var(--text-muted); }
+  a:last-child { color: var(--accent); font-size: 14px; padding-block: 14px; background: var(--surface-2); }
+  @include ui.motion {
+    &:not([hidden]) { animation: products-in 220ms var(--ease-out); }
+  }
+}
+@keyframes products-in { from { opacity: 0; transform: translateY(-6px); } }
+.menu-sheet .product-menu__panel {
+  position: static;
+  padding: 6px 0;
+  max-height: none;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.nav .product-menu__panel[data-group='services'] {
+  width: min(760px, 85vw);
+  left: -200px;
+  &:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.nav__list > li:last-child .nav__link {
+  padding: 11px 17px;
+  border-radius: var(--radius-full);
+  @include ui.action-colors;
+  &::after { display: none; }
+}
+
+@include ui.down(sheet) { .header__articles { display:none; } }
+@media (min-width:1081px) and (max-width:1220px) {
+  .header__articles svg { display:none; }
+  .header__actions { gap:6px; }
 }

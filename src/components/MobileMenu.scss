@@ -80,7 +80,7 @@
 @include ui.motion {
   .menu-sheet[open] .menu-sheet__nav li:not(:focus-within) {
     animation: menu-line-in 360ms var(--ease-out) backwards;
-    @for $i from 1 through 7 {
+    @for $i from 1 through 9 {
       &:nth-child(#{$i}) { animation-delay: 30ms * $i; }
     }
   }

@@ -7,6 +7,18 @@
   padding-inline: var(--gutter);
 }
 
+// These two static summaries are replaced when the interactive pages mount.
+html:not([data-flight-pending]) .initial-copy {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: calc(var(--header-h) + var(--section-start)) var(--gutter) var(--space);
+  h1 { @include ui.display-title(var(--section-heading), 1.06, -.06em); }
+  p, ul, nav, h2 { margin-top: 1.25rem; }
+  p, li { color: var(--text-muted); }
+  li { padding-block: .4rem; border-bottom: 1px solid var(--border); }
+  a:hover { color: var(--accent); }
+}
+
 .section {
   padding-block: var(--section-start) var(--space);
   border-top: 1px solid var(--border);

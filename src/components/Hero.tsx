@@ -5,8 +5,7 @@ import { animateRibbon } from './ribbon';
 import sculpture from '@/assets/images/optical-loop.webp';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useLanguage, useT } from '../context/language';
-import { siteData } from '../data/data';
-import { telegramUrl } from '../utils/format';
+import { studio } from '../domain/studio';
 import { IconArrowUp, IconArrowUpRight } from './icons';
 import './Hero.scss';
 
@@ -22,7 +21,7 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
   const ribbon = useRef<ReturnType<typeof animateRibbon>>(undefined);
   const { language } = useLanguage();
   const t = useT();
-  const info = siteData.personalInfo;
+
 
   const restoreFocus = useCallback(() => {
     const focused = document.activeElement;
@@ -47,6 +46,8 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
   const skipJump = useCallback(() => {
     // The first tap may precede the renderer. Unlock before moving focus.
     section.current?.setAttribute('data-jump-graphics', 'off');
+    section.current?.setAttribute('data-skip-fade', '');
+    section.current?.setAttribute('data-landed', '');
     stop();
     primary.current?.focus({ preventScroll: true });
   }, [stop]);
@@ -80,7 +81,9 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
+    root.removeAttribute('data-home-loading');
     root.removeAttribute('data-flight-pending');
+    if (reduced) section.current?.removeAttribute('data-landed');
     if (root.hasAttribute('data-opening-skipped')) {
       root.removeAttribute('data-opening-skipped');
       primary.current?.focus({ preventScroll: true });
@@ -103,7 +106,7 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
     };
     window.addEventListener('keydown', controlFlight);
     return () => window.removeEventListener('keydown', controlFlight);
-  }, [inFlight, skipJump]);
+  }, [inFlight, reduced, skipJump]);
 
   const replay = () => {
     if (document.hidden || document.querySelector('dialog[open]')) return;
@@ -120,9 +123,14 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
         <div className="hero__world" aria-hidden="true">
           <img className="hero__art" src={sculpture} alt="" width={1536} height={1024} fetchPriority="high" />
           {!reduced && <canvas ref={canvas} className="hero__art hero__scene" width={1} height={1} />}
-          <div className="hero__veil" onAnimationEnd={() => section.current?.removeAttribute('data-landed')} />
+          <div className="hero__veil" />
         </div>
-        <div className="hero__depth" aria-hidden="true">
+        <div className="hero__depth" aria-hidden="true" onAnimationEnd={event => {
+          if (event.target === event.currentTarget && event.animationName === 'home-arrival') {
+            section.current?.removeAttribute('data-landed');
+            section.current?.removeAttribute('data-skip-fade');
+          }
+        }}>
           <svg className="hero__plane hero__plane--left" viewBox="0 0 360 270" focusable="false"
             fill="none" stroke="currentColor">
             <path d="M-50 232 171 77h165M-20 247 184 102h117M11 262 195 131h65" />
@@ -139,23 +147,17 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
         <div className="container hero__inner" onFocusCapture={event => {
           if (inFlight && event.target !== title.current) stop();
         }}>
-          <div className="hero__identity">
-            {info.avatar && (
-              <img src={info.avatar === '/avatar.jpg' ? '/avatar-small.webp' : info.avatar} alt="" width={44} height={44} />
-            )}
-            <p>{info.fullName[language]}<small>{info.position[language]}</small></p>
-          </div>
+          <div className="hero__identity"><p>{studio.name}</p></div>
           <h1 className="hero__title" ref={title} tabIndex={-1}>
             <span className="hero__line"><span>{t('hero.line1')}</span></span>{' '}
             <span className="hero__line"><span>{t('hero.line2')}</span></span>{' '}
             <span className="hero__line"><span>{t('hero.line3')}</span></span>
           </h1>
           <div className="hero__foot">
-            <p>{info.tagline[language]}</p>
+            <p>{studio.tagline[language]}</p>
             <div className="hero__actions">
-              <a className="hero__cta" ref={primary} href="#projects">{t('hero.work')} <IconArrowUp /></a>
-              <a className="hero__link" href={telegramUrl(info.telegram)} target="_blank" rel="noopener noreferrer">{t('hero.telegram')} <IconArrowUpRight /></a>
-              {info.resumeUrl && <a className="hero__link" href={info.resumeUrl} download>{t('hero.resume')}</a>}
+              <a className="hero__cta" ref={primary} href="#contact">{t('nav.discuss')} <IconArrowUp /></a>
+              <a className="hero__link" href="#projects">{t('hero.work')} <IconArrowUpRight /></a>
             </div>
           </div>
         </div>

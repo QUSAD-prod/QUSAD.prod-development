@@ -30,6 +30,7 @@
   --space: clamp(64px, 8.6vw, 144px);
   --gap: clamp(20px, 4vw, 72px);
 
+  --ease-enter: cubic-bezier(.25, .1, .25, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 180ms;
 

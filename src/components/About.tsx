@@ -46,7 +46,7 @@ export function About() {
             )}
             <div className="about-pass__identity">
               <p className="about-pass__name">{info.fullName[language]}</p>
-              <p className="about-pass__role">{info.position[language]}</p>
+              <p className="about-pass__role">{language === 'ru' ? 'Основатель · ' : 'Founder · '}{info.position[language]}</p>
             </div>
           </div>
         </div>
@@ -73,6 +73,9 @@ export function About() {
           </article>
         ))}
       </div>
+      <a className="btn btn--secondary about-services" href={`/${language}/services/`}>
+        {t('about.services')} <span aria-hidden="true">↗</span>
+      </a>
     </Section>
   );
 }

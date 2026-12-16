@@ -1,17 +1,17 @@
 .reveal {
   --delay: var(--reveal-delay, 0ms);
-  transition: opacity 640ms var(--ease-out) var(--delay),
-    translate 820ms var(--ease-out) var(--delay), color var(--dur);
+  transition: opacity 640ms var(--ease-enter) var(--delay),
+    translate 820ms var(--ease-enter) var(--delay), color var(--dur);
 }
 
 .reveal:not(.in-view):not(:focus-within) {
-  opacity: .18;
-  translate: 0 34px;
+  opacity: .3;
+  translate: 0 22px;
   transition: none;
 }
 
 [data-reveal='title'].reveal.in-view {
-  animation: reveal-title 900ms var(--ease-out);
+  animation: reveal-title 900ms var(--ease-enter);
 }
 
 @keyframes reveal-title {
@@ -43,9 +43,9 @@
   --story-opacity: .38;
   --story-duration: 580ms;
   transition:
-    opacity 420ms ease-out var(--delay),
-    translate var(--story-duration) var(--ease-out) var(--delay),
-    scale var(--story-duration) var(--ease-out) var(--delay);
+    opacity 510ms var(--ease-enter) var(--delay),
+    translate var(--story-duration) var(--ease-enter) var(--delay),
+    scale var(--story-duration) var(--ease-enter) var(--delay);
 }
 
 [data-scroll-story] .reveal[data-reveal='fade'] { --story-y: 0px; }
@@ -90,7 +90,7 @@
 }
 
 [data-scroll-story] .reveal .motion-line > span {
-  transition: transform 650ms var(--ease-out) var(--delay);
+  transition: transform 650ms var(--ease-enter) var(--delay);
 }
 
 [data-scroll-story] .reveal .motion-line:nth-child(2) > span {

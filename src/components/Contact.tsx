@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useT } from '../context/language';
-import { siteData } from '../data/data';
+import { useLanguage, useT } from '../context/language';
+import { studio } from '../domain/studio';
 import { telegramUrl } from '../utils/format';
 import { IconCheck, IconCopy, IconMail, IconTelegram } from './icons';
 import { SocialLinks } from './SocialLinks';
@@ -9,7 +9,8 @@ import './Contact.scss';
 
 export function Contact() {
   const t = useT();
-  const { telegram, email } = siteData.personalInfo;
+  const {language}=useLanguage();
+  const { telegram, email } = studio;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -65,7 +66,11 @@ export function Contact() {
           </div>
         </div>
 
-        <SocialLinks exclude={['telegram', 'email']} labeled className="contact-card__socials" />
+        {!document.documentElement.dataset.page && <div className="studio-links">
+          <a href={'/'+language+'/contact/'}>{language==='ru'?'Короткая форма':'Short form'} ↗</a>
+          <a href={'/'+language+'/brief/'}>{language==='ru'?'Составить бриф':'Prepare a brief'} ↗</a>
+        </div>}
+        {document.documentElement.dataset.page === 'founder' && <SocialLinks exclude={['telegram', 'email']} labeled className="contact-card__socials" />}
 
         <p className="visually-hidden" role="status">
           {copied ? t('contact.copied') : ''}

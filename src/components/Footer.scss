@@ -11,6 +11,7 @@
   font-size: 14px;
 }
 .footer__built { color: var(--text-subtle); }
+.footer__built a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .footer__top {
   @include ui.row(12px, $display: inline-flex);
   color: var(--text);
@@ -73,4 +74,42 @@
 @include ui.down(compact) {
   .footer__inner { column-gap: 8px; font-size: var(--font-caption); }
   .footer__top, .footer__motion { gap: 6px; }
+}
+
+.footer__map {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr .85fr .65fr;
+  gap: 30px;
+  padding-block: var(--section-start);
+  border-bottom: 1px solid var(--border);
+  h2, h3 { margin-bottom: 18px; color: var(--text); font-weight: 550; line-height: 1.1; }
+  h2 { font-size: clamp(30px,3vw,52px); letter-spacing: -.05em; }
+  h3 { font-size: 17px; }
+  div > a { display: block; padding-block: 5px; font-size: 15px; }
+  a:hover { color: var(--accent); }
+  @include ui.down(menu) {
+    grid-template-columns: repeat(4,1fr);
+    div:first-child { grid-column: 1/-1; }
+  }
+  @include ui.down(phone) { grid-template-columns: minmax(0,1fr); gap: 0; overflow-wrap: anywhere; }
+}
+.footer__signature {
+  font: 740 16vw/1.1 var(--font-display);
+  letter-spacing: -.083em;
+  color: var(--text);
+  text-align: center;
+  padding-bottom: .12em;
+  span { font-weight: 420; }
+}
+
+.footer__group h3 button { display: none; }
+@include ui.down(phone) {
+  .footer__map > div:first-child { padding-bottom: 24px; }
+  .footer__group {
+    border-top: 1px solid var(--border);
+    h3 { margin: 0; }
+    h3 > span, [data-expanded='false'] { display: none; }
+    h3 button { display: flex; justify-content: space-between; width: 100%; padding: 18px 0; }
+    [data-expanded='true'] { padding-bottom: 16px; }
+  }
 }

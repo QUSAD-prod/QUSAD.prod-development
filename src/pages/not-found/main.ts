@@ -1,6 +1,3 @@
-import '../../styles/index.scss';
-import '../shared/page.scss';
-import './not-found.scss';
 import { reducedMotion, sleep, type } from '../shared/typewriter';
 
 const MAIN_HOST = 'qusad-prod.com';
@@ -9,12 +6,14 @@ const strings = {
   ru: {
     title: 'Страница не найдена',
     text: 'Здесь ничего нет. Возможно, никогда и не было.',
+    search: 'Поиск по сайту',
     home: 'На главную',
     doc: '404 — Страница не найдена | QUSAD.prod',
   },
   en: {
     title: 'Page not found',
     text: 'There is nothing here. Maybe there never was.',
+    search: 'Site search',
     home: 'Back to home',
     doc: '404 — Not found | QUSAD.prod',
   },
@@ -29,9 +28,10 @@ document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
 
 // На поддоменах (reg.…) корень — тоже 404, поэтому ведём на основной сайт
 const { hostname, pathname } = window.location;
-if (hostname.endsWith(`.${MAIN_HOST}`)) {
-  document.querySelector<HTMLAnchorElement>('[data-home]')!.href = `https://${MAIN_HOST}/`;
-}
+const origin = hostname.endsWith(`.${MAIN_HOST}`) ? `https://${MAIN_HOST}` : '';
+document.querySelector<HTMLAnchorElement>('[data-home]')!.href = `${origin}/${document.documentElement.lang}/`;
+
+document.querySelector<HTMLAnchorElement>('[data-search]')!.href = `${origin}/${document.documentElement.lang}/search/`;
 
 const pathEl = document.querySelector<HTMLElement>('[data-path]')!;
 const pathCaret = document.querySelector<HTMLElement>('.prompt .caret');

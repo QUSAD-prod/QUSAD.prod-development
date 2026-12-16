@@ -1,54 +1,8 @@
+import { personalInfo } from './profile.ts';
 import type { SiteData } from '../types';
-import airportBoardIcon from '@/assets/images/projects/airport-board.webp';
-import blablacarLikeIcon from '@/assets/images/projects/blablacar-like.webp';
-import chatgptClientIcon from '@/assets/images/projects/chatgpt-client.webp';
-import cryptoTerminalIcon from '@/assets/images/projects/crypto-terminal.webp';
-import diarySchoolIcon from '@/assets/images/projects/diary-school.webp';
-import grandMobileIcon from '@/assets/images/projects/grand-mobile.webp';
-import nftGameIcon from '@/assets/images/projects/nft-game.webp';
-import quizGamesIcon from '@/assets/images/projects/quiz-games.webp';
-import referenceBooksIcon from '@/assets/images/projects/reference-books.webp';
-import sleepyAlarmIcon from '@/assets/images/projects/sleepy-alarm.webp';
-import weatherAppIcon from '@/assets/images/projects/weather-app.webp';
-import monetrixIcon from '@/assets/images/projects/monetrix.webp';
-import intelleraIcon from '@/assets/images/projects/intellera.png';
-import reserveIcon from '@/assets/images/projects/reserve.webp';
 
 export const siteData: SiteData = {
-  personalInfo: {
-    nickname: 'QUSAD.prod',
-    fullName: {
-      ru: 'Дмитрий Островский',
-      en: 'Dmitry Ostrovsky',
-    },
-    position: {
-      ru: 'Фулстек-разработчик',
-      en: 'Full-stack developer',
-    },
-    tagline: {
-      ru: 'Проектирую архитектуру, пишу серверную часть и интерфейсы. Довожу продукты до запуска в вебе, App Store и Google Play.',
-      en: 'I design the architecture, build the backend and interfaces, and ship products to the web, App Store and Google Play.',
-    },
-    email: 'qusad.prod@gmail.com',
-    telegram: '@prodbyqusad',
-    github: 'https://github.com/QUSAD-prod',
-    linkedin: 'https://www.linkedin.com/in/dmitriy-ostrovskiy-ab6615355/',
-    avatar: '/avatar.jpg',
-    birthDate: '2006-02-06',
-    careerStart: '2021-06-01',
-    country: {
-      ru: 'Россия',
-      en: 'Russia',
-    },
-    city: {
-      ru: 'Рязань',
-      en: 'Ryazan',
-    },
-    summary: {
-      ru: 'С 2021 года разрабатываю мобильные приложения и веб-сервисы. Для Intellera создал корпоративный сайт и запустил Reserve VPN. В Grand Mobile работал над переносом игрового движка на Flutter. Для других разработчиков выпустил открытый пакет sing_box.',
-      en: 'I’ve built mobile apps and web services since 2021. I created Intellera’s website and launched Reserve VPN. At Grand Mobile, I helped port the game engine to Flutter. I also published sing_box, an open-source plugin for Flutter developers.',
-    },
-  },
+  personalInfo,
   highlights: [
     {
       projectId: 'grand-mobile-game',
@@ -149,7 +103,7 @@ export const siteData: SiteData = {
       projects: [
         {
           id: 'airport-board',
-          icon: airportBoardIcon,
+          icon: '/project-icons/airport-board.webp',
           title: {
             ru: 'Tiksi Avia - Табло аэропорта',
             en: 'Tiksi Avia - Airport display board',
@@ -185,7 +139,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'weather-app',
-          icon: weatherAppIcon,
+          icon: '/project-icons/weather-app.webp',
           title: {
             ru: 'Tiksi Weather - Приложение погоды',
             en: 'Tiksi Weather - Weather application',
@@ -221,7 +175,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'reference-books',
-          icon: referenceBooksIcon,
+          icon: '/project-icons/reference-books.webp',
           title: {
             ru: 'Yana Guide - Справочник Верхоянского района',
             en: 'Yana Guide - Verkhoyansk District Directory',
@@ -257,7 +211,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'quiz-games',
-          icon: quizGamesIcon,
+          icon: '/project-icons/quiz-games.webp',
           title: {
             ru: 'ЯАССР 100 - Викторина к 100-летию Образования Якутской АССР',
             en: 'YASSR 100 - Quiz for the 100th Anniversary of Yakut ASSR Formation',
@@ -293,7 +247,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'diary-school',
-          icon: diarySchoolIcon,
+          icon: '/project-icons/diary-school.webp',
           title: {
             ru: 'Где Дневник - Оболочка для электронного дневника',
             en: 'Gde Dnevnik - Electronic diary wrapper',
@@ -330,7 +284,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'sleepy-alarm',
-          icon: sleepyAlarmIcon,
+          icon: '/project-icons/sleepy-alarm.webp',
           title: {
             ru: 'Sleepy - Новый подход ко сну',
             en: 'Sleepy - A New Approach to Sleep',
@@ -367,7 +321,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'chatgpt-client',
-          icon: chatgptClientIcon,
+          icon: '/project-icons/chatgpt-client.webp',
           title: {
             ru: 'Photo AI Mentor - ChatGPT клиент с фотосканированием',
             en: 'Photo AI Mentor - ChatGPT client with photo scanning',
@@ -400,7 +354,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'nft-game',
-          icon: nftGameIcon,
+          icon: '/project-icons/nft-game.webp',
           title: {
             ru: 'Samurai Versus - NFT токен игра',
             en: 'Samurai Versus - NFT token game',
@@ -432,7 +386,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'crypto-terminal',
-          icon: cryptoTerminalIcon,
+          icon: '/project-icons/crypto-terminal.webp',
           title: {
             ru: 'Web 3 Pay - Терминал для криптоплатежей',
             en: 'Web 3 Pay - Terminal for cryptocurrency payments',
@@ -496,7 +450,7 @@ export const siteData: SiteData = {
         },
         {
           id: 'blablacar-like',
-          icon: blablacarLikeIcon,
+          icon: '/project-icons/blablacar-like.webp',
           title: {
             ru: 'Поездки РФ - Приложение для совместных поездок',
             en: 'Poezdki RF - Carpooling application',
@@ -564,7 +518,7 @@ export const siteData: SiteData = {
       projects: [
         {
           id: 'grand-mobile-game',
-          icon: grandMobileIcon,
+          icon: '/project-icons/grand-mobile.webp',
           title: {
             ru: 'Grand Mobile - MMORPG с открытым миром',
             en: 'Grand Mobile - Open world MMORPG',
@@ -657,7 +611,7 @@ export const siteData: SiteData = {
       projects: [
         {
           id: 'monetrix',
-          icon: monetrixIcon,
+          icon: '/project-icons/monetrix.webp',
           title: {
             ru: 'Monetrix',
             en: 'Monetrix',
@@ -733,7 +687,7 @@ export const siteData: SiteData = {
       projects: [
         {
           id: 'intellera-online',
-          icon: intelleraIcon,
+          icon: '/project-icons/intellera.png',
           title: { ru: 'intellera.online - Корпоративный сайт', en: 'intellera.online - Company website' },
           description: {
             ru: 'Двуязычный сайт Intellera с каталогом продуктов и отдельным лендингом Reserve VPN.',
@@ -747,13 +701,17 @@ export const siteData: SiteData = {
             ru: 'Связал выбор языка с адресом страницы через React Router и i18next. При смене языка пользователь остаётся на том же документе. Настроил перенаправления со старых адресов и загрузку страниц продуктов и документов по мере необходимости.',
             en: 'I used React Router and i18next to keep the current page and document in sync with the selected language. I added redirects for legacy URLs and lazy loading for product pages and documents.',
           },
+          problemSolved: {
+            ru: 'Страницы продуктов и документов можно отправлять отдельными ссылками. Например, если пользователь открыл русскую версию документа для Google Play, при переключении на английский он увидит тот же документ. Повторно искать продукт и выбирать магазин не придётся.',
+            en: 'Product and policy pages can be shared individually. For example, a visitor who opens a Google Play document in Russian can switch to English and keep reading the same document without finding the product and choosing the store again.',
+          },
           technologies: ['React', 'Vite', 'i18next', 'React Router', 'JavaScript', 'CSS', 'Markdown'],
           links: [{ label: 'intellera.online', url: 'https://intellera.online/' }],
           year: 2026,
         },
         {
           id: 'reserve-vpn',
-          icon: reserveIcon,
+          icon: '/project-icons/reserve.webp',
           title: {
             ru: 'Reserve VPN',
             en: 'Reserve VPN',

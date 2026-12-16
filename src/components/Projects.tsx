@@ -1,30 +1,45 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useT } from '../context/language';
-import { projectEntries, projectYears } from '../data/derived';
+import { projectKinds, type ProjectKind } from '../data/derived';
+import { studioCases } from '../data/placement';
 import { reducedMotion } from '../utils/motion';
 import { IconArrowUp } from './icons';
 import { ProjectCard } from './ProjectCard';
 import { sectionHref } from './navigation';
-import './Projects.scss';
 
-type YearFilter = number | 'all';
+type Kind = ProjectKind | 'all';
+const kinds = ['all', ...projectKinds] as const;
+const inGroup = (kind: Kind) => studioCases.filter(entry => kind === 'all' || entry.kind === kind);
+const yearsFor = (kind: Kind) => [...new Set(inGroup(kind).map(entry => String(entry.project.year)))];
+
+function initialFilters() {
+  const params = new URLSearchParams(location.search);
+  const kind = kinds.find(value => value === params.get('type')) ?? 'all';
+  const year = yearsFor(kind).find(value => value === params.get('year')) ?? '';
+  return { kind, year };
+}
 
 export function Projects() {
   const t = useT();
-  const [year, setYear] = useState<YearFilter>('all');
+  const [{ kind, year }, setFilters] = useState(initialFilters);
+  const years = yearsFor(kind);
+  const visible = inGroup(kind).filter(({ project }) => !year || String(project.year) === year);
 
-  const changeYear = (next: YearFilter) => {
-    if (next === year) return;
-    const commit = () => flushSync(() => setYear(next));
-    if (typeof document.startViewTransition === 'function' && !reducedMotion()) {
-      document.startViewTransition(commit);
-    } else {
-      commit();
-    }
-  };
-
-  const visible = projectEntries.filter(({ project }) => year === 'all' || project.year === year);
+  function change(next: Kind, selectedYear = '') {
+    if (kind === next && year === selectedYear) return;
+    const commit = () => {
+      const url = new URL(location.href);
+      if (next === 'all') url.searchParams.delete('type');
+      else url.searchParams.set('type', next);
+      if (selectedYear) url.searchParams.set('year', selectedYear);
+      else url.searchParams.delete('year');
+      history.replaceState(history.state, '', url);
+      flushSync(() => setFilters({ kind: next, year: selectedYear }));
+    };
+    if (document.startViewTransition && !reducedMotion()) document.startViewTransition(commit);
+    else commit();
+  }
 
   return (
     <section id="projects" className="section projects-page" aria-labelledby="projects-title">
@@ -35,7 +50,22 @@ export function Projects() {
         </a>
         <div className="project-catalog__index">
           <h1 data-reveal="title" className="section-title" id="projects-title">{t('projects.title')}</h1>
-          <ProjectFilters year={year} onChange={changeYear} />
+          <div className="project-controls">
+            <div className="project-filters" role="group" aria-label={t('projects.kind')}>
+              {kinds.map(value => (
+                <button key={value} type="button" className="project-filter" aria-pressed={kind === value}
+                  onClick={() => change(value, value === kind ? year : '')}>
+                  {t(`projects.${value}`)}
+                  <span className="project-filter__count">{inGroup(value).length}</span>
+                </button>
+              ))}
+            </div>
+            <select className="project-year" aria-label={t('projects.filter')} value={year}
+              disabled={years.length === 1} onChange={event => change(kind, event.target.value)}>
+              <option value="">{years.length === 1 ? years[0] : t('projects.years')}</option>
+              {years.length > 1 && years.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
         </div>
 
         <ul className="projects-grid">
@@ -47,34 +77,5 @@ export function Projects() {
         </ul>
       </div>
     </section>
-  );
-}
-
-function ProjectFilters({ year, onChange }: { year: YearFilter; onChange: (year: YearFilter) => void }) {
-  const t = useT();
-  const filters: { value: YearFilter; label: string; count: number }[] = [
-    { value: 'all', label: t('projects.all'), count: projectEntries.length },
-    ...projectYears.map((y) => ({
-      value: y,
-      label: String(y),
-      count: projectEntries.filter(({ project }) => project.year === y).length,
-    })),
-  ];
-
-  return (
-    <div className="project-filters" role="group" aria-label={t('projects.filter')}>
-      {filters.map((filter) => (
-        <button
-          key={filter.value}
-          type="button"
-          className="project-filter"
-          aria-pressed={year === filter.value}
-          onClick={() => onChange(filter.value)}
-        >
-          {filter.label}
-          <span className="project-filter__count">{filter.count}</span>
-        </button>
-      ))}
-    </div>
   );
 }

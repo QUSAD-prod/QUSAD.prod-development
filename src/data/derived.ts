@@ -1,23 +1,26 @@
-import { independentProjects } from './independent';
+import { independentProjects } from './independent.ts';
 import type { Localized, Project, WorkExperience } from '../types';
-import { fullYearsSince } from '../utils/format';
-import { siteData } from './data';
+import { fullYearsSince } from '../utils/format.ts';
+import { siteData } from './data.ts';
+
+export const projectKinds = ['studio', 'client'] as const;
+export type ProjectKind = typeof projectKinds[number];
 
 export interface ProjectEntry {
+  kind: ProjectKind;
   project: Project;
   attribution: Localized;
+  role?: Localized;
 }
 
 export const projectEntries: ProjectEntry[] = [
-  ...independentProjects.map((project) => ({ project, attribution: project.attribution })),
-  ...siteData.workExperience.flatMap(({ company, projects }) =>
-    (projects ?? []).map((project) => ({ project, attribution: company })),
+  ...independentProjects.map((project) => ({ kind: 'studio' as const, project, attribution: project.attribution })),
+  ...siteData.workExperience.flatMap(({ company, projects, position }) =>
+    (projects ?? []).map((project) => ({ kind: 'client' as const, project, attribution: company, role: position })),
   ),
 ].sort((a, b) => b.project.year - a.project.year);
 
-export const projectYears: number[] = [...new Set(projectEntries.map(({ project }) => project.year))].sort(
-  (a, b) => b - a,
-);
+export const studioCases = projectEntries.filter(({project}) => !project.founderOnly);
 
 export function findProjectEntry(id: string): ProjectEntry | undefined {
   return projectEntries.find(({ project }) => project.id === id);
@@ -25,7 +28,7 @@ export function findProjectEntry(id: string): ProjectEntry | undefined {
 
 // Порядок на главной независим от сортировки каталога.
 export const featuredProjects = ['intellera-online', 'grand-mobile-game', 'sing-box', 'rsreu-schedule', 'magic-flipper']
-  .map(findProjectEntry)
+  .map(id => studioCases.find(({project}) => project.id === id))
   .filter((entry) => entry !== undefined);
 
 export const sortedExperience: WorkExperience[] = [...siteData.workExperience].sort((a, b) =>
@@ -56,3 +59,9 @@ export const ecosystem: { name: string; count: number }[] = (() => {
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 })();
+
+export function creditKey({ project, kind }: ProjectEntry) {
+  if (project.id === 'rsreu-schedule') return 'projects.personal';
+  if (project.id === 'qusad-prod') return 'projects.internal';
+  return kind === 'client' ? 'projects.type.client' : 'projects.type.studio';
+}

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { reelProgress, reelStep, reelTiming } from '../utils/reelMotion';
 import { useReducedMotion } from './useReducedMotion';
 
 const REEL_MEDIA = '(min-width: 970px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
@@ -20,7 +21,11 @@ export function useWorkReel() {
     const list = track.current;
     if (reduced || !scene || !panel || !viewport || !list) return;
     const media = window.matchMedia(REEL_MEDIA);
-    const native = typeof CSS !== 'undefined' && CSS.supports(NATIVE_TIMELINE);
+    const native = typeof CSS !== 'undefined' && CSS.supports(NATIVE_TIMELINE)
+      && CSS.supports('animation-timing-function', 'linear(0, 0.5, 1)');
+    const steps = Math.max(1, list.children.length - 1);
+    const bar = panel.querySelector<HTMLElement>('.work-reel__bar span');
+    const timing = native ? reelTiming(steps) : '';
     const mode = native ? 'native' : 'fallback';
     let frame = 0;
     let active = false;
@@ -33,16 +38,20 @@ export function useWorkReel() {
       active = false;
       seek.current = null;
       delete scene.dataset.reel;
-      ['--reel-run', '--reel-inset-end', '--reel-travel', '--reel-progress']
+      ['--reel-timing', '--reel-run', '--reel-inset-end', '--reel-travel']
         .forEach((key) => scene.style.removeProperty(key));
+      list.style.removeProperty('transform');
+      bar?.style.removeProperty('transform');
       last = Number.NaN;
     };
 
     const render = (next: number) => {
-      const progress = Math.round(clamp(next, 0, 1) * 10000) / 10000;
+      const progress = Math.round(reelProgress(next, steps) * 100000) / 100000;
       if (progress === last) return;
       last = progress;
-      scene.style.setProperty('--reel-progress', String(progress));
+      // Avoid invalidating inherited styles on the full reel on every frame.
+      list.style.transform = `translate3d(${-travel * progress}px,0,0)`;
+      if (bar) bar.style.transform = `scaleX(${progress})`;
     };
 
     const paint = () => {
@@ -62,7 +71,9 @@ export function useWorkReel() {
       scene.dataset.reel = mode;
       const panelHeight = panel.offsetHeight;
       stickyTop = parseFloat(getComputedStyle(panel).top);
-      travel = list.scrollWidth - list.clientWidth;
+      const distance = list.scrollWidth - list.clientWidth;
+      if (distance !== travel) last = Number.NaN;
+      travel = distance;
       const endInset = window.innerHeight - stickyTop - panelHeight;
       // At larger text sizes the entire panel may not fit. Keep the readable
       // vertical list in that case, rather than clipping controls below it.
@@ -70,8 +81,8 @@ export function useWorkReel() {
         clear();
         return;
       }
-      const steps = Math.max(1, list.children.length - 1);
-      duration = Math.round(clamp(window.innerHeight * .55, 330, 455) * steps);
+      if (native) scene.style.setProperty('--reel-timing', timing);
+      duration = reelStep(window.innerHeight) * steps;
       scene.style.setProperty('--reel-run', `${duration}px`);
       scene.style.setProperty('--reel-inset-end', `${Math.max(0, endInset)}px`);
       scene.style.setProperty('--reel-travel', `${travel}px`);

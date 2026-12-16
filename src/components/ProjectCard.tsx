@@ -1,15 +1,15 @@
-import defaultIcon from '@/assets/images/projects/default.webp';
-import { useLanguage } from '../context/language';
+import { projectHref } from './navigation';
+import { useLanguage, useT } from '../context/language';
 import type { Project } from '../types';
-import type { ProjectEntry } from '../data/derived';
+import { creditKey, type ProjectEntry } from '../data/derived';
 import { splitTitle } from '../utils/format';
-import { openProjectLink, projectHref } from '../utils/projectHash';
 import { IconArrowUpRight } from './icons';
 import { ProjectBadge } from './ProjectBadge';
 import './ProjectCard.scss';
 
 export function ProjectCard({ entry }: { entry: ProjectEntry }) {
   const { language } = useLanguage();
+  const t = useT();
   const { project, attribution } = entry;
   const { name } = splitTitle(project.title[language]);
 
@@ -17,9 +17,9 @@ export function ProjectCard({ entry }: { entry: ProjectEntry }) {
     <article className="project-card">
       <ProjectCover project={project} />
       <div data-reveal="fade" className="project-card__body">
-        <p className="project-card__meta">{attribution[language]} · {project.year}</p>
+        <p className="project-card__meta">{t(creditKey(entry))} · {attribution[language]} · {project.year}</p>
         <h2 className="project-card__title">
-          <a href={projectHref(project.id)} className="stretched-link" aria-haspopup="dialog" onClick={openProjectLink}>
+          <a href={projectHref(project.id)} className="stretched-link">
             {name}
           </a>
         </h2>
@@ -30,18 +30,18 @@ export function ProjectCard({ entry }: { entry: ProjectEntry }) {
   );
 }
 
-export function ProjectCover({ project, reveal = true }: { project: Project; reveal?: boolean }) {
-  const icon = project.icon ?? defaultIcon;
+export function ProjectCover({ project, reveal = true, loading = 'lazy' }: { project: Project; reveal?: boolean; loading?: 'eager' | 'lazy' }) {
+  const icon = project.icon ?? '/project-icons/default.webp';
   return (
     <div data-reveal={reveal ? 'rise' : undefined} className="project-card__top">
-      <img className="project-card__glow" src={icon} alt="" loading="lazy" />
+      <img className="project-card__glow" src={icon} alt="" loading={loading} />
       <img
         className="project-card__icon"
         src={icon}
         alt=""
         width={96}
         height={96}
-        loading="lazy"
+        loading={loading}
         decoding="async"
       />
       {project.badges && (

@@ -17,18 +17,20 @@ mat2 rotate(float angle) {
 }
 
 // A closed trefoil. Its double winding separates the front and back passes.
-vec3 path(float u) {
-  float radius = 1.65 + 0.72 * cos(3.0 * u);
-  return vec3(radius * cos(2.0 * u), radius * sin(2.0 * u), 0.94 * sin(3.0 * u));
-}
-
-vec3 surface(float u, vec2 section) {
-  vec3 tangent = normalize(path(u + 0.001) - path(u - 0.001));
+// The exact path derivative avoids two extra path samples per frame vector.
+mat3 frameAt(float u) {
+  float c = cos(3.0 * u), s = sin(3.0 * u);
+  float radius = 1.65 + 0.72 * c;
+  vec2 radial = vec2(cos(2.0 * u), sin(2.0 * u));
+  vec3 center = vec3(radius * radial, 0.94 * s);
+  vec2 dxy = -2.16 * s * radial + 2.0 * radius * vec2(-radial.y, radial.x);
+  vec3 tangent = normalize(vec3(dxy, 2.82 * c));
   vec3 across = normalize(cross(tangent, vec3(0, 0, 1)));
   vec3 up = cross(across, tangent);
   float twist = u + 0.55 * sin(3.0 * u + time * 0.32) + 0.19 * time;
-  vec2 offset = rotate(twist) * (section * vec2(0.65, 0.245) * (1.0 - 0.37 * stage));
-  return path(u) + across * offset.x + up * offset.y;
+  mat2 basis = rotate(twist) * (1.0 - 0.37 * stage);
+  mat2x3 axes = mat2x3(across, up) * basis;
+  return mat3(axes[0] * 0.65, axes[1] * 0.245, center);
 }
 
 // Rounded rectangular cross-section with a continuous bevel.
@@ -53,9 +55,13 @@ void main() {
   float u = 6.2831853 * float(row + i % 2) / float(segments);
   float v = 6.2831853 * float(i / 2) / float(sides);
   profile = bevel(v);
-  position = orient(surface(u, profile));
-  vec3 du = surface(u + 0.002, profile) - surface(u - 0.002, profile);
-  vec3 dv = surface(u, bevel(v + 0.002)) - surface(u, bevel(v - 0.002));
+  mat3 frame = frameAt(u);
+  vec3 point = vec3(profile, 1.0);
+  position = orient(frame * point);
+  vec3 du = (frameAt(u + 0.002) - frameAt(u - 0.002)) * point;
+  // x^4 + y^4 = 1, so the profile tangent is perpendicular to (x^3, y^3).
+  vec2 cube = profile * profile * profile;
+  vec3 dv = frame * vec3(-cube.y, cube.x, 0.0);
   normal = orient(normalize(cross(du, dv)));
 
   position.z += retreat;

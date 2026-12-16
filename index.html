@@ -3,64 +3,76 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Дмитрий Островский — фулстек-разработчик | QUSAD.prod</title>
+    <style>
+      html { background-color: #030305; }
+      html[data-theme="light"] { background-color: #f3f6ff; }
+      html[data-home-loading]:not([data-flight-pending]) #home-opening { display: none; }
+    </style>
+    <title>QUSAD.prod Studio — разработка цифровых продуктов</title>
     <meta
       name="description"
-      content="Разработка сайтов, мобильных приложений и API. Проекты Дмитрия Островского, опыт работы и контакты."
+      content="Студия разработки сайтов, мобильных приложений и бизнес-систем. Дизайн, искусственный интеллект, данные, DevOps и сопровождение."
     />
     <meta name="theme-color" content="#030305" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://qusad-prod.com/" />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="QUSAD.prod" />
-    <meta property="og:title" content="Дмитрий Островский — фулстек-разработчик" />
+    <meta property="og:title" content="Создаём цифровые продукты" />
     <meta
       property="og:description"
-      content="Разработка сайтов, мобильных приложений и API. Проекты Дмитрия Островского, опыт работы и контакты."
+      content="Студия разработки сайтов, мобильных приложений и бизнес-систем. Дизайн, искусственный интеллект, данные, DevOps и сопровождение."
     />
     <meta property="og:url" content="https://qusad-prod.com/" />
-    <meta property="og:image" content="https://qusad-prod.com/avatar.jpg" />
+    <meta property="og:image" content="https://qusad-prod.com/reel-media/qusad-current-home.webp" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
 
-    <!--
-      Тема и язык выставляются до первой отрисовки, чтобы не было вспышки.
-      Ключи localStorage должны совпадать с ThemeProvider / LanguageProvider.
-    -->
     <script>
       (function () {
         var root = document.documentElement;
+        if (/^#(about|experience|education|skills)$/.test(location.hash)) {
+          location.replace('/' + root.lang + '/team/dmitry-ostrovsky/' + location.search + location.hash);
+          return;
+        }
         var theme = null;
-        var language = null;
         var motion = null;
         try {
           theme = localStorage.getItem('theme');
-          language = localStorage.getItem('language');
-          motion = localStorage.getItem('motion');
+            motion = localStorage.getItem('motion');
         } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
-        if (language !== 'ru' && language !== 'en') {
-          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
-        }
+        try {
+          if (sessionStorage.getItem('switch-language') === location.pathname) {
+            sessionStorage.removeItem('switch-language');
+            root.setAttribute('data-checked-home-flight', '');
+          }
+        } catch {}
         var nav = performance.getEntriesByType('navigation')[0];
+        // Decide before first paint so internal visits never flash the opening.
+        if ((document.referrer && new URL(document.referrer).origin === location.origin) ||
+            (nav && nav.type !== 'navigate')) {
+          root.setAttribute('data-checked-home-flight', '');
+        }
         if (nav && nav.type === 'reload' && !location.hash) {
           try {
             var saved = JSON.parse(sessionStorage.getItem('home-scroll') || 'null');
             if (saved && saved.path === location.pathname && saved.y > 2) root.dataset.restoreHome = saved.y;
           } catch (e) {}
         }
-        if (!root.dataset.restoreHome && !document.hidden && !location.hash && scrollY <= 2 &&
-            (!nav || nav.type === 'navigate' || nav.type === 'reload') &&
+        if (!root.hasAttribute('data-checked-home-flight') && !root.dataset.restoreHome && !document.hidden && !location.hash && scrollY <= 2 &&
             motion !== 'reduce' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           root.setAttribute('data-flight-pending', '');
         }
         root.dataset.theme = theme;
-        root.lang = language;
+        // Keep the static navigation available without JS or if startup fails.
+        root.setAttribute('data-home-loading', '');
+        window.setTimeout(function () { root.removeAttribute('data-home-loading'); }, 4000);
         if (theme === 'light') {
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
         }
@@ -96,38 +108,20 @@
       }
     </style>
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "url": "https://qusad-prod.com/",
-        "mainEntity": {
-          "@type": "Person",
-          "@id": "https://qusad-prod.com/#person",
-          "name": "Дмитрий Островский",
-          "alternateName": [
-            "Dmitry Ostrovsky",
-            "QUSAD.prod"
-          ],
-          "url": "https://qusad-prod.com/",
-          "image": "https://qusad-prod.com/avatar.webp",
-          "jobTitle": "Фулстек-разработчик",
-          "sameAs": [
-            "https://github.com/QUSAD-prod",
-            "https://www.linkedin.com/in/dmitriy-ostrovskiy-ab6615355/"
-          ]
-        }
-      }
+      {"@context":"https://schema.org","@type":"Organization","name":"QUSAD.prod Studio","foundingDate":"2026","url":"https://qusad-prod.com/","founder":{"@id":"https://qusad-prod.com/#person"}}
     </script>
+    <link rel="stylesheet" href="/src/styles/index.scss" />
   </head>
   <body>
     <div id="root">
-      <main id="home-opening">
-        <h1>Дмитрий Островский — фулстек-разработчик</h1>
-        <p>Разрабатываю веб-сервисы на React и мобильные приложения на Flutter. Проектирую API, пишу серверную часть и довожу продукты до запуска.</p>
+      <main id="home-opening" class="initial-copy">
+        <h1>Создаём цифровые продукты</h1>
+        <p>Создаём сайты, мобильные приложения и бизнес-системы. Подключаем ИИ, настраиваем инфраструктуру и поддерживаем продукты после запуска.</p>
         <nav aria-label="Основная навигация">
           <ul>
-            <li><a href="/projects/">Проекты</a></li>
-            <li><a href="/articles/">Статьи</a></li>
+            <li><a href="/services/">Услуги разработки</a></li>
+            <li><a href="/projects/">Кейсы</a></li>
+            <li><a href="/articles/">Блог</a></li>
           </ul>
         </nav>
         <button class="hero__jump-skip" type="button" aria-keyshortcuts="Escape">
@@ -149,7 +143,7 @@
           window.removeEventListener('keydown', escape);
           if (focus) {
             root.setAttribute('data-opening-skipped', '');
-            document.querySelector('#home-opening nav a')?.focus({ preventScroll: true });
+            // Hero restores keyboard focus when the interactive controls mount.
           }
         }
         function skip() { exitOpening(true); }

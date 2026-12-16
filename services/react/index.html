@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Разработка React-приложений на заказ | QUSAD.prod</title>
+  <meta name="description" content="Веб-приложения на React и TypeScript: личные кабинеты, рабочие интерфейсы, интеграция с API и развитие существующего фронтенда." />
+  <link rel="canonical" href="https://qusad-prod.com/services/react/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Разработка React-приложений на заказ" />
+  <meta property="og:description" content="Веб-приложения на React и TypeScript: личные кабинеты, рабочие интерфейсы, интеграция с API и развитие существующего фронтенда." />
+  <meta property="og:url" content="https://qusad-prod.com/services/react/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">Приложения на React</span></nav>
+    <div class="services-intro">
+      <h1>Веб-приложения <span>на React</span></h1>
+      <p>Разрабатываем личные кабинеты и панели управления на React и TypeScript. Соединяем интерфейс с API и дорабатываем сложные формы в существующих продуктах.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Личный кабинет или панель</h3><p>Например, оператор открывает список заявок, фильтрует их и меняет статус. Продумываем ошибки, пустые состояния и работу с клавиатуры, а не только экран с тестовыми данными.</p></li>
+        <li><h3>Связь с сервером</h3><p>Согласуем контракты с бэкендом: какие данные нужны экрану, как обновлять их после изменения и что показать при ошибке.</p></li>
+        <li><h3>Развитие существующего React-кода</h3><p>Начинаем с узкого места: медленного экрана, сложной формы, нестабильной загрузки или неудобной структуры компонентов. Новые и изменённые сценарии проверяем отдельно.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Когда это подходит</h2>
+      <p>Для публичных страниц, которые должны хорошо находиться в поиске, можем совместить интерактивные компоненты с обычными HTML-страницами. Если нужен только корпоративный сайт без личного кабинета, проще начать с веб-разработки.</p>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Связанные работы</h2>
+      <ul class="service-grid">
+        <li><div class="service-shot"><img src="/reel-media/intellera-home.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/intellera-online/"><img src="/project-icons/intellera.png" width="32" height="32" alt="" loading="lazy" decoding="async">Intellera</a></h3><p>Дмитрий разработал двуязычный корпоративный сайт и отдельный лендинг Reserve VPN на React.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Как принимаем интерфейс</h2><p>Пройдём один сценарий целиком на тестовом сервере. Например, менеджер находит заказ, меняет статус и видит его после перезагрузки. В оценке отдельно учитываем роли, сложность форм и готовность серверных методов.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Можно ускорить одну страницу без переписывания приложения?</summary>
+          <p>Да. Воспроизведём задержку на рабочих объёмах данных и разделим время ответа API и отрисовки. Для длинной таблицы проверим пагинацию, повторные запросы и лишние обновления строк. Затем сравним результат на том же сценарии.</p></details>
+        <details><summary>Как начать, если API ещё в разработке?</summary>
+          <p>Согласуем примеры запросов и ответов, включая пустые списки и ошибки. Соберём интерфейс на тестовых данных и проверим его на реальном сервере, когда он будет готов.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/web/">Сайты для бизнеса</a></li><li><a href="/services/systems/">Информационные системы</a></li><li><a href="/services/api/">REST API и интеграции</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите 1–2 главных сценария и укажите, есть ли готовые макеты, API или существующий репозиторий.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

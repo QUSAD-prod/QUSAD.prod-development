@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Разработка мобильных приложений на Flutter | QUSAD.prod</title>
+  <meta name="description" content="Мобильные приложения для iOS и Android на Flutter: новый продукт, доработка существующего кода, интеграции и подготовка к релизу." />
+  <link rel="canonical" href="https://qusad-prod.com/services/flutter/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Разработка мобильных приложений на Flutter" />
+  <meta property="og:description" content="Мобильные приложения для iOS и Android на Flutter: новый продукт, доработка существующего кода, интеграции и подготовка к релизу." />
+  <meta property="og:url" content="https://qusad-prod.com/services/flutter/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">Flutter для iOS и Android</span></nav>
+    <div class="services-intro">
+      <h1>Мобильные приложения <span>на Flutter</span></h1>
+      <p>Разрабатываем приложения для iOS и Android с общей кодовой базой. Подключаем подписки, авторизацию и нативные модули на Swift и Kotlin.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Первый релиз</h3><p>Определяем главный сценарий и минимальную версию приложения: какие экраны и интеграции нужны сразу, что можно отложить.</p></li>
+        <li><h3>Доработка существующего приложения</h3><p>Начинаем с проблемного сценария и текущей архитектуры. Можно исправить один узкий участок, не переписывая всё приложение.</p></li>
+        <li><h3>Подготовка к публикации</h3><p>Проверяем сборки под iOS и Android, настройки подписок и сценарии оплаты, если они есть, и что нужно для передачи проекта в магазины.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Релевантный опыт</h2>
+<ul class="service-grid">
+        <li><div class="service-shot"><img src="/reel-media/reserve-vpn-status.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/reserve-vpn/"><img src="/project-icons/reserve.webp" width="32" height="32" alt="" loading="lazy" decoding="async">Reserve VPN</a></h3><p>Дмитрий спроектировал архитектуру приложения, подключил сетевое ядро и подписки, подготовил релиз.</p></li>
+        <li><div class="service-shot"><img src="/reel-media/grand-mobile-city.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/grand-mobile-game/"><img src="/project-icons/grand-mobile.webp" width="32" height="32" alt="" loading="lazy" decoding="async">Grand Mobile</a></h3><p>Дмитрий участвовал в переносе игрового движка на Flutter.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Что входит в первый релиз</h2><p>Согласуем основной путь пользователя и покажем его в двух тестовых сборках. Перед передачей проверим, как проект собирается из исходников, и опишем настройку окружения. Нативные функции, платежи и работу без сети оценим отдельно.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Когда выбрать Flutter вместо двух нативных приложений?</summary>
+          <p>Когда основные экраны и логика совпадают, их можно развивать вместе. Если ключевая функция зависит от фоновой работы или системного API, сначала сделаем прототип на обеих платформах и проверим ограничения.</p></details>
+        <details><summary>Что проверить перед релизом в двух магазинах?</summary>
+          <p>Проверяем установку и обновление, вход, разрешения, потерю сети и восстановление покупок на реальных устройствах. Отдельно готовим подписанные сборки и список данных для карточек приложения.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/web/">Сайты для бизнеса</a></li><li><a href="/services/systems/">Информационные системы</a></li><li><a href="/services/api/">REST API и интеграции</a></li><li><a href="/services/android/">Android на Kotlin и Java</a></li><li><a href="/services/ios/">iOS на Swift</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите сценарий приложения, нужные платформы и ссылку на текущую версию или макеты, если они уже есть.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

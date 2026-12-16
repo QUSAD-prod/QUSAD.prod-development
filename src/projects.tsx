@@ -1,12 +1,9 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import { Projects } from './components/Projects';
+import './services';
+import { setupGallery } from './utils/projectGallery';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App>
-      <Projects />
-    </App>
-  </StrictMode>,
-);
+const gallery = document.querySelector<HTMLElement>('.case-gallery');
+if (gallery) setupGallery(gallery);
+
+// Case pages already contain their content and need no React catalogue or project dataset.
+const root = document.getElementById('root');
+if (root) void import('./projectCatalog').then(({ mountCatalog })=>mountCatalog(root));

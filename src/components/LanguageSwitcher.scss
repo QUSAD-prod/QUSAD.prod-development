@@ -7,6 +7,8 @@
 }
 
 .segmented__btn {
+  display: grid;
+  place-items: center;
   min-width: 40px;
   height: 34px;
   border-radius: 40px;
@@ -17,4 +19,4 @@
 }
 
 .segmented__btn:hover { color: var(--text); }
-.segmented__btn[aria-pressed='true'] { color: var(--ink); background: var(--ice); }
+.segmented__btn[aria-current='page'] { color: var(--ink); background: var(--ice); }
