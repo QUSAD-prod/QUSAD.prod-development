@@ -13,14 +13,13 @@ function newYear(): Plugin {
       enabled = config.env.VITE_NEW_YEAR === 'true';
     },
     transformIndexHtml: {
-      order: 'pre',
-      handler() {
-        if (!enabled) return;
-        return [
-          { tag: 'link', attrs: { rel: 'stylesheet', href: '/src/new-year/new-year.scss' }, injectTo: 'head' },
-          { tag: 'div', attrs: { class: 'winter-sky', 'aria-hidden': 'true', inert: true }, injectTo: 'body' },
-          { tag: 'div', attrs: { class: 'winter-lights', 'aria-hidden': 'true', inert: true }, injectTo: 'body' },
-        ];
+      order: 'post',
+      handler(html) {
+        if (!enabled) return html;
+        const decorations = '<div class="winter-sky" aria-hidden="true" inert></div><div class="winter-lights" aria-hidden="true" inert></div>';
+        return html
+          .replace('</head>', '<link rel="stylesheet" href="/src/new-year/new-year.scss"></head>')
+          .replace('<body>', `<body>${decorations}`);
       },
     },
   };

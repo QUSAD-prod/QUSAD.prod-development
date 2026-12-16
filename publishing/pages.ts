@@ -77,7 +77,7 @@ ${alternates(path)}
   try { lang = localStorage.getItem('language'); } catch {}
   if (lang !== 'ru' && lang !== 'en') lang = /^ru(-|$)/i.test(navigator.language) ? 'ru' : 'en';
   location.replace('/' + lang + '${path}' + location.search + location.hash);
-</script></head><body><a href="/ru${path}" lang="ru">Русский</a> · <a href="/en${path}">English</a></body></html>`;
+</script></head><body><div class="winter-sky" aria-hidden="true" inert></div><div class="winter-lights" aria-hidden="true" inert></div><a href="/ru${path}" lang="ru">Русский</a> · <a href="/en${path}">English</a></body></html>`;
 }
 
 export function page(template: string, path: string, lang: Locale, posts: Publication[], override?: Page, entries:SearchItem[]=[], placement?:Page) {
