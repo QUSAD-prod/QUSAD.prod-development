@@ -1,0 +1,22 @@
+.product-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  .services-breadcrumb, .projects-back { margin: 0; }
+}
+.product-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  padding: 4px;
+  border-radius: 40px;
+  font-size: clamp(13px, 1.1vw, 16px);
+  a {
+    border-radius: inherit;
+    padding: 10px clamp(12px, 1.5vw, 24px);
+    color: var(--text-muted);
+    &:is(:hover, :focus-visible) { color: var(--accent); }
+    &[aria-current] { background: var(--text); color: var(--bg); }
+  }
+}

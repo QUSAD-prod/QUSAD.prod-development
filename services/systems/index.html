@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Разработка информационных систем и личных кабинетов | QUSAD.prod</title>
+  <meta name="description" content="Информационные системы на заказ для конкретных рабочих процессов: личный кабинет, внутренний интерфейс и обмен данными." />
+  <link rel="canonical" href="https://qusad-prod.com/services/systems/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Разработка информационных систем и личных кабинетов" />
+  <meta property="og:description" content="Информационные системы на заказ для конкретных рабочих процессов: личный кабинет, внутренний интерфейс и обмен данными." />
+  <meta property="og:url" content="https://qusad-prod.com/services/systems/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">Информационные системы</span></nav>
+    <div class="services-intro">
+      <h1>Информационные системы <span>и личные кабинеты</span></h1>
+      <p>Переносим заявки, согласования и отчёты из таблиц и переписок в единый рабочий интерфейс с ролями и историей изменений.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Личный кабинет</h3><p>Пользователь входит, видит свои данные и отслеживает изменения без ручных запросов сотрудникам.</p></li>
+        <li><h3>Внутренний инструмент</h3><p>Интерфейс для сотрудников с понятными ролями, поиском по записям и историей изменений там, где она нужна.</p></li>
+        <li><h3>Синхронизация данных</h3><p>Определяем источник данных, правила обновления и поведение системы, если внешний сервис недоступен.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Релевантный опыт</h2>
+<ul class="service-grid">
+        <li><div class="service-shot"><img src="/project-icons/rsreu-schedule.svg" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/rsreu-schedule/">Расписание радика</a></h3><p>Выбор учебной группы и подписка на расписание в Apple Calendar.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Как запускаем пилот</h2><p>Берём один отдел и один процесс. Переносим пробный набор данных и сверяем результат с исходной таблицей. Для оценки нужны число ролей, объём истории для переноса и список систем, с которыми предстоит обмениваться данными.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Что можно перенести из таблиц в первую версию?</summary>
+          <p>Выберите процесс, в котором чаще всего теряются данные. Например, для заявок достаточно карточки клиента, ответственного, статуса и срока. До импорта согласуем обязательные поля и правила обработки дублей.</p></details>
+        <details><summary>Как разделить доступ сотрудников и клиентов?</summary>
+          <p>Составляем таблицу ролей для просмотра, редактирования и выгрузки. Ограничения проверяются на сервере. Отдельно тестируем доступ по прямой ссылке к чужой записи.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/web/">Сайты для бизнеса</a></li><li><a href="/services/flutter/">Flutter для iOS и Android</a></li><li><a href="/services/api/">REST API и интеграции</a></li><li><a href="/services/react/">Приложения на React</a></li><li><a href="/services/vue/">Приложения на Vue.js</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Опишите один реальный рабочий сценарий от начала до конца: кто участвует, где лежат данные и на каком шаге сейчас теряется время.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

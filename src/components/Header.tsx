@@ -1,20 +1,35 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useT } from '../context/language';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useScrolled } from '../hooks/useScrolled';
 import { Brand } from './Brand';
-import { IconMenu } from './icons';
+import { IconBookOpen, IconMenu } from './icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileMenu } from './MobileMenu';
-import { NAV_ITEMS, SPY_IDS } from './navigation';
+import { HOME_URL, ARTICLES_LINK, catalog, isServices, sectionHref, SPY_IDS } from './navigation';
+import { Navigation } from './SiteNavigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
-import './Header.css';
+import './Header.scss';
 
 export function Header() {
   const t = useT();
-  const scrolled = useScrolled();
-  const activeId = useActiveSection(SPY_IDS);
   const [menuOpen, setMenuOpen] = useState(false);
+  const search = HOME_URL+'search/';
+  useEffect(()=>{
+    function shortcut(event:KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
+        event.key.toLowerCase() !== 'k' && event.code !== 'KeyK' || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      const input = document.querySelector<HTMLInputElement>('.search-page input');
+      if (input) { setMenuOpen(false); requestAnimationFrame(()=>input.select()); }
+      else location.assign(search);
+    }
+    document.addEventListener('keydown',shortcut);
+    return ()=>document.removeEventListener('keydown',shortcut);
+  },[search]);
+  const scrolled = useScrolled();
+  const activeSection = useActiveSection(SPY_IDS);
+  const activeId = isServices ? 'services' : catalog ?? activeSection;
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
@@ -23,27 +38,26 @@ export function Header() {
         {t('nav.skip')}
       </a>
 
-      <header className="header" data-scrolled={scrolled}>
+      <header className="header" data-scrolled={Boolean(document.documentElement.dataset.page) || scrolled}>
         <div className="container header__inner">
           <Brand />
 
-          <nav className="nav" aria-label={t('nav.label')}>
-            <ul className="nav__list">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    className="nav__link"
-                    aria-current={activeId === item.id ? 'true' : undefined}
-                  >
-                    {t(item.label)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Navigation activeId={activeId} />
 
           <div className="header__actions">
+            <a
+              className="nav__link header__articles"
+              href={sectionHref(ARTICLES_LINK.id)}
+              aria-current={activeId === ARTICLES_LINK.id ? 'page' : undefined}
+            >
+              <IconBookOpen />
+              {t(ARTICLES_LINK.label)}
+            </a>
+            <a href={search} className="icon-btn header__search" aria-label={t('nav.search')} aria-keyshortcuts="Meta+k Control+k" title={t('nav.search')+' (⌘/Ctrl K)'}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" strokeLinecap="round"/>
+              </svg>
+            </a>
             <LanguageSwitcher className="header__lang" />
             <ThemeSwitcher />
             <button
@@ -51,6 +65,7 @@ export function Header() {
               className="icon-btn header__menu-btn"
               aria-label={t('nav.openMenu')}
               aria-haspopup="dialog"
+              aria-controls="mobile-menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
             >

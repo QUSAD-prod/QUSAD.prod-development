@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Разработка сайтов для бизнеса | QUSAD.prod</title>
+  <meta name="description" content="Корпоративные сайты и продуктовые страницы на React: адаптивный интерфейс, структура контента, подключение форм и внешних сервисов." />
+  <link rel="canonical" href="https://qusad-prod.com/services/web/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Разработка сайтов для бизнеса" />
+  <meta property="og:description" content="Корпоративные сайты и продуктовые страницы на React: адаптивный интерфейс, структура контента, подключение форм и внешних сервисов." />
+  <meta property="og:url" content="https://qusad-prod.com/services/web/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">Сайты для бизнеса</span></nav>
+    <div class="services-intro">
+      <h1>Разработка сайтов <span>для бизнеса</span></h1>
+      <p>Создаём корпоративные сайты, каталоги и посадочные страницы. Продумываем путь от первого поискового запроса до обращения в компанию.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Корпоративный сайт</h3><p>Разделы о компании и продуктах, материалы на двух языках и прямой путь от страницы услуги до контакта.</p></li>
+        <li><h3>Запуск продукта</h3><p>Лендинг с понятным предложением, ссылками на нужную платформу, ответами на частые вопросы и юридическими документами.</p></li>
+        <li><h3>Обновление существующего сайта</h3><p>Можно начать с самых важных страниц: сохранить рабочие адреса, подготовить перенаправления для изменённых и проверить результат на мобильном.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Релевантный опыт</h2>
+<ul class="service-grid">
+        <li><div class="service-shot"><img src="/reel-media/intellera-home.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/intellera-online/"><img src="/project-icons/intellera.png" width="32" height="32" alt="" loading="lazy" decoding="async">Intellera</a></h3><p>Двуязычный корпоративный сайт с каталогом продуктов и отдельной страницей Reserve VPN.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Что входит в запуск сайта</h2><p>Адаптивные страницы, рабочие формы и проверка заявок до получения письма или записи в CRM. При переносе сайта подготовим таблицу старых и новых адресов. На оценку влияют число разных шаблонов, языки и способ обновления контента.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Как сохранить поисковый трафик при редизайне?</summary>
+          <p>Сначала собираем адреса страниц, на которые уже приходят посетители. Для изменённых адресов составляем карту перенаправлений. До запуска проверяем внутренние ссылки, метаданные, канонические адреса и карту сайта.</p></details>
+        <details><summary>Сможет ли редактор обновлять сайт самостоятельно?</summary>
+          <p>Если цены, услуги или кейсы меняются часто, выделим их в управляемые блоки. Подключим существующую CMS или согласуем небольшой редактор и проверим, как выглядит материал до публикации.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/flutter/">Flutter для iOS и Android</a></li><li><a href="/services/systems/">Информационные системы</a></li><li><a href="/services/api/">REST API и интеграции</a></li><li><a href="/services/react/">Приложения на React</a></li><li><a href="/services/vue/">Приложения на Vue.js</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите ссылку на текущий сайт, если он есть, и напишите, какого действия ждёте от посетителя: заявки, покупки или установки приложения.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Нативная разработка iOS-приложений на Swift | QUSAD.prod</title>
+  <meta name="description" content="Разработка и доработка приложений для iPhone на Swift: нативные модули iOS, интеграции, тестовые сборки и подготовка к App Store." />
+  <link rel="canonical" href="https://qusad-prod.com/services/ios/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Нативная разработка iOS-приложений на Swift" />
+  <meta property="og:description" content="Разработка и доработка приложений для iPhone на Swift: нативные модули iOS, интеграции, тестовые сборки и подготовка к App Store." />
+  <meta property="og:url" content="https://qusad-prod.com/services/ios/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">iOS на Swift</span></nav>
+    <div class="services-intro">
+      <h1>Приложения для iOS <span>на Swift</span></h1>
+      <p>Разрабатываем приложения для iPhone и нативные модули на Swift. Готовим сборки для тестирования в TestFlight и отправки в App Store.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Доработка iOS-приложения</h3><p>Добавляем сценарий или экран в существующее приложение с учётом его структуры. Для нового интерфейса выбор SwiftUI или UIKit зависит от проекта и нужных версий iOS.</p></li>
+        <li><h3>Нативный модуль или интеграция</h3><p>Подключение возможностей iOS, авторизации, подписок или системных расширений. Определяем, какие сценарии требуют проверки на реальном устройстве.</p></li>
+        <li><h3>Тестирование перед релизом</h3><p>Готовим сборку для TestFlight, проверяем ключевые сценарии и требования, связанные с конкретными функциями. Решение о публикации всегда за App Store.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Когда это подходит</h2>
+      <p>Если уже есть приложение, не нужно решать вопрос полного переписывания заранее. Можно начать с аудита одного сценария или проблемной интеграции.</p>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Связанные работы</h2>
+      <ul class="service-grid">
+        <li><div class="service-shot"><img src="/reel-media/reserve-vpn-status.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/reserve-vpn/"><img src="/project-icons/reserve.webp" width="32" height="32" alt="" loading="lazy" decoding="async">Reserve VPN</a></h3><p>Дмитрий в Flutter-приложении интегрировал системный VPN API iOS, Apple Sign-In и подписки, подготовил релиз.</p></li>
+        <li><div class="service-shot"><img src="/reel-media/sing-box-home.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/sing-box/"><img src="/project-icons/sing-box.svg" width="32" height="32" alt="" loading="lazy" decoding="async">sing_box</a></h3><p>Открытый плагин с нативной интеграцией Network Extension на iOS.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Как проверяем готовность</h2><p>На тестовой сборке проверим первый запуск, запросы разрешений и обновление с предыдущей версии. Для оценки уточним минимальную iOS, поддержку iPad, расширения и покупки внутри приложения. Проверка Apple идёт отдельно от разработки.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Можно подключить функцию iOS к Flutter-приложению?</summary>
+          <p>Да. Сначала проверим доступность системного API и необходимые разрешения. Затем опишем обмен данными между Dart и Swift и проверим на устройстве сценарии отказа и повторного запуска.</p></details>
+        <details><summary>Как получить тестовую версию до выхода в App Store?</summary>
+          <p>Согласуем доступ к вашему проекту в App Store Connect и список тестировщиков. Подготовим сборку для TestFlight и короткий список сценариев, которые стоит проверить до релиза.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/flutter/">Flutter для iOS и Android</a></li><li><a href="/services/android/">Android на Kotlin и Java</a></li><li><a href="/services/api/">REST API и интеграции</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите ссылку на приложение или макеты, минимальную версию iOS и что нужно сделать в первую очередь.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ function Stroke({ children, ...props }: IconProps & { children: ReactNode }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.65}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -28,6 +28,12 @@ function Filled({ children, ...props }: IconProps & { children: ReactNode }) {
     </svg>
   );
 }
+
+export const IconBookOpen = (props: IconProps) => (
+  <Stroke {...props}>
+    <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14" />
+  </Stroke>
+);
 
 export const IconMail = (props: IconProps) => (
   <Stroke {...props}>
@@ -75,7 +81,7 @@ export const IconMoon = (props: IconProps) => (
 
 export const IconMenu = (props: IconProps) => (
   <Stroke {...props}>
-    <path d="M4 7h16M4 12h16M4 17h16" />
+    <path d="M3 8h18M3 16h18" />
   </Stroke>
 );
 
@@ -87,13 +93,13 @@ export const IconClose = (props: IconProps) => (
 
 export const IconArrowUpRight = (props: IconProps) => (
   <Stroke {...props}>
-    <path d="M7 7h10v10M7 17 17 7" />
+    <path d="M5.5 5.5h13v13M5.5 18.5l13-13" />
   </Stroke>
 );
 
 export const IconArrowUp = (props: IconProps) => (
   <Stroke {...props}>
-    <path d="m5 12 7-7 7 7M12 19V5" />
+    <path d="m4.5 11 7.5-7.5 7.5 7.5M12 21V4" />
   </Stroke>
 );
 
@@ -119,26 +125,6 @@ export const IconHash = (props: IconProps) => (
 export const IconFlame = (props: IconProps) => (
   <Stroke {...props}>
     <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-  </Stroke>
-);
-
-export const IconShieldCheck = (props: IconProps) => (
-  <Stroke {...props}>
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-    <path d="m9 12 2 2 4-4" />
-  </Stroke>
-);
-
-export const IconEye = (props: IconProps) => (
-  <Stroke {...props}>
-    <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
-    <circle cx="12" cy="12" r="3" />
-  </Stroke>
-);
-
-export const IconZap = (props: IconProps) => (
-  <Stroke {...props}>
-    <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
   </Stroke>
 );
 
@@ -173,19 +159,5 @@ export const IconMapPin = (props: IconProps) => (
 export const IconDownload = (props: IconProps) => (
   <Stroke {...props}>
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-  </Stroke>
-);
-
-export const IconSmartphone = (props: IconProps) => (
-  <Stroke {...props}>
-    <rect width="14" height="20" x="5" y="2" rx="2" />
-    <path d="M12 18h.01" />
-  </Stroke>
-);
-
-export const IconLayers = (props: IconProps) => (
-  <Stroke {...props}>
-    <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-    <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
   </Stroke>
 );

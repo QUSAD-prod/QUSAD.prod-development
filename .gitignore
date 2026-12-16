@@ -25,3 +25,10 @@ dist-ssr
 
 # Локальные переменные для docker compose
 .env
+
+.editorial.local/
+*.key
+*.enc
+google.json
+editor.env
+*firebase-adminsdk*.json

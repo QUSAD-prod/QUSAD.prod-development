@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="32" viewBox="0 0 308 32">
+  <defs>
+    <g id="bulb">
+      <path d="M0 0V3" stroke="#879fcb" stroke-width="1.4"/>
+      <path d="M-1.9 1.8H1.9V4.5H-1.9Z" fill="#6b7896"/>
+      <ellipse cx="0" cy="6.8" rx="2.65" ry="3.7" fill="currentColor"/>
+      <ellipse cx="-.3" cy="6" rx="1.3" ry="2.2" fill="#fff" opacity=".94"/>
+      <circle cy="6.6" r="2.7" fill="none" stroke="currentColor" opacity=".14" stroke-width="4"/>
+    </g>
+    <radialGradient id="honey">
+      <stop stop-color="#ffce78" stop-opacity=".92"/><stop offset=".35" stop-color="#ffb45b" stop-opacity=".37"/><stop offset="1" stop-color="#ffae61" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ice">
+      <stop stop-color="#a8e8ff"/><stop offset=".4" stop-color="#8bc5ff" stop-opacity=".4"/><stop offset="1" stop-color="#728eff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rose">
+      <stop stop-color="#ff9d9a"/><stop offset=".32" stop-color="#ff7892" stop-opacity=".4"/><stop offset="1" stop-color="#ff7f9b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M0 2Q77 24 154 2Q231 24 308 2" fill="none" stroke="#899bc1" stroke-width="1" opacity=".64"/>
+  <g fill="url(#honey)"><circle cx="18" cy="13" r="12"/><circle cx="137" cy="13" r="12"/><circle cx="253" cy="19" r="12"/></g>
+  <g fill="url(#ice)"><circle cx="55" cy="19" r="12"/><circle cx="176" cy="14" r="12"/><circle cx="291" cy="13" r="12"/></g>
+  <g fill="url(#rose)"><circle cx="96" cy="19" r="12"/><circle cx="214" cy="19" r="12"/></g>
+  <g color="#ffd189">
+    <use href="#bulb" transform="translate(18 6.5) rotate(-12)"/>
+    <use href="#bulb" transform="translate(137 6.3) rotate(12)"/>
+    <use href="#bulb" transform="translate(253 12.1) rotate(6)"/>
+  </g>
+  <g color="#a6d9ff">
+    <use href="#bulb" transform="translate(55 12.1) rotate(-7)"/>
+    <use href="#bulb" transform="translate(176 7.4) rotate(-12)"/>
+    <use href="#bulb" transform="translate(291 6.3) rotate(10)"/>
+  </g>
+  <g color="#ff9f9e">
+    <use href="#bulb" transform="translate(96 12.3) rotate(7)"/>
+    <use href="#bulb" transform="translate(214 12.5) rotate(-8)"/>
+  </g>
+</svg>

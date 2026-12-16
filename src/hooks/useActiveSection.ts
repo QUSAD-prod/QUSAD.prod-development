@@ -1,28 +1,53 @@
 import { useEffect, useState } from 'react';
 
-/**
- * Scroll-spy: возвращает id секции, которая сейчас пересекает полосу
- * чуть выше середины экрана. `ids` должен быть стабильным (константа модуля).
- */
 export function useActiveSection(ids: readonly string[]): string | null {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        }
-      },
-      { rootMargin: '-40% 0px -55% 0px' },
-    );
+    const sections = ids.map((id) => document.getElementById(id)).filter((section) => section !== null);
+    if (!sections.length) return;
+    const fromBottom = [...sections].reverse();
+    let bounds: { id: string; top: number }[] = [];
+    let bottom = 0;
+    let dirty = true;
+    let frame = 0;
 
-    for (const id of ids) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (dirty) {
+        dirty = false;
+        bounds = fromBottom.map(item => ({ id: item.id, top: item.getBoundingClientRect().top + y }));
+        bottom = document.documentElement.scrollHeight - window.innerHeight - 2;
+      }
+      const readingLine = y + window.innerHeight * .4;
+      const section = y > 0 && y >= bottom ? bounds[0] : bounds.find(item => item.top <= readingLine);
+      setActive(section?.id ?? null);
+    };
 
-    return () => observer.disconnect();
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    const measure = () => {
+      dirty = true;
+      schedule();
+    };
+    window.addEventListener('resize', measure);
+    window.addEventListener('pageshow', measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    sections.forEach((section) => observer.observe(section));
+    schedule();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('pageshow', measure);
+    };
   }, [ids]);
 
   return active;

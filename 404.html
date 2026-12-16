@@ -26,15 +26,18 @@
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
         if (language !== 'ru' && language !== 'en') {
-          language = /^(ru|be|kk)\b/i.test(navigator.language || '') ? 'ru' : 'en';
+          language = /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en';
         }
         root.dataset.theme = theme;
-        root.lang = language;
+        root.lang = location.pathname.match(/^\/(ru|en)(?:\/|$)/)?.[1] || language;
         if (theme === 'light') {
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fafafa');
         }
       })();
     </script>
+    <link rel="stylesheet" href="/src/styles/index.scss" />
+    <link rel="stylesheet" href="/src/pages/shared/page.scss" />
+    <link rel="stylesheet" href="/src/pages/not-found/not-found.scss" />
   </head>
   <body>
     <main class="page">
@@ -56,6 +59,7 @@
       </div>
 
       <a class="btn btn--primary" href="/" data-home data-i18n="home">Back to home</a>
+      <a class="btn btn--secondary" href="/search/" data-search data-i18n="search">Site search</a>
     </main>
 
     <script type="module" src="/src/pages/not-found/main.ts"></script>

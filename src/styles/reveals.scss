@@ -1,0 +1,103 @@
+.reveal {
+  --delay: var(--reveal-delay, 0ms);
+  transition: opacity 640ms var(--ease-enter) var(--delay),
+    translate 820ms var(--ease-enter) var(--delay), color var(--dur);
+}
+
+.reveal:not(.in-view):not(:focus-within) {
+  opacity: .3;
+  translate: 0 22px;
+  transition: none;
+}
+
+[data-reveal='title'].reveal.in-view {
+  animation: reveal-title 900ms var(--ease-enter);
+}
+
+@keyframes reveal-title {
+  from { clip-path: inset(-15% -3% 95%); }
+  to { clip-path: inset(-15% -3%); }
+}
+
+@keyframes reveal-detail {
+  from { opacity: 0; translate: 0 16px; }
+}
+
+[data-reveal='fade'].reveal:not(.in-view):not(:focus-within) { translate: none; }
+
+/* Home: each section enters at its own pace. Contents settle in place once. */
+[data-reveal='lines'] { display: grid; }
+
+.motion-line {
+  display: block;
+  padding: .08em .06em .16em;
+  margin: -.08em -.06em -.16em;
+  overflow: clip;
+}
+.motion-line > span { display: block; }
+
+[data-scroll-story] .reveal {
+  --story-x: 0px;
+  --story-y: 22px;
+  --story-scale: 1;
+  --story-opacity: .38;
+  --story-duration: 580ms;
+  transition:
+    opacity 510ms var(--ease-enter) var(--delay),
+    translate var(--story-duration) var(--ease-enter) var(--delay),
+    scale var(--story-duration) var(--ease-enter) var(--delay);
+}
+
+[data-scroll-story] .reveal[data-reveal='fade'] { --story-y: 0px; }
+
+[data-scroll-story] .reveal[data-reveal='from-left'] {
+  --story-x: clamp(-34px, -2.6vw, -10px);
+  --story-y: 10px;
+}
+[data-scroll-story] .reveal[data-reveal='from-right'] {
+  --story-x: clamp(10px, 2.6vw, 34px);
+  --story-y: 8px;
+}
+
+[data-scroll-story] .reveal[data-reveal='float'] {
+  --story-y: 30px;
+  --story-scale: .97;
+  --story-duration: 680ms;
+}
+
+[data-scroll-story] .reveal[data-reveal='rule'] {
+  --story-duration: 440ms;
+  --story-y: 10px;
+  --story-opacity: .6;
+}
+
+[data-scroll-story] .reveal[data-reveal='lines'] {
+  --story-y: 0px;
+  --story-opacity: 1;
+}
+
+[data-scroll-story] .reveal:not(.in-view):not(:focus-within) {
+  opacity: var(--story-opacity);
+  translate: var(--story-x) var(--story-y);
+  scale: var(--story-scale);
+  transition: none;
+}
+
+[data-scroll-story] .reveal:focus-within {
+  translate: none;
+  scale: none;
+  transition: none;
+}
+
+[data-scroll-story] .reveal .motion-line > span {
+  transition: transform 650ms var(--ease-enter) var(--delay);
+}
+
+[data-scroll-story] .reveal .motion-line:nth-child(2) > span {
+  transition-delay: calc(var(--delay) + 115ms);
+}
+
+[data-scroll-story] .reveal:not(.in-view):not(:focus-within) .motion-line > span {
+  transform: translateY(115%);
+  transition: none;
+}

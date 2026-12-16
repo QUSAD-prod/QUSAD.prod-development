@@ -1,0 +1,42 @@
+import { RecentPosts } from './components/RecentPosts';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import { About } from './components/About';
+import { Contact } from './components/Contact';
+import { Experience } from './components/Experience';
+import { Education } from './components/Education';
+import { Skills } from './components/Skills';
+import { FounderHighlights } from './components/FounderHighlights';
+import { personalInfo } from './data/profile';
+import { independentProjects } from './data/independent';
+import { useLanguage } from './context/language';
+import { Section } from './components/Section';
+import { HOME_URL, projectHref } from './components/navigation';
+import './styles/studioSite.scss';
+
+export function Founder() {
+  const { language: l } = useLanguage();
+  return <>
+    <div className="container person-header">
+      <a href={HOME_URL+'team/'}>← {l === 'ru' ? 'Команда' : 'Team'}</a>
+      <h1 className="section-title">{personalInfo.fullName[l]}</h1>
+      <p>{l === 'ru' ? 'Основатель QUSAD.prod Studio' : 'Founder of QUSAD.prod Studio'}</p>
+    </div>
+    <About />
+    <FounderHighlights />
+    <Experience />
+    <Skills />
+    <Education />
+    <Section id="development" title={l === 'ru' ? 'Собственные разработки' : 'Independent projects'}>
+      {independentProjects.map(item => <a key={item.id} className="studio-row" href={projectHref(item.id)}>
+        <img width="44" height="44" loading="lazy" src={item.icon} alt="" />
+        <span>{item.title[l]}</span><span aria-hidden="true">↗</span>
+      </a>)}
+    </Section>
+    <RecentPosts personal />
+    <Contact />
+  </>;
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App><Founder /></App></StrictMode>);

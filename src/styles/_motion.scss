@@ -1,0 +1,28 @@
+@use '@/styles/tools' as ui;
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+
+@mixin reduce-motion {
+  scroll-behavior: auto;
+  *, *::before, *::after, dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduce'] { @include reduce-motion; }
+
+// Apply the OS preference even before boot and on static pages without scripts.
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) { @include reduce-motion; }
+}
+
+@include ui.motion {
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
+  }
+}

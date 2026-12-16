@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru" data-page="articles" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Блог о разработке | QUSAD.prod</title>
+    <meta
+      name="description"
+      content="Блог о веб-разработке, мобильных приложениях и API. Примеры из практики команды и ссылки на первоисточники."
+    />
+    <meta name="theme-color" content="#030305" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://qusad-prod.com/articles/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="QUSAD.prod" />
+    <meta property="og:title" content="Блог о разработке" />
+    <meta
+      property="og:description"
+      content="Блог о веб-разработке, мобильных приложениях и API. Примеры из практики команды и ссылки на первоисточники."
+    />
+    <meta property="og:url" content="https://qusad-prod.com/articles/" />
+    <meta property="og:image" content="https://qusad-prod.com/avatar.jpg" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+          } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.dataset.theme = theme;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f6ff');
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/components/Articles.scss" />
+  </head>
+  <body id="top">
+    <div id="service-shell"><nav class="container" aria-label="Навигация"><a href="/">QUSAD.prod</a> · <a href="/projects/">Кейсы</a></nav></div>
+    <main id="main" class="container reading" tabindex="-1">
+      <a class="reading-home" href="/">← На главную</a>
+      <h1 class="section-title">Блог</h1>
+      <div id="article-list"></div>
+    </main>
+    <div id="service-footer"></div>
+    <script type="module" src="/src/services.tsx"></script>
+  </body>
+</html>

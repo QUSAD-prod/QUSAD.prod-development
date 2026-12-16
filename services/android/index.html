@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-page="services">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>Нативная разработка Android-приложений на Kotlin и Java | QUSAD.prod</title>
+  <meta name="description" content="Разработка и доработка Android-приложений: Kotlin, поддержка Java-кода, интеграции с Android API и подготовка сборки." />
+  <link rel="canonical" href="https://qusad-prod.com/services/android/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="QUSAD.prod" />
+  <meta property="og:title" content="Нативная разработка Android-приложений на Kotlin и Java" />
+  <meta property="og:description" content="Разработка и доработка Android-приложений: Kotlin, поддержка Java-кода, интеграции с Android API и подготовка сборки." />
+  <meta property="og:url" content="https://qusad-prod.com/services/android/" />
+  <meta property="og:image" content="https://qusad-prod.com/avatar.webp" />
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/services.scss" />
+</head>
+<body id="top">
+  <div id="service-shell">
+  <header class="header" data-scrolled="true" lang="ru">
+    <div class="container header__inner">
+    <a class="brand" href="/"><span class="brand__text">QUSAD<span class="brand__suffix">.prod</span></span></a>
+    <nav class="service-nav" aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/projects/">Кейсы</a><a href="/articles/">Блог</a></nav>
+    </div>
+  </header>
+  </div>
+  <main id="main" class="services-main container" tabindex="-1" lang="ru">
+    <nav class="services-breadcrumb" aria-label="Расположение страницы"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/services/">Услуги</a><span aria-hidden="true">/</span><span aria-current="page">Android на Kotlin и Java</span></nav>
+    <div class="services-intro">
+      <h1>Android-приложения <span>на Kotlin и Java</span></h1>
+      <p>Создаём приложения для Android и развиваем существующие проекты на Java. Подключаем системные функции, фоновые задачи и уведомления.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="#brief">Обсудить проект</a>
+        <a class="btn btn--secondary" href="#directions">Что входит в работу</a>
+      </div>
+    </div>
+    <section id="directions" class="service-process service-scope"><h2 class="section-title">С чем можем помочь</h2>
+      <ul class="service-grid">
+        <li><h3>Доработка существующего приложения</h3><p>Работа с модулями на Kotlin или Java, экраном с ошибками, разрешениями, интеграцией SDK и сетевым взаимодействием.</p></li>
+        <li><h3>Системные возможности Android</h3><p>Подключаем функции платформы там, где они нужны продукту: например, фоновое взаимодействие или связку кроссплатформенного приложения с нативным кодом.</p></li>
+        <li><h3>Подготовка сборки</h3><p>Проверяем сборку, подпись, совместимость с целевыми версиями Android и сценарии восстановления после ошибок или ухода в фон.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Когда это подходит</h2>
+      <p>Если нужна версия для iOS и нет жёстких платформенных ограничений, сравним стоимость отдельного Android-клиента с вариантом на Flutter.</p>
+    </section>
+    <section class="services-section service-cases"><h2 class="section-title">Связанные работы</h2>
+      <ul class="service-grid">
+        <li><div class="service-shot"><img src="/reel-media/reserve-vpn-status.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/reserve-vpn/"><img src="/project-icons/reserve.webp" width="32" height="32" alt="" loading="lazy" decoding="async">Reserve VPN</a></h3><p>Кроссплатформенное приложение с интеграцией системного VPN API Android. Это пример нативной интеграции, а не полностью нативного приложения.</p></li>
+        <li><div class="service-shot"><img src="/reel-media/sing-box-home.webp" loading="lazy" decoding="async" alt=""></div><h3><a href="/projects/sing-box/"><img src="/project-icons/sing-box.svg" width="32" height="32" alt="" loading="lazy" decoding="async">sing_box</a></h3><p>Открытый плагин для Flutter: работа с подключением и профилями на Android и iOS.</p></li>
+      </ul>
+    </section>
+    <section class="services-section service-example"><h2 class="section-title">Что передаём для выпуска</h2><p>Соберём тестовый APK, а для размещения в Google Play — пакет AAB. Приложим инструкцию по сборке и перечень проверенных устройств. Объём зависит от поддерживаемых версий Android, фоновых задач и интеграций с оборудованием.</p></section>
+    <section class="services-section service-faq"><h2 class="section-title">Вопросы и ответы</h2><div>
+        <details><summary>Можно добавить Kotlin в приложение на Java?</summary>
+          <p>Начнём с проверки версий Gradle и зависимостей. Новый экран можно написать на Kotlin и связать с существующими Java-классами. Перенос остальных модулей оценим отдельно.</p></details>
+        <details><summary>Как проверить работу на разных устройствах?</summary>
+          <p>По статистике приложения или целевой аудитории выбираем версии Android и модели. Проверяем поведение при запрете уведомлений, ограничении батареи, сворачивании и повторном запуске.</p></details>
+      </div>
+    </section>
+    <section class="services-section service-related"><h2 class="section-title">Другие услуги</h2><ul><li><a href="/services/flutter/">Flutter для iOS и Android</a></li><li><a href="/services/ios/">iOS на Swift</a></li><li><a href="/services/api/">REST API и интеграции</a></li></ul></section>
+    <section id="brief" class="services-brief contact-card" aria-labelledby="brief-title">
+      <h2 class="section-title" id="brief-title">Обсудим проект?</h2>
+      <p>Пришлите ссылку на приложение, версии Android, которые нужно поддержать, и список проблем или функций.</p>
+      <div class="services-actions">
+        <a class="btn btn--primary" href="https://t.me/prodbyqusad">Написать в Telegram</a>
+        <a class="btn btn--secondary" href="mailto:qusad.prod@gmail.com">Написать на почту</a>
+      </div>
+    </section>
+  </main>
+  <div id="service-footer">
+    <footer class="footer"><div class="container footer__inner"><a href="/">QUSAD.prod Studio</a><a href="#top" class="footer__top">Наверх</a></div></footer>
+  </div>
+  <script type="module" src="/src/services.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+name: qusad-editor
+services:
+  editor:
+    build:
+      context: .
+      dockerfile: deploy/editor/Dockerfile
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp
+      - /app/node_modules/.vite-temp:uid=1000,gid=1000
+    env_file: /etc/qusad-editor/editor.env
+    environment:
+      EDITOR_ORIGIN: https://qusad-prod.com
+      EDITOR_CONTAINER: "true"
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google.json
+    secrets:
+      - google.json
+    volumes:
+      - releases:/app/.editorial.local/site
+    networks:
+      edge:
+        aliases: [qusad-editor]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+networks:
+  edge:
+    external: true
+volumes:
+  releases:
+secrets:
+  google.json:
+    file: /etc/qusad-editor/google.json

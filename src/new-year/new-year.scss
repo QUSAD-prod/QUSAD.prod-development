@@ -1,0 +1,121 @@
+@use '@/styles/tools' as ui;
+
+// Этот файл включается только в праздничную сборку (см. vite.config.ts).
+.winter-sky, .winter-lights,
+.brand__text::before, .hero::before {
+  pointer-events: none;
+  user-select: none;
+}
+
+.brand__text { position: relative; }
+.brand__text::before {
+  content: '';
+  position: absolute;
+  width: 1.52em;
+  aspect-ratio: 76 / 56;
+  bottom: .61em;
+  left: -.63em;
+  background: url('./hat.svg') center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px #0816354d);
+  transform-origin: 65% 82%;
+  z-index: 1;
+}
+
+// Надпись остаётся кликабельной целиком, шапка не расширяет зону клика.
+.winter-lights {
+  position: fixed;
+  inset: calc(var(--header-h) - 13px) 0 auto;
+  z-index: calc(var(--layer-nav) + 1);
+  height: 32px;
+  background: url('./lights.svg') center top / 308px 32px repeat-x;
+}
+
+body:has(> .page) .winter-lights { top: 0; }
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--header-h) - 5px);
+  right: clamp(var(--gutter), 9vw, 190px);
+  height: clamp(128px, 22svh, 230px);
+  aspect-ratio: 198 / 224;
+  background: url('./ornaments.svg') center top / contain no-repeat;
+  z-index: -1;
+}
+
+// Один контекст наложения на документ: фон → графика → снег → содержимое.
+// Снег не лежит над интерфейсом, даже на служебных страницах без React.
+body { isolation: isolate; }
+body .hero, body .page, body #contact { isolation: auto; }
+html[data-theme] body .hero { background: none; }
+[data-theme='light'] .hero__inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -4;
+  background: radial-gradient(ellipse at 82% 45%, #cbdcff, transparent 62%), var(--bg);
+}
+body .hero__art { z-index: -3; }
+body .hero::after, body .hero__depth, body .page__bg, body #contact::before, body .contact-depth { z-index: -2; }
+
+// Непрозрачные подложки: частицы видны в полях и зазорах, а не сквозь карточки.
+body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,
+         .skills-card:first-child, .about-story) {
+  background-color: var(--bg);
+}
+
+// Один тайл и одна transform-анимация, без полноэкранных масок и фильтров.
+// Не прокручиваем снег под размытием верхней панели.
+.winter-sky {
+  --winter-flakes: url('./snow.svg');
+  position: fixed;
+  inset: var(--header-h) 0 0;
+  z-index: -1;
+  overflow: clip;
+  contain: paint;
+}
+[data-theme='light'] .winter-sky { --winter-flakes: url('./snow-light.svg'); }
+body > .page ~ .winter-sky { top: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) {
+    .winter-sky::before {
+      content: '';
+      position: absolute;
+      // Небольшой запас по краям для порыва ветра и лёгкого наклона.
+      inset: calc(-252px - 1vw) calc(-19px - .6vh) -1vw;
+      background: var(--winter-flakes) center top / 748px 252px repeat;
+      animation: winter-fall 8.6s linear infinite;
+    }
+    &:has(dialog[open]) .winter-sky::before { animation-play-state: paused; }
+    .brand__text::before { transition: transform 450ms var(--ease-out); }
+    .brand:hover .brand__text::before { transform: rotate(-9deg) translateY(-.05em); }
+  }
+}
+
+// По вертикали ровно один тайл за цикл. Ветер меняет направление,
+// а небольшой поворот даёт разную скорость по краям без второго слоя.
+@keyframes winter-fall {
+  0%    { transform: translate3d(0, 0, 0) rotate(0); }
+  12.5% { transform: translate3d(12px, 31.5px, 0) rotate(.36deg); }
+  25%   { transform: translate3d(17px, 63px, 0) rotate(.5deg); }
+  37.5% { transform: translate3d(13px, 94.5px, 0) rotate(.28deg); }
+  50%   { transform: translate3d(3px, 126px, 0) rotate(-.05deg); }
+  62.5% { transform: translate3d(-9px, 157.5px, 0) rotate(-.35deg); }
+  75%   { transform: translate3d(-17px, 189px, 0) rotate(-.5deg); }
+  87.5% { transform: translate3d(-12px, 220.5px, 0) rotate(-.36deg); }
+  100%  { transform: translate3d(0, 252px, 0) rotate(0); }
+}
+
+@include ui.down(phone) {
+  .winter-lights { background-size: 260px 27px; top: calc(var(--header-h) - 10px); }
+  .hero::before { right: 6vw; height: clamp(92px, 17svh, 148px); }
+}
+
+@media (max-height: 520px) {
+  .hero::before { height: 85px; }
+}
+
+@media print, (forced-colors: active) {
+  .winter-sky, .winter-lights, .brand__text::before, .hero::before { display: none; }
+}

@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-/** true, когда страница прокручена дальше `offset` пикселей. Ререндер — только при смене значения. */
+function subscribe(onScroll: () => void) {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => window.removeEventListener('scroll', onScroll);
+}
+
+/** Учитываем и прокрутку к якорю, которая может произойти до подписки. */
 export function useScrolled(offset = 8): boolean {
-  const [scrolled, setScrolled] = useState(() => window.scrollY > offset);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > offset);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [offset]);
-
-  return scrolled;
+  return useSyncExternalStore(subscribe, () => window.scrollY > offset);
 }

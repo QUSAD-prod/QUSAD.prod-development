@@ -1,0 +1,99 @@
+@use '@/styles/tools' as ui;
+
+.menu-sheet {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  color: var(--text);
+  background: radial-gradient(ellipse at 100% 0%, var(--glow-1), transparent 70%), var(--bg);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu-sheet[open] {
+  animation: menu-sheet-in 280ms var(--ease-out);
+}
+
+.menu-sheet { @include ui.backdrop(4px); }
+
+@keyframes menu-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+}
+
+.menu-sheet__inner {
+  padding: 12px var(--gutter) 24px;
+}
+
+.menu-sheet__head {
+  @include ui.row($justify: space-between);
+  height: calc(var(--header-h) - 12px);
+  margin-bottom: 8px;
+}
+
+.menu-sheet__nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-sheet__number {
+  color: var(--text-subtle);
+  font: 13px var(--font-mono);
+  letter-spacing: 0;
+}
+
+.menu-sheet__link {
+  @include ui.row(16px);
+  padding: 12px 4px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 6vw, 44px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  transition: color var(--dur);
+}
+
+.menu-sheet__link:hover,
+.menu-sheet__link[aria-current] {
+  color: var(--accent);
+}
+
+.menu-sheet__link[aria-current]::after {
+  content: '';
+  @include ui.square(8px);
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@include ui.motion {
+  .menu-sheet[open] .menu-sheet__nav li:not(:focus-within) {
+    animation: menu-line-in 360ms var(--ease-out) backwards;
+    @for $i from 1 through 9 {
+      &:nth-child(#{$i}) { animation-delay: 30ms * $i; }
+    }
+  }
+  @keyframes menu-line-in {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+}
+
+.menu-sheet__footer {
+  @include ui.row(16px, $justify: space-between, $wrap: wrap);
+  margin-top: 24px;
+}
+
+.menu-sheet__settings {
+  @include ui.row(8px);
+}

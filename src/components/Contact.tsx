@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useT } from '../context/language';
-import { siteData } from '../data/data';
+import { useLanguage, useT } from '../context/language';
+import { studio } from '../domain/studio';
 import { telegramUrl } from '../utils/format';
 import { IconCheck, IconCopy, IconMail, IconTelegram } from './icons';
 import { SocialLinks } from './SocialLinks';
-import './Contact.css';
+import { Section } from './Section';
+import './Contact.scss';
 
 export function Contact() {
   const t = useT();
-  const { telegram, email } = siteData.personalInfo;
+  const {language}=useLanguage();
+  const { telegram, email } = studio;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -28,46 +30,52 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="section" aria-labelledby="contact-title">
-      <div className="container">
-        <div className="contact-card reveal">
-          <span className="section-eyebrow" aria-hidden="true">
-            06
-          </span>
-          <h2 id="contact-title" className="contact-card__title">
-            {t('contact.title')}
-          </h2>
-          <p className="contact-card__text">{t('contact.text')}</p>
+    <Section id="contact" depthScene="contact">
+      <svg className="contact-depth" viewBox="0 0 520 380" aria-hidden="true"
+        focusable="false" fill="none" stroke="currentColor">
+        <path d="M2 91h186l135-73h152l41 36v209l-198 102H53L2 320Z" />
+        <path d="M17 106h179l130-71h142l31 26v187l-188 99H59l-42-34" opacity=".52" />
+        <path d="M10 166v-12m0 36v-14m0 40v-14m0 38v-14" opacity=".65" />
+      </svg>
+      <div className="contact-card">
+        <h2 id="contact-title" data-reveal="lines" className="contact-card__title">
+          <span className="motion-line"><span>{t('contact.title')}</span></span>{' '}
+          <span className="motion-line contact-card__invite"><span>{t('contact.invite')}</span></span>
+        </h2>
+        <p data-reveal="from-left" className="contact-card__text">{t('contact.text')}</p>
 
-          <div className="contact-card__actions">
-            <a className="btn btn--primary" href={telegramUrl(telegram)} target="_blank" rel="noopener noreferrer">
-              <IconTelegram />
-              {telegram}
+        <div data-reveal="fade" className="contact-card__actions">
+          <a className="btn btn--primary" href={telegramUrl(telegram)} target="_blank" rel="noopener noreferrer">
+            <IconTelegram />
+            {telegram}
+          </a>
+          <div className="contact-card__email">
+            <a className="btn btn--secondary" href={`mailto:${email}`}>
+              <IconMail />
+              <span>{email}</span>
             </a>
-            <div className="contact-card__email">
-              <a className="btn btn--secondary" href={`mailto:${email}`}>
-                <IconMail />
-                {email}
-              </a>
-              <button
-                type="button"
-                className="icon-btn icon-btn--lg"
-                onClick={copyEmail}
-                aria-label={t('contact.copy')}
-                title={t('contact.copy')}
-              >
-                {copied ? <IconCheck /> : <IconCopy />}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="icon-btn icon-btn--lg"
+              onClick={copyEmail}
+              aria-label={t('contact.copy')}
+              title={t('contact.copy')}
+            >
+              {copied ? <IconCheck /> : <IconCopy />}
+            </button>
           </div>
-
-          <SocialLinks exclude={['telegram', 'email']} labeled className="contact-card__socials" />
-
-          <p className="visually-hidden" role="status">
-            {copied ? t('contact.copied') : ''}
-          </p>
         </div>
+
+        {!document.documentElement.dataset.page && <div className="studio-links">
+          <a href={'/'+language+'/contact/'}>{language==='ru'?'Короткая форма':'Short form'} ↗</a>
+          <a href={'/'+language+'/brief/'}>{language==='ru'?'Составить бриф':'Prepare a brief'} ↗</a>
+        </div>}
+        {document.documentElement.dataset.page === 'founder' && <SocialLinks exclude={['telegram', 'email']} labeled className="contact-card__socials" />}
+
+        <p className="visually-hidden" role="status">
+          {copied ? t('contact.copied') : ''}
+        </p>
       </div>
-    </section>
+    </Section>
   );
 }

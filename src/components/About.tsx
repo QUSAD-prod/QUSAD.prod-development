@@ -1,18 +1,12 @@
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import type { ReactNode } from 'react';
 import { useLanguage, useT } from '../context/language';
 import { siteData } from '../data/data';
 import { age, experienceYears } from '../data/derived';
-import type { Advantage } from '../types';
 import { plural } from '../utils/format';
-import { IconEye, IconShieldCheck, IconZap } from './icons';
+import { ServiceIcon } from './ServiceIcon';
 import { SectionHeader } from './SectionHeader';
-import './About.css';
-
-const ADVANTAGE_ICONS: Record<Advantage['id'], ComponentType<SVGProps<SVGSVGElement>>> = {
-  reliability: IconShieldCheck,
-  transparency: IconEye,
-  'product-focus': IconZap,
-};
+import { Section } from './Section';
+import './About.scss';
 
 export function About() {
   const { language } = useLanguage();
@@ -40,40 +34,48 @@ export function About() {
   ];
 
   return (
-    <section id="about" className="section" aria-labelledby="about-title">
-      <div className="container">
-        <SectionHeader index={1} titleId="about-title" title={t('about.title')} />
-
-        <div className="about-grid">
-          <article className="card about-summary reveal">
-            <p className="about-summary__text">{info.summary[language]}</p>
-          </article>
-
-          <article className="card about-facts reveal">
-            <dl className="about-facts__list">
-              {facts.map((fact) => (
-                <div key={fact.label} className="about-fact">
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
-
-          {advantages.map((advantage) => {
-            const Icon = ADVANTAGE_ICONS[advantage.id];
-            return (
-              <article key={advantage.id} className="card advantage reveal">
-                <span className="advantage__icon">
-                  <Icon />
-                </span>
-                <h3 className="advantage__title">{advantage.title[language]}</h3>
-                <p className="advantage__text">{advantage.description[language]}</p>
-              </article>
-            );
-          })}
+    <Section id="about">
+      <div className="about-grid">
+        <div data-reveal="from-left" className="about-profile" data-depth-scene="profile">
+          <span className="about-profile__rim" aria-hidden="true" />
+          <span className="about-profile__mark" aria-hidden="true">{info.nickname}</span>
+          <div className="about-pass">
+            {info.avatar && (
+              <img className="about-portrait" src={info.avatar === '/avatar.jpg' ? '/avatar.webp' : info.avatar}
+                alt="" loading="lazy" decoding="async" width={640} height={640} />
+            )}
+            <div className="about-pass__identity">
+              <p className="about-pass__name">{info.fullName[language]}</p>
+              <p className="about-pass__role">{language === 'ru' ? 'Основатель · ' : 'Founder · '}{info.position[language]}</p>
+            </div>
+          </div>
+        </div>
+        <div className="about-story">
+          <SectionHeader titleId="about-title" title={t('about.title')} />
+          <p data-reveal="from-right" className="about-summary__text">{info.summary[language]}</p>
+          <dl data-reveal="rise" className="about-facts">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
-    </section>
+
+      <div className="advantages">
+        {advantages.map((advantage) => (
+          <article key={advantage.id} data-reveal="float" className="advantage">
+            <ServiceIcon kind={advantage.id} />
+            <h3 className="advantage__title">{advantage.title[language]}</h3>
+            <p className="advantage__text">{advantage.description[language]}</p>
+          </article>
+        ))}
+      </div>
+      <a className="btn btn--secondary about-services" href={`/${language}/services/`}>
+        {t('about.services')} <span aria-hidden="true">↗</span>
+      </a>
+    </Section>
   );
 }

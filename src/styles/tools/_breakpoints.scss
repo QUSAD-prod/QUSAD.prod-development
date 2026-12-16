@@ -1,0 +1,36 @@
+@use 'sass:map';
+
+// Верхняя граница включена. Соседние диапазоны стыкуются и при дробной ширине окна.
+$breakpoints: (
+  compact: 380px,
+  sheet: 640px,
+  single-column: 680px,
+  phone: 740px,
+  tablet: 800px,
+  skills: 840px,
+  education: 900px,
+  two-columns: 969px,
+  footer: 1000px,
+  menu: 1080px,
+);
+
+@function breakpoint($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Unknown breakpoint: #{$name}';
+  }
+  @return map.get($breakpoints, $name);
+}
+
+@mixin down($name) {
+  @media (max-width: breakpoint($name)) { @content; }
+}
+
+@mixin above($name) {
+  @media (width > #{breakpoint($name)}) { @content; }
+}
+
+@mixin between($lower, $upper) {
+  @include above($lower) {
+    @include down($upper) { @content; }
+  }
+}

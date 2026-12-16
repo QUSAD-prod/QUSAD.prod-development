@@ -1,6 +1,8 @@
 // Посимвольная печать для отдельных страниц (fuck-you, 404)
 
-export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion as getReducedMotion } from '../../utils/motion';
+
+export const reducedMotion = getReducedMotion();
 
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

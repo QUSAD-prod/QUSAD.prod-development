@@ -8,11 +8,13 @@ export type YearMonth = `${number}-${number}`;
 export type ProjectBadge = 'favorite' | 'first-flutter' | 'first-freelance' | 'most-complex';
 
 export interface ProjectLink {
-  label: string;
+  label: string | Localized;
   url: string;
 }
 
 export interface Project {
+  /** Keep the detail URL and founder profile, omit the studio listing. */
+  founderOnly?: boolean;
   id: string;
   title: Localized;
   description: Localized;
@@ -53,12 +55,13 @@ export interface Education {
 }
 
 export interface Highlight {
+  projectId: string;
   value: string;
   label: Localized;
 }
 
 export interface Advantage {
-  id: 'reliability' | 'transparency' | 'product-focus';
+  id: 'architecture' | 'interfaces' | 'release';
   title: Localized;
   description: Localized;
 }

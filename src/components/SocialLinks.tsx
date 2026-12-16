@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
-import { siteData } from '../data/data';
+import { personalInfo } from '../data/profile';
 import { telegramUrl } from '../utils/format';
 import { IconGitHub, IconLinkedIn, IconMail, IconTelegram } from './icons';
 
@@ -12,7 +12,7 @@ interface Social {
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-const { telegram, github, linkedin, email } = siteData.personalInfo;
+const { telegram, github, linkedin, email } = personalInfo;
 
 const SOCIALS: Social[] = [
   { id: 'telegram', label: 'Telegram', href: telegramUrl(telegram), Icon: IconTelegram },
