@@ -162,6 +162,7 @@
   min-height: 0;
   overflow: clip;
   border-radius: clamp(6px, 1vw, 16px);
+  background: radial-gradient(ellipse at 50% 45%, var(--glow-2), transparent 76%), var(--surface-2);
 }
 .work-shot__picture { display: contents; }
 .work-shot__mask img {
@@ -300,7 +301,7 @@
     width: 100%;
     height: 100%;
     max-height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
 
 
@@ -383,19 +384,9 @@
     animation-range: contain 0% contain 100%;
   }
 
-  .project-card__icon {
-    animation: reel-zoom auto linear both;
-    animation-timeline: --work-reel;
-    animation-range: contain var(--reel-zoom-in) contain var(--reel-zoom-out);
-  }
 }
 @keyframes reel-travel { to { transform: translateX(calc(-1 * var(--reel-travel))); } }
 @keyframes reel-progress { from { transform: scaleX(0); } }
-@keyframes reel-zoom {
-  0%, 100% { scale: 1; }
-  52% { scale: 1.065; }
-}
-
 // Horizontal travel already reveals the next slide. Keep large surfaces stable.
 [data-scroll-story] .work-reel[data-reel] :is(.work-index__copy, .work-index__frame).reveal,
 [data-scroll-story] .work-index__link:focus-visible :is(.work-index__copy, .work-index__frame).reveal {
@@ -405,28 +396,11 @@
   transition: none;
 }
 
-// Five light, transform-only shutters reveal the existing artwork without
-// replicating the image or animating a full-size filter or clip path.
+// Artwork enters with the shared reveal transition.
 .work-index__shutter { display: none; }
 @include ui.motion {
   [data-motion='full'] .work-reel:not([data-reel]) .work-index__link:is(:hover, :focus-visible) .project-card__icon { transform: scale(1.05); }
-  .work-reel:not([data-reel]) .work-index__link:not(:focus-visible) .work-index__frame.reveal.in-view .work-index__shutter {
-    @include ui.fill(1);
-    display: flex;
-    pointer-events: none;
-    i {
-      flex: 1;
-      margin-inline: -1px;
-      background: var(--bg);
-      transform-origin: top;
-      transform: scaleY(0);
-      animation: open-shutter 540ms var(--ease-enter) backwards;
-      &:nth-child(2), &:nth-child(4) { animation-delay: 65ms; }
-      &:nth-child(3) { animation-delay: 130ms; }
-    }
-  }
 }
-@keyframes open-shutter { from { transform: scaleY(1); } }
 
 .work-scale {
   margin-top: var(--space);

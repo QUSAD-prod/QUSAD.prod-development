@@ -46,14 +46,19 @@ html[data-project] body {
 .case-gallery {
   min-width: 0;
   --frame: min(58svh, 720px);
+  background: radial-gradient(ellipse at 50% 45%, var(--glow-2), transparent 76%), var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
   figure { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
   img {
     width: 100%;
-    aspect-ratio: 16/9;
+    display: block;
     height: auto;
     max-height: var(--frame);
     object-fit: contain;
-    border-radius: var(--radius-lg);
+    margin-inline: auto;
+    background: transparent;
   }
   figcaption, .case-controls { font-size: var(--font-ui); color: var(--text-muted); }
   figcaption { display: flex; align-items: center; margin-top: 12px; min-height: 48px; }
@@ -74,12 +79,12 @@ html[data-project] body {
 }
 [data-portrait=true] .case-gallery {
   .case-track {
-    background: radial-gradient(ellipse at 50% 45%, var(--glow-2), transparent 76%), var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
   }
   figure { padding: clamp(12px, 2svh, 24px); }
-  img { height: var(--frame); width: auto; margin: auto; aspect-ratio: auto; }
+  img { max-height: var(--frame); width: auto; margin: auto; }
 }
 .case-controls {
   @include ui.row(8px);
@@ -111,6 +116,8 @@ html[data-project] body {
   &::backdrop { background: color-mix(in srgb, var(--bg) 96%, transparent); }
   .case-gallery .case-track img {
     height: calc(100dvh - 112px);
+    width: auto;
+    max-width: 100%;
     max-height: none;
     cursor: zoom-out;
     border-radius: 0;
@@ -154,7 +161,7 @@ html[data-project] body {
     justify-content: center;
     span { flex-basis: 100%; text-align: center; }
   }
-  .case-viewer .case-gallery .case-track img { height: calc(100dvh - 146px); }
+  .case-viewer .case-gallery .case-track img { height: auto; max-height: calc(100dvh - 146px); }
 }
 
 .case-product { margin-top:24px; }
