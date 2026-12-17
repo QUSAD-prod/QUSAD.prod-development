@@ -10,9 +10,12 @@ export const studio = {
 
 export const copy = (ru: string, en: string) => ({ ru, en });
 export const roles = [
-  { title: copy('Основатель', 'Founder'), detail: copy('Дмитрий Островский', 'Dmitry Ostrovsky'), href: studio.founder },
-  { title: copy('Данные и алгоритмы', 'Data & algorithms'), detail: copy('ML, Data Science, Big Data и базы данных', 'ML, data science, big data and databases') },
-  { title: copy('Инфраструктура', 'Infrastructure'), detail: copy('DevOps и разработка с ИИ', 'DevOps and AI-assisted development') },
+  { title: copy('Основатель · Full-stack разработчик','Founder · Full-stack developer'), detail: copy('Дмитрий Островский','Dmitry Ostrovsky'), href: studio.founder,
+    expertise: copy('Веб, мобильные приложения, разработка игр, DevOps и тестирование.','Web, mobile apps, game development, DevOps and testing.') },
+  { title: copy('Инженер по ML и бэкенду','ML & backend engineer'), detail: copy('Андрей Перепёлкин','Andrey Perepyolkin'),
+    expertise: copy('Анализ данных, машинное обучение и базы данных. Python и C++.','Data science, machine learning and databases. Python and C++.') },
+  { title: copy('Инженер по QA и DevOps','QA & DevOps engineer'), detail: copy('Артём Прокопович','Artyom Prokopovich'),
+    expertise: copy('Веб-разработка с ИИ, базы данных и игровые прототипы.','AI-assisted web development, databases and game prototyping.') },
 ];
 
 export const processSteps = [
@@ -48,8 +51,13 @@ export const studioLinks = [
 ] as const;
 
 export const technologies = [
-  ['Web','React, Vue и TypeScript для сайтов и интерфейсов с большим количеством данных.','React, Vue and TypeScript for websites and data-rich applications.','web'],
-  ['Mobile','Flutter для общей кодовой базы, Swift и Kotlin для платформенных функций.','Flutter for shared code, Swift and Kotlin for platform features.','mobile'],
-  ['Backend','Go, Python и PostgreSQL для API, фоновых задач и хранения данных.','Go, Python and PostgreSQL for APIs, background jobs and storage.','api'],
-  ['DevOps','Docker и CI/CD для повторяемых сборок, проверок и выпуска обновлений.','Docker and CI/CD for reproducible builds, tests and releases.','devops'],
-].map(([name,ru,en,id])=>({title:copy(name,name),lead:copy(ru,en),path:'services/'+id+'/'}));
+  ['Веб и интерфейсы','React, Vue.js, TypeScript, JavaScript, Vite, Sass, WebGL, GLSL и GSAP. Подключаем API, делаем адаптивные интерфейсы, статические страницы и нативный HTML/CSS/JS там, где он уместнее фреймворка.','React, Vue.js, TypeScript, JavaScript, Vite, Sass, WebGL, GLSL and GSAP. We connect APIs, build responsive interfaces, static pages and native HTML/CSS/JS when a framework is not the right fit.','web', 'Web & interfaces'],
+  ['Мобильная разработка','Flutter и Dart, React Native, Swift и Objective-C для iOS, Kotlin и Java для Android. Используем platform channels, нативные SDK, WebView, push-уведомления, подписки, авторизацию, VPN API и интеграции с камерой и оборудованием.','Flutter and Dart, React Native, Swift and Objective-C for iOS, and Kotlin and Java for Android. We use platform channels, native SDKs, WebView, push notifications, subscriptions, authentication, VPN APIs and camera or hardware integrations.','mobile', 'Mobile development'],
+  ['Backend и API','Go, Python, C++ и Node.js для сервисов, API и фоновых задач. REST, GraphQL, WebSocket, OAuth, платёжные интеграции, очереди, webhooks и документация API. PostgreSQL, SQLite, Firebase и Redis для хранения и синхронизации.','Go, Python, C++ and Node.js for services, APIs and background jobs. REST, GraphQL, WebSocket, OAuth, payment integrations, queues, webhooks and API documentation. PostgreSQL, SQLite, Firebase and Redis for storage and synchronization.','api', 'Backend & APIs'],
+  ['Данные и ML','Python, SQL, pandas, NumPy, scikit-learn и PyTorch для анализа данных, машинного обучения и прогнозирования. Проектируем схемы, ETL-процессы, валидацию, дедупликацию, метрики и отчётность.','Python, SQL, pandas, NumPy, scikit-learn and PyTorch for data analysis, machine learning and forecasting. We design schemas, ETL pipelines, validation, deduplication, metrics and reporting.','data', 'Data & ML'],
+  ['AI-продукты','Интеграции с LLM и OpenAI API, embeddings, RAG по документам, tool calling, OCR, чат-интерфейсы и AI-агенты. Проверяем качество на контрольных примерах, задержку, стоимость и передачу сложных случаев человеку.','LLM and OpenAI API integrations, embeddings, document RAG, tool calling, OCR, chat interfaces and AI agents. We evaluate quality on representative examples, latency, cost and escalation to a human.','ai', 'AI products'],
+  ['QA и тестирование','Функциональное, интеграционное, регрессионное и исследовательское тестирование. Тестируем API, формы, авторизацию, платежи, offline-сценарии, разные устройства и релизные сборки. Автоматизируем проверки через Playwright, Jest/Vitest и CI.','Functional, integration, regression and exploratory testing. We test APIs, forms, authentication, payments, offline flows, devices and release builds. We automate checks with Playwright, Jest/Vitest and CI.','support', 'QA & testing'],
+  ['DevOps и эксплуатация','Docker и Docker Compose, Linux, Nginx, Caddy, reverse proxy, TLS, CI/CD, staging и production. Настраиваем health checks, логи, мониторинг, резервное копирование, откаты и безопасную публикацию в VPS, GCP или Firebase.','Docker and Docker Compose, Linux, Nginx, Caddy, reverse proxies, TLS, CI/CD, staging and production. We set up health checks, logs, monitoring, backups, rollbacks and safe delivery to VPS, GCP or Firebase.','devops', 'DevOps & operations'],
+  ['Игровая разработка','Flutter-оболочки для игровых продуктов, C#/Unity по задаче, перенос нативного кода Swift и Kotlin, platform channels, multiplayer-синхронизация, игровые состояния, экономика и загрузка контента.','Flutter shells for game products, C#/Unity when appropriate, migration from Swift and Kotlin, platform channels, multiplayer synchronization, game state, economy and content delivery.','mobile', 'Game development'],
+  ['Продуктовый дизайн и системы','Figma, UX-сценарии, прототипирование, дизайн-системы, компонентные библиотеки, дизайн-токены, accessibility и адаптивные состояния. Связываем макеты с реальными ограничениями API и платформ.','Figma, UX flows, prototyping, design systems, component libraries, design tokens, accessibility and responsive states. We connect design work to real API and platform constraints.','design', 'Product design'],
+].map(([name,ru,en,id,english])=>({title:copy(name,english),lead:copy(ru,en),path:'services/'+id+'/',linkLabel:copy(name,english)}));

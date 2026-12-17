@@ -12,6 +12,8 @@ export const strings = {
   },
 
   'nav.studio': { ru: 'Студия', en: 'Studio' },
+  'nav.brief': { ru: 'Бриф', en: 'Brief' },
+  'nav.short': { ru: 'Короткая форма', en: 'Short form' },
   'nav.discuss': { ru: 'Обсудить проект', en: 'Start a project' },
   'nav.label': { ru: 'Основная навигация', en: 'Main navigation' },
   'nav.skip': { ru: 'Перейти к содержанию', en: 'Skip to content' },
@@ -112,8 +114,8 @@ export const strings = {
   'contact.title': { ru: 'Есть проект?', en: 'Have a project in mind?' },
   'contact.invite': { ru: 'Давайте обсудим', en: "Let's talk" },
   'contact.text': {
-    ru: 'Опишите задачу, сроки и то, что уже готово. Напишите в Telegram или пришлите бриф на почту.',
-    en: 'Tell us what you need, your timeline and what’s already in place. Message us on Telegram or email a brief.',
+    ru: 'Опишите задачу, сроки и то, что уже готово.',
+    en: 'Tell us what you need, your timeline and what’s already in place.',
   },
   'contact.copy': { ru: 'Скопировать email', en: 'Copy email' },
   'contact.copied': { ru: 'Email скопирован', en: 'Email copied' },

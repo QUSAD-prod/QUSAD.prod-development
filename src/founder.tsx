@@ -1,3 +1,4 @@
+import { roles } from './domain/studio';
 import { RecentPosts } from './components/RecentPosts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -22,6 +23,7 @@ export function Founder() {
       <a href={HOME_URL+'team/'}>← {l === 'ru' ? 'Команда' : 'Team'}</a>
       <h1 className="section-title">{personalInfo.fullName[l]}</h1>
       <p>{l === 'ru' ? 'Основатель QUSAD.prod Studio' : 'Founder of QUSAD.prod Studio'}</p>
+      <p>Full-stack · {roles[0].expertise[l]}</p>
     </div>
     <About />
     <FounderHighlights />

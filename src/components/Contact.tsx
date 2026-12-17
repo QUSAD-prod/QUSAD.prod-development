@@ -44,6 +44,10 @@ export function Contact() {
         </h2>
         <p data-reveal="from-left" className="contact-card__text">{t('contact.text')}</p>
 
+        {!document.documentElement.dataset.page && <div className="studio-links contact-card__forms">
+          <a className="btn btn--primary" href={'/'+language+'/brief/'}>{t('nav.brief')} ↗</a>
+          <a className="btn btn--secondary" href={'/'+language+'/contact/'}>{t('nav.short')} ↗</a>
+        </div>}
         <div data-reveal="fade" className="contact-card__actions">
           <a className="btn btn--primary" href={telegramUrl(telegram)} target="_blank" rel="noopener noreferrer">
             <IconTelegram />
@@ -66,10 +70,7 @@ export function Contact() {
           </div>
         </div>
 
-        {!document.documentElement.dataset.page && <div className="studio-links">
-          <a href={'/'+language+'/contact/'}>{language==='ru'?'Короткая форма':'Short form'} ↗</a>
-          <a href={'/'+language+'/brief/'}>{language==='ru'?'Составить бриф':'Prepare a brief'} ↗</a>
-        </div>}
+
         {document.documentElement.dataset.page === 'founder' && <SocialLinks exclude={['telegram', 'email']} labeled className="contact-card__socials" />}
 
         <p className="visually-hidden" role="status">

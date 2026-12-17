@@ -31,11 +31,14 @@ export const catalog: Record<string, Page> = {};
 const solutions = copy('Отрасли и задачи','Industries and challenges');
 const capabilities = copy('Услуги','Services');
 const about = copy('О студии','About the studio');
-const team = roles.map(r=>({title:r.detail,lead:r.title,path:r.href}));
+const team = roles.map(r=>({title:r.detail,lead:copy(r.title.ru+' · '+r.expertise.ru,r.title.en+' · '+r.expertise.en),path:r.href}));
 catalog['studio/'] = { title:about,lead:studio.tagline,group:copy('QUSAD.prod Studio · 2026','QUSAD.prod Studio · 2026'),rows:[
-  {title:copy('Команда','Team'),lead:copy('Основатель, специалисты по данным и инфраструктуре','Founder, data and infrastructure specialists'),path:'team/'},
   {title:copy('Форматы работы','Engagement models'),lead:copy('Под ключ, по фиксированной смете, с почасовой оплатой или ежемесячным сопровождением.','End-to-end delivery, fixed price, hourly billing or monthly support.'),path:'studio/process/'},
-  {title:copy('Технологии','Technologies'),lead:copy('Стек для веба, мобильных приложений и API','Web, mobile and API stacks'),path:'studio/technologies/'},
+  {title:studioLinks[2][1],lead:copy(processSteps.map(s=>s[0].ru).join(' → '),processSteps.map(s=>s[0].en).join(' → ')),path:'studio/process/'},
+  {title:studioLinks[3][1],lead:copy('Полный стек студии: веб, мобильная и игровая разработка, backend, данные, AI, QA, DevOps и продуктовый дизайн.','The studio stack covers web, mobile and game development, backend, data, AI, QA, DevOps and product design.'),path:'studio/technologies/'},
+  ...team,
+  {title:copy('Кейсы','Case studies'),lead:copy('Задачи клиентов и решения команды.','Client challenges and our solutions.'),path:'projects/'},
+  {title:copy('Открытые продукты','Open source products'),lead:copy('Наши инструменты для разработчиков и пользователей macOS.','Our tools for developers and macOS users.'),path:'products/'},
 ]};
 catalog['team/'] = {title:copy('Команда','Team'),group:about,lead:copy('Работаем удалённо с заказчиками по всему миру. Состав команды согласуем до старта проекта.','We work remotely with clients worldwide and agree on the team before kickoff.'),rows:team};
 catalog['studio/process/'] = {title:studioLinks[2][1],group:about,lead:copy('На каждом этапе согласуем результат и следующий шаг.','At every stage we review the outcome and agree on what comes next.'),rows:processSteps.map(([title,lead])=>({title,lead}))};
@@ -86,7 +89,8 @@ export function studioPage(html:string, path:string, lang:Locale, escape:(v:stri
   const commercial=path.startsWith('/services/') || path.startsWith('/industries/') && path!=='/industries/';
   const ru=lang==='ru';
   const discuss=ru?'Обсудить проект':'Start a project';
-  const subject=encodeURIComponent(title[lang]+' — '+studio.name);
+  const query=commercial?'?'+(path.startsWith('/industries/')?'industry':'service')+'='+path.split('/')[2]:'';
+  const forms=`<a class="btn btn--primary" href="${base}brief/${query}">${ru?'Составить бриф':'Prepare a brief'} →</a> <a class="btn btn--secondary" href="${base}contact/${query}">${ru?'Короткая форма':'Short form'}</a>`;
   const price=path.startsWith('/services/') ? `<section class="offer-price">
     <div><h2>${ru?'Стоимость':'Pricing'}</h2><label>${ru?'Валюта':'Currency'}
       <select data-currency>${currencies.map(code=>`<option${code===(ru?'RUB':'USD')?' selected':''}>${code}</option>`).join('')}</select>
@@ -99,10 +103,8 @@ export function studioPage(html:string, path:string, lang:Locale, escape:(v:stri
   </section>` : '';
   const cta=commercial ? `<section class="offer-brief" id="brief">
     <h2>${discuss}</h2><div>
-      <p>${ru?'Опишите задачу, для кого вы делаете продукт и что уже готово. Направление добавим в тему письма.':'Tell us who the product is for, what you want to achieve and what you already have. The subject line includes your project area.'}</p>
-      <div class="studio-links">
-        <a class="btn btn--primary" href="${base}brief/?${path.startsWith('/industries/')?'industry':'service'}=${path.split('/')[2]}">${ru?'Составить бриф':'Prepare a brief'} →</a>
-        <a href="mailto:${studio.email}?subject=${subject}">${ru?'Написать на почту':'Email us'} ↗</a>
+      <div class="studio-links">${forms}
+        <a href="mailto:${studio.email}?subject=${encodeURIComponent(title[lang]+' — '+studio.name)}">${studio.email}</a>
         <a href="https://t.me/${studio.telegram.slice(1)}">Telegram ↗</a>
       </div>
     </div>
@@ -127,7 +129,7 @@ export function studioPage(html:string, path:string, lang:Locale, escape:(v:stri
       return `<${tag} class="studio-row${row.layout==='highlight'?' studio-row--highlight':''}"${row.path?' href="'+base+href+'"':''}><small>${String(i+1).padStart(2,'0')}</small><span>${escape(row.title[lang])}</span><p>${escape(row.lead?.[lang]??'')}</p>${row.path?'<span aria-hidden="true">↗</span>':''}</${tag}>`;
     }).join('')}</div>
     ${price}
-    ${cta || `<div class="studio-links"><a class="btn btn--primary" href="${base}#contact">${lang==='ru'?'Обсудить проект':'Start a project'}</a><a href="${base}projects/">${lang==='ru'?'Смотреть кейсы':'View work'} ↗</a></div>`}
+    ${cta || `<div class="studio-links">${forms}<a href="${base}#contact">${discuss}</a></div>`}
   </main>`;
   const url='https://qusad-prod.com/'+lang+path;
   const data = path.startsWith('/services/') ? {

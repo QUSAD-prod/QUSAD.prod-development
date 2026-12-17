@@ -19,6 +19,8 @@ for (const lang of ['ru', 'en']) {
       assert.ok(main.includes('id="brief"') && main.includes('id="directions"'));
       assert.ok((main.match(/<summary>/g) ?? []).length >= 2);
       if (lang === 'en') assert.doesNotMatch(main, /[а-яё]/i);
+      const query = path === '/services/' ? '' : '?service=' + path.split('/')[2];
+      for (const form of ['brief','contact']) assert.ok(main.includes('/'+lang+'/'+form+'/'+query+'"'));
       titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
       descriptions.add(html.match(/name="description" content="([^"]+)"/)[1]);
       assert.ok(html.includes('rel="canonical" href="' + url + '"'));
@@ -41,7 +43,7 @@ for (const lang of ['ru', 'en']) {
       } else assert.equal(entity['@type'], 'Service');
       for (const [, href] of main.matchAll(/href="(\/[^"]+)"/g)) {
         assert.ok(href.startsWith('/' + lang + '/'), href);
-        assert.ok(['/', '/brief/', '/team/dmitry-ostrovsky/', ...studioPaths, ...paths, ...projectPaths].includes(href.slice(3).split('?')[0]), href);
+        assert.ok(['/', '/brief/', '/contact/', '/team/dmitry-ostrovsky/', ...studioPaths, ...paths, ...projectPaths].includes(href.slice(3).split('?')[0]), href);
       }
       for (const [, src] of main.matchAll(/<img src="([^"]+)"/g)) assert.ok(existsSync(new URL('../public' + src, import.meta.url)), src);
     }

@@ -55,6 +55,7 @@ export function servicePage(html: string, url: string, lang: Locale) {
     .replace(/<meta property="og:image"[^>]*>/, () => social)
     .replace('<a class="btn btn--primary" href="https://t.me/prodbyqusad">', ()=>
       `<a class="btn btn--primary" href="/${lang}/brief/${slug==='index'?'':'?service='+slug}">${lang==='ru'?'Составить бриф':'Prepare a brief'} →</a>
+        <a class="btn btn--secondary" href="/${lang}/contact/${slug==='index'?'':'?service='+slug}">${lang==='ru'?'Короткая форма':'Short form'}</a>
         <a class="btn btn--secondary" href="https://t.me/prodbyqusad">`)
     .replace('href="mailto:qusad.prod@gmail.com"', `href="mailto:qusad.prod@gmail.com?subject=${subject}"`)
     .replace('</head>', () =>

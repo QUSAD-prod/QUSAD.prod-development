@@ -78,7 +78,7 @@
 
 .footer__map {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr .85fr .65fr;
+  grid-template-columns: 1.4fr 1fr 1fr;
   gap: 30px;
   padding-block: var(--section-start);
   border-bottom: 1px solid var(--border);
@@ -88,11 +88,13 @@
   div > a { display: block; padding-block: 5px; font-size: 15px; }
   a:hover { color: var(--accent); }
   @include ui.down(menu) {
-    grid-template-columns: repeat(4,1fr);
+    grid-template-columns: repeat(2,1fr);
     div:first-child { grid-column: 1/-1; }
   }
   @include ui.down(phone) { grid-template-columns: minmax(0,1fr); gap: 0; overflow-wrap: anywhere; }
 }
+
+
 .footer__signature {
   font: 740 16vw/1.1 var(--font-display);
   letter-spacing: -.083em;
@@ -101,7 +103,6 @@
   padding-bottom: .12em;
   span { font-weight: 420; }
 }
-
 .footer__group h3 button { display: none; }
 @include ui.down(phone) {
   .footer__map > div:first-child { padding-bottom: 24px; }

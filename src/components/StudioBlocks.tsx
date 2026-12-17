@@ -80,9 +80,10 @@ export function StudioBlocks() {
     <Section id="team" title={ru ? 'Команда' : 'Team'}>
       <ul className="studio-steps studio-people">{roles.map((role,i) => <li key={role.title.en}>
         {role.href ? <img loading="lazy" src="/avatar.webp" width="104" height="104" alt="" /> :
-          <span aria-hidden="true">{i === 1 ? 'ML' : 'Ops'}</span>}
+          <span aria-hidden="true">{i === 1 ? 'ML' : 'QA'}</span>}
         <small>{role.title[l]}</small>
         <h3>{role.href ? <a href={HOME_URL+studio.founder}>{role.detail[l]} ↗</a> : role.detail[l]}</h3>
+        <p>{role.expertise[l]}</p>
       </li>)}</ul>
       <div className="studio-links"><a href={HOME_URL+'team/'}>{ru?'О команде':'Meet the team'} ↗</a></div>
     </Section>

@@ -93,7 +93,7 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
           <div class="case-copy">
             <div class="case-byline">
               <img src="${escape(project.icon ?? '/project-icons/default.webp')}" alt="" width="68" height="68">
-              <p><a href="${catalogue}?type=${kind}">${t(creditKey(projectEntries[index]))}</a> · ${escape(attribution[lang])} · ${project.year}</p>
+              <p><a href="${catalogue}?type=${kind}">${t(creditKey(projectEntries[index]))}</a>${attribution[lang]===t(creditKey(projectEntries[index]))?'':' · '+escape(attribution[lang])} · ${project.year}</p>
             </div>
             <h1>${escape(name)}</h1>
             ${subtitle ? `<p class="case-subtitle">${escape(subtitle)}</p>` : ''}
@@ -119,7 +119,7 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
       <div class="case-contact">
         <h2>${lang==='ru'?'Есть похожая задача?':'Working on something similar?'}</h2>
         <div class="case-links"><a class="btn btn--primary" href="/${lang}/brief/?case=${project.id}">${lang==='ru'?'Составить бриф':'Prepare a brief'} →</a>
-          <a class="btn btn--secondary" href="/${lang}/#contact">${t('nav.discuss')}</a></div>
+          <a class="btn btn--secondary" href="/${lang}/contact/?case=${project.id}">${t('nav.short')}</a></div>
       </div>
       <a class="case-next" href="${catalogue}${next.id}/">
         <span>${t('projects.next')}</span><strong>${escape(splitTitle(next.title[lang]).name)} →</strong>

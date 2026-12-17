@@ -39,7 +39,7 @@ for(const lang of ['ru','en']){
     }
     for(const path of projectPaths){
       const html=load(base+path+'index.html');
-      assert.ok(html.includes('href="'+base+'/#contact"'));
+      for(const form of ['brief','contact']) assert.ok(html.includes('href="'+base+'/'+form+'/?case='+path.split('/')[2]+'"'));
       assert.ok(html.includes('href="'+base+'/team/dmitry-ostrovsky/"'));
       assert.match(html,/class="case-next"/);
     }
