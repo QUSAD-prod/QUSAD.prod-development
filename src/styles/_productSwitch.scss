@@ -17,6 +17,6 @@
     padding: 10px clamp(12px, 1.5vw, 24px);
     color: var(--text-muted);
     &:is(:hover, :focus-visible) { color: var(--accent); }
-    &[aria-current] { background: var(--text); color: var(--bg); }
+    &[aria-current] { background: var(--action-bg); color: var(--action-text); }
   }
 }

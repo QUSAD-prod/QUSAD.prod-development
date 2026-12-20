@@ -1,0 +1,19 @@
+.page-editor .case-editor {
+  overflow-wrap: anywhere;
+  summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+  details { border-top: 1px solid var(--border); margin-bottom: 12px; }
+  .case-create summary { color: var(--accent); }
+  .case-select { padding: 0; }
+  .case-select input { flex: 1 1 220px; margin: 0; }
+  .case-form > small { display: block; margin-bottom: 16px; }
+  .case-form label select { display: block; margin-top: 6px; width: 100%; }
+  .case-controls { display: grid; grid-template-columns: 7em repeat(2,minmax(0,1fr)); gap: 0 12px; }
+  .case-product-toggle input { width: auto; display: inline; margin-right: 8px; }
+  .case-shot { display: block; max-width: 100%; max-height: 180px; border-radius: 8px; }
+  .case-setting { padding-bottom: 14px; }
+  .preview h2 { margin: 1em 0 0; }
+  .preview ol { padding: 0; }
+  .preview li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; margin-bottom: 8px; }
+  .preview li button:first-child { text-align: left; }
+  @media(max-width: 1200px) { .case-controls { grid-template-columns: 1fr; } }
+}

@@ -56,7 +56,7 @@ html[data-theme] body .hero { background: none; }
   background: radial-gradient(ellipse at 82% 45%, #cbdcff, transparent 62%), var(--bg);
 }
 body .hero__art { z-index: -3; }
-body .hero::after, body .hero__depth, body .page__bg, body #contact::before, body .contact-depth { z-index: -2; }
+body .hero::after, body .page__bg, body #contact::before, body .contact-depth { z-index: -2; }
 
 // Непрозрачные подложки: частицы видны в полях и зазорах, а не сквозь карточки.
 body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,

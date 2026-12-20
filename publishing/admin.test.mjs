@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { editor } from './app.mjs';
+import { localOriginals } from './media.ts';
 import { backup, decrypt, entries } from './backup.mjs';
 import { release } from './jobs.mjs';
 
@@ -21,12 +22,27 @@ test('editor rejects missing auth, wrong owner, unverified email, replay and CSR
   const client = '1.apps.googleusercontent.com';
   let claims, published = 0;
   let uploaded;
-  const store = { read: async () => [], save: async () => [],
+  const events = [];
+  const id = 'Q-' + 'a'.repeat(24);
+  const proposal = { number:1, created:new Date().toISOString(), lang:'ru', amount:75000, currency:'RUB',
+    contractor:'QUSAD.prod',client:'Тест',goal:'Проверка',scope:'Сайт',excluded:'Поддержка',schedule:'Неделя',
+    payment:'Аванс',expires:'2027-02-01' };
+  const store = {
+    audit: { record: async event => events.push(event), list: async () => events },
+    inquiries: { admin: async input => input.action==='deleteInquiry'?{id}:[], summary: async()=>[], get: async key => key===id ? {id, proposals:[proposal]} : undefined },
+    read: async () => [],
+    async save(_draft, version, _action, _scheduled, _draftOnly, committed) {
+      if (version === -1) throw Error('Rejected before commit');
+      committed();
+      if (version === 2) throw Error('List read failed');
+      return [];
+    },
+    originals: localOriginals(await temp(t)),
     putImage: async bytes => { uploaded = bytes; return '1'.repeat(64); },
     getImage: async () => uploaded,
   };
   const jobs = { publish() { published++; } };
-  const server = editor({ origin, client, store, jobs, verifyToken: async (_, aud) => {
+  const server = editor({ origin, client, store, jobs, editors:['author@example.org'], verifyToken: async (_, aud) => {
     assert.equal(aud, client);
     return claims;
   } }).listen(0, '127.0.0.1');
@@ -59,17 +75,46 @@ test('editor rejects missing auth, wrong owner, unverified email, replay and CSR
     assert.equal((await send('upload', '', png))[0], 401);
     assert.equal((await send('upload', session, png, 'https://example.org'))[0], 403);
     assert.equal((await send('upload', session, png))[0], 200);
+    const original = {action:'imageOriginal',id:'1'.repeat(64)};
+    assert.equal((await send('api','',original))[0],401);
+    assert.equal((await send('api',session,original))[0],200);
     assert.equal((await sharp(uploaded).metadata()).format, 'webp');
     const url = 'media/' + '1'.repeat(64) + '.webp';
     assert.equal((await send(url))[0], 401);
     assert.equal((await send(url, session))[0], 200);
+    assert.equal((await send('proposal','',{id,number:1}))[0],401);
+    assert.equal((await send('proposal',session,{id,number:2}))[0],404);
+    assert.equal((await send('proposal',session,{id,number:1}))[0],200);
+    assert.equal((await send('api',session,{action:'demoInquiry'}))[0],400);
+    assert.equal((await send('api',session,{action:'inquiries'}))[0],200);
+    assert.equal((await send('api',session,{action:'inquirySummary'}))[0],200);
+    assert.equal((await send('api',session,{action:'deleteInquiry',id,version:1}))[0],200);
+    assert.equal((await send('api',session,{action:'audit'}))[0],200);
     const data = { action: 'publish' };
     assert.equal((await send('api', session, data, 'https://example.org'))[0], 403);
     assert.equal((await send('api', session, data))[0], 200);
     assert.equal(published, 1);
+    assert.equal((await send('api', session, {action:'withdraw',version:-1}))[0],400);
+    assert.equal(published, 1);
+    assert.equal((await send('api', session, {action:'withdraw',version:2}))[0],400);
+    assert.equal(published, 2);
     assert.equal((await send('logout', session, {}))[0], 204);
     assert.equal((await send('api', session, data))[0], 401);
+    assert.ok(events.some(event => event.action==='proposal' && event.status===200));
+    assert.doesNotMatch(JSON.stringify(events),new RegExp(id));
   }
+  const [, challenge] = await send('');
+  claims = {sub:'2',email:'author@example.org',email_verified:true,nonce:challenge.split('=')[1]};
+  const [status, session] = await send('login',challenge,credentials);
+  assert.equal(status,204);
+  for (const action of ['publish','schedule','withdraw','inquiries','inquirySummary','deleteInquiry','saveProposal','saveInquiry','channelSend','connections','audit','imageOriginal']) {
+    assert.equal((await send('api',session,{action}))[0],403,action);
+  }
+  assert.equal((await send('proposal',session,{id,number:1}))[0],403);
+  assert.equal((await send('api',session,{action:'savePage',publish:true}))[0],403);
+  assert.equal((await send('api',session,{action:'save'}))[0],200);
+  assert.equal((await send('api',session,{action:'list'}))[0],200);
+  assert.equal(published,2);
 });
 
 test('encrypted recovery keeps a newer draft separate and detects tampering', async t => {

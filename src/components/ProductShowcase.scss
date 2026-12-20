@@ -1,30 +1,44 @@
 @use '@/styles/tools' as ui;
+#products > .container {
+  max-width: none;
+  padding: 0;
+  > .section-head, .product-controls {
+    margin-inline: auto;
+    width: min(var(--container), 100% - 2 * var(--gutter));
+  }
+}
 .product-showcase {
   display:flex;
   overflow-x:auto;
   scroll-snap-type:x mandatory;
   scrollbar-width:none;
-  border-radius:var(--radius-card);
+
+  overscroll-behavior-inline: contain;
+
   color:#fff;
   &::-webkit-scrollbar { display:none; }
   article {
     flex:0 0 100%;
     scroll-snap-align:start;
-    padding:clamp(24px,5vw,86px);
+    min-height: min(68svh, 880px);
+    padding-block: clamp(44px,6vw,112px);
+    padding-inline: max(var(--gutter), (100% - var(--container)) / 2);
     display:grid;
     grid-template-columns: minmax(0, 1.6fr) 1fr;
     align-items:center;
     gap:4vw;
     min-width:0;
-    background:linear-gradient(90deg,#080d21 20%,#080d2122),var(--art-image) center / cover, #101933;
+    background:
+      radial-gradient(circle at 78% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 38%),
+      linear-gradient(90deg,#080d21 22%,#080d21a8 68%,#080d2122),
+      var(--art-image) center / cover, #101933;
   }
-  article:nth-child(even) { background-position: right; }
-  img { width: min(18vw,260px); height:auto; justify-self:center; border-radius:23%; box-shadow:0 24px 80px #02071d70; }
-  h3 { @include ui.display-title(clamp(38px,6.6vw,112px),1.08,-.06em); margin-block:24px; }
+  article:nth-child(even) { background-position: right; background-color: #15112b; }
+  img { width: min(24vw,360px); height:auto; justify-self:center; border-radius:23%; box-shadow:0 24px 80px #02071d70; }
+  h3 { @include ui.display-title(clamp(38px,6.1vw,112px),1.08,-.06em); margin-block:24px; }
   p { color:#e4e6ed; font-size:clamp(16px,1.4vw,23px); max-width:42ch; }
   small { color:#bdceff; }
-  .btn { background:#bdceff; color:#070c1e; }
-  .btn:hover { background:white; }
+  .btn { @include ui.action-colors; }
   @include ui.motion {
     img { transition:transform .65s var(--ease-out); }
     article:hover img { transform:scale(1.05); }
@@ -39,6 +53,7 @@
 .product-controls {
   @include ui.row(12px);
   margin-top:20px;
+  flex-wrap:wrap;
   a { margin-right:auto; }
   span { font:14px var(--font-mono); color:var(--text-muted); }
   button:disabled { opacity:.45; }

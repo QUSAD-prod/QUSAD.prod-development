@@ -13,9 +13,13 @@ for (const lang of ['ru', 'en']) {
     const titles = new Set(), descriptions = new Set();
     for (const path of paths) {
       const url = 'https://qusad-prod.com/' + lang + path;
-      const html = page(read(path), path, lang, []);
+      const template = read(path);
+      const telegram = 'href="https://t.me/QUSADprod"';
+      assert.ok(template.includes(telegram));
+      const html = page(template, path, lang, []);
       const main = html.match(/<main[^>]*>([^]*?)<\/main>/)[1];
       assert.equal((main.match(/<h1>/g) ?? []).length, 1);
+      assert.ok(main.includes(telegram));
       assert.ok(main.includes('id="brief"') && main.includes('id="directions"'));
       assert.ok((main.match(/<summary>/g) ?? []).length >= 2);
       if (lang === 'en') assert.doesNotMatch(main, /[а-яё]/i);
@@ -70,4 +74,17 @@ test('Built service pages have working local links, assets and fragment targets'
       }
     }
   }
+});
+
+test('Directory uses published service prices and never leaks drafts or unapproved rates', async () => {
+  const {publication}=await import('./publication.ts');
+  const rate={unit:'project',amount:12345,approved:true,scope:{ru:'Тест <тариф>',en:'Test <rate>'}};
+  const value={title:{ru:'Услуга',en:'Service'},lead:{ru:'По запросу',en:'By request'},
+    prices:{RUB:rate,USD:{...rate,approved:false,amount:98765}}};
+  const records={'services/mobile/':{live:{value},draft:{value:{...value,title:{ru:'Черновик',en:'Draft'}}}}};
+  const html=publication(paths,[],records).render(read('/services/'),'/services/','ru');
+  assert.match(html,/Тест &lt;тариф&gt;/);
+  assert.match(html,/12\s345/);
+  assert.doesNotMatch(html,/Черновик|98[\s,]?765/);
+  assert.equal(html.match(/class="service-rate"/g).length,16*3);
 });

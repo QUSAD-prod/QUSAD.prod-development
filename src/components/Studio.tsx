@@ -1,3 +1,4 @@
+import { AuditLog } from './AuditLog';
 import { StudioOverview } from './StudioOverview';
 import { MediaPicker } from './MediaPicker';
 import { InquiryDesk } from './InquiryDesk';
@@ -7,7 +8,7 @@ import ribbon from '../assets/images/optical-loop.webp';
 import { PhotoQueue } from './PhotoQueue';
 import { insertImages, uploadImage, type Attachment } from '../utils/markdownImages';
 import { useEffect, useRef, useState } from 'react';
-import { categories, emptyDraft, locales, slugPattern, validate, type Copy, type Entry, type Locale, type Publication } from '../../publishing/model';
+import { categories, emptyDraft, hasDraft, locales, sameContent, slugPattern, validateArticle, type ArticleAction, type Copy, type Entry, type Locale, type Publication } from '../../publishing/model';
 import '../styles/studio.scss';
 
 import { api } from '../utils/editorApi';
@@ -17,6 +18,7 @@ const backend = document.documentElement.dataset.backend ?? 'Локальный 
 
 
 const cloud = backend === 'Firestore';
+const owner = !cloud || document.documentElement.dataset.role === 'owner';
 function jobLabel(value: string) {
   if (value === 'pending') return 'в процессе';
   if (value === 'disabled') return 'не настроено';
@@ -121,7 +123,7 @@ function Distribution({ post }: { post: Publication }) {
 }
 
 export function Studio() {
-  const [view, setView] = useState<'Обзор' | 'Блог' | 'Редактор' | 'Страницы' | 'Заявки' | 'Площадки'>('Блог');
+  const [view, setView] = useState<'Обзор' | 'Блог' | 'Редактор' | 'Страницы' | 'Заявки' | 'Площадки' | 'Журнал'>('Блог');
   const [query, search] = useState('');
   const [filter, choose] = useState('Все');
   const [loading, setLoading] = useState(true);
@@ -138,6 +140,7 @@ export function Studio() {
   }, []);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [current, setCurrent] = useState<Entry | null>(null);
+  const [releaseTime, setReleaseTime] = useState('');
   const [draft, setDraft] = useState(emptyDraft);
   const [lang, setLang] = useState<Locale>('ru');
   const [busy, setBusy] = useState(false);
@@ -184,10 +187,8 @@ export function Studio() {
   const dirty = JSON.stringify(draft) !== JSON.stringify(current?.draft ?? emptyDraft());
   const ready = locales.every(key => draft[key].ready) && slugPattern.test(draft.slug);
   const live = current?.live;
-  const unchanged = live && locales.every(key =>
-    (live[key].category??'article')===(draft[key].category??'article') &&
-    (live[key].author??'studio')===(draft[key].author??'studio') && (live[key].topic??'')===(draft[key].topic??'') &&
-    live[key].markdown === draft[key].markdown && live[key].title === draft[key].title && live[key].summary === draft[key].summary);
+  const unchanged = live && sameContent(live, draft);
+  const locked = !owner && !!current?.scheduled;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -198,6 +199,35 @@ export function Studio() {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (busy) return;
+    const next = Math.min(...entries.map(item => item.scheduled ? Date.parse(item.scheduled) : Infinity));
+    if (!Number.isFinite(next)) return;
+    const controller = new AbortController();
+    // Check for the released version without replacing edits in progress.
+    async function refresh() {
+      try {
+        const items = await api<Entry[]>('list', {}, controller.signal);
+        if (controller.signal.aborted) return;
+        setEntries(items);
+        if (current?.scheduled) {
+          const updated = items.find(item => item.draft.slug === current.draft.slug);
+          const released = updated?.live && !updated.scheduled && updated.version === current.version + 1 &&
+            sameContent(updated.live, current.draft) && sameContent(updated.draft, current.draft);
+          if (updated && updated.version !== current.version && (!dirty || released)) {
+            setCurrent(updated);
+            if (!dirty) setDraft(updated.draft);
+            setNotice('');
+          }
+        }
+      } catch {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 60_000);
+      }
+    }
+    const delay = next - Date.now();
+    let timer = setTimeout(refresh, delay > 0 ? Math.min(delay + 1500, 86_400_000) : 15_000);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [entries, busy, current, dirty]);
   useEffect(() => {
     if (!dirty && !pendingPhotos) return;
     function warn(event: BeforeUnloadEvent) { event.preventDefault(); }
@@ -222,6 +252,7 @@ export function Studio() {
     setView('Редактор');
     layout('Вместе');
     setCurrent(entry);
+    setReleaseTime('');
     setDraft(entry?.draft ?? emptyDraft());
     setNotice('');
     setLang('ru');
@@ -234,29 +265,35 @@ export function Studio() {
     setDraft({ ...draft, [lang]: { ...copy, ready: false, ...patch } });
     setNotice('');
   }
-  async function commit(action: 'save' | 'publish' | 'withdraw') {
+  async function commit(action: ArticleAction) {
     try {
-      if (pendingPhotos && action === 'publish') throw Error('Вставьте или уберите отложенные фото в обеих версиях.');
-      validate(draft, action === 'publish');
+      if (pendingPhotos && (action === 'publish' || action === 'schedule')) throw Error('Вставьте или уберите отложенные фото в обеих версиях.');
+      const scheduled = action === 'schedule' && Number.isFinite(Date.parse(releaseTime)) ? new Date(releaseTime).toISOString() : undefined;
+      validateArticle(draft, action, scheduled);
+      if (scheduled && !confirm(`Запланировать выпуск RU и EN в блоге на ${new Date(scheduled).toLocaleString('ru')}? Отправки на площадки подтверждаются отдельно.`)) return;
+      if (action === 'save' && current?.scheduled && !confirm('Отменить запланированный выпуск и сохранить черновик?')) return;
       if (action === 'publish' && !confirm(`Опубликовать обе версии в хранилище «${backend}»? ${cloud ? 'Сайт обновится автоматически после проверки сборки.' : 'Изменения попадут в следующую сборку.'}`)) return;
       if (action === 'withdraw' && !confirm(`Снять обе версии с публикации в хранилище «${backend}» и сохранить черновик?`)) return;
       setBusy(true);
-      const next = await api<Entry[]>(action, { draft, version: current?.version ?? 0 });
-      if (cloud && action !== 'save') setJobs(null);
+      const next = await api<Entry[]>(action, { draft, version: current?.version ?? 0, scheduled });
+      if (cloud && (action === 'publish' || action === 'withdraw')) setJobs(null);
       listRequest.current?.abort();
       setLoading(false);
       setListError('');
       setEntries(next);
       setCurrent(next[0]);
       setDraft(next[0].draft);
+      setReleaseTime('');
+      if (scheduled) return setNotice('Выпуск запланирован. Сохранение нового черновика отменит расписание.');
       setNotice(action === 'save' ? (pendingPhotos ? 'Текст сохранён. Невставленные фото останутся только в этой вкладке.' : 'Черновик сохранён') : cloud ? 'База обновлена. Дождитесь сборки сайта.' : action === 'publish' ? 'Обе версии готовы к сборке' : 'Публикация снята');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Не удалось сохранить');
     } finally { setBusy(false); }
   }
-  const results = entries.filter(({ draft, live }) =>
-    (filter === 'Все' || (filter === 'Опубликованы') === Boolean(live)) &&
-    [draft.slug, draft.ru.title, draft.en.title].some(value => value.toLowerCase().includes(query.trim().toLowerCase())));
+  const results = entries.filter(entry =>
+    (filter === 'Все' || (filter === 'Опубликованы' && entry.live) || (filter === 'Запланированы' && entry.scheduled) ||
+      (filter === 'Черновики' && hasDraft(entry))) &&
+    [entry.draft.slug, entry.draft.ru.title, entry.draft.en.title].some(value => value.toLowerCase().includes(query.trim().toLowerCase())));
   const words = copy.markdown.trim().split(/\s+/).filter(Boolean).length;
   function format(left: string, right = left) {
     const field = editor.current;
@@ -268,7 +305,8 @@ export function Studio() {
   }
   return <main className="studio">
     <header><strong>QUSAD<span>.prod</span></strong>
-      <nav>{(['Обзор', 'Блог', 'Редактор', 'Страницы', 'Заявки', 'Площадки'] as const).map(page => (cloud || page !== 'Площадки') && (page !== 'Заявки' || import.meta.env.MODE==='studio') &&
+      <nav>{(['Обзор', 'Блог', 'Редактор', 'Страницы', 'Заявки', 'Площадки', 'Журнал'] as const).map(page => (owner || !['Заявки','Площадки','Журнал'].includes(page)) &&
+        (cloud || !['Площадки','Журнал'].includes(page)) &&
         <button key={page} disabled={busy} aria-pressed={page === view} onClick={() => setView(page)}>{page}{page === 'Редактор' && (dirty || pendingPhotos) ? ' •' : ''}</button>)}</nav>
       <div className="tools">
       <a href="/ru/" target="_blank" rel="noreferrer">Сайт ↗</a>
@@ -281,11 +319,13 @@ export function Studio() {
         setNotice('Выход не выполнен. Повторите попытку.');
       }}>Выйти</button>}</div></header>
     {view !== 'Редактор' && notice && <p role="status">{notice}</p>}
-    {import.meta.env.MODE==='studio' && <InquiryDesk active={view==='Заявки'} />}
-    {view==='Обзор' && <StudioOverview entries={entries} editing={dirty||pendingPhotos}
-      blogStatus={loading?'Загрузка…':listError} openPost={open} resume={()=>setView('Редактор')} inquiries={()=>setView('Заявки')}
+    {!owner && <p>Режим редактора · Можно готовить черновики. Выпуск подтверждает владелец.</p>}
+    {owner && <InquiryDesk active={view==='Заявки'} cloud={cloud} />}
+    {view==='Обзор' && <StudioOverview entries={entries} editing={dirty||pendingPhotos} cloud={cloud}
+      blogStatus={loading?'Загрузка…':listError} openPost={open} resume={()=>setView('Редактор')} inquiries={owner?()=>setView('Заявки'):undefined}
       site={cloud?'Сборка сайта · '+(jobs?jobLabel(jobs.site):'статус недоступен'):'Локальная редакция · Внешние отправки отключены'}/>}
     <PageEditor active={view === 'Страницы'} overview={view==='Обзор'} show={()=>setView('Страницы')} />
+    {cloud && owner && view === 'Журнал' && <AuditLog />}
     {view === 'Площадки' && <div className="screen"><Connections /></div>}
     {view === 'Блог' && <section className="screen library">
       <div className="library-title"><h1>Блог <span>{loading || listError ? '…' : entries.length}</span></h1>
@@ -293,11 +333,12 @@ export function Studio() {
       {listError ? <p role="alert">{listError}</p> : entries.length ? <div className="reveal">
         <div className="toolbar">
           <input type="search" aria-label="Поиск статей" placeholder="Заголовок или адрес" value={query} onChange={event => search(event.target.value)} />
-          {['Все','Черновики','Опубликованы'].map(key => <button key={key} aria-pressed={filter === key} onClick={() => choose(key)}>{key}</button>)}
+          {['Все','Черновики','Запланированы','Опубликованы'].map(key => <button key={key} aria-pressed={filter === key} onClick={() => choose(key)}>{key}</button>)}
         </div>
         {results.map(entry => <button className="entry" key={entry.draft.slug} onClick={() => open(entry)}>
           <span>{entry.draft.ru.title || entry.draft.en.title || entry.draft.slug}<small>/{entry.draft.slug}/</small></span>
-          <small>{entry.live ? 'Опубликовано' : 'Черновик'} · v{entry.version}</small>
+          <small>{entry.scheduled ? (entry.live ? 'Обновление' : 'Выпуск') + ' · ' + new Date(entry.scheduled).toLocaleString('ru')
+            : entry.live ? 'Опубликовано' : 'Черновик'} · v{entry.version}</small>
           <small>{locales.map(key => key.toUpperCase() + (entry.draft[key].ready ? ' ✓' : ' —')).join('  ')}</small>↗
         </button>)}
         {!results.length && <p>Нет статей по этому запросу.</p>}
@@ -314,24 +355,30 @@ export function Studio() {
     <fieldset className="screen" hidden={view !== 'Редактор'} disabled={busy}>
       <div className="toolbar editing">
         <h2>{current ? 'Редактирование' : 'Новая статья'}</h2>
-        <button disabled={!dirty} onClick={() => commit('save')}>Сохранить черновик</button>
-        <button className="primary" disabled={!ready || !!unchanged} onClick={() => commit('publish')}>{current?.live ? 'Обновить' : 'Опубликовать'} RU + EN</button>
+        {!locked && <button disabled={!dirty && !current?.scheduled} onClick={() => commit('save')}>{current?.scheduled ? 'Снять с расписания' : 'Сохранить черновик'}</button>}
+        {owner && <button className="primary" disabled={!ready || !!unchanged || pendingPhotos} onClick={() => commit(releaseTime ? 'schedule' : 'publish')}>
+          {releaseTime ? 'Запланировать' : current?.live ? 'Обновить' : 'Опубликовать'} RU + EN
+        </button>}
       </div>
       <div className="address">
         <label>Адрес<input placeholder="nazvanie-stati" value={draft.slug} readOnly={!!current} maxLength={100}
           onChange={e => setDraft({ ...draft, slug: e.target.value })} /></label>
         <div className="tabs">{locales.map(key => <button key={key} aria-pressed={lang === key} onClick={() => setLang(key)}>
           {key.toUpperCase()} {draft[key].ready && '✓'}</button>)}</div>
-        <label><input type="checkbox" checked={copy.ready} disabled={![copy.title, copy.summary, copy.markdown].every(v => v.trim())}
+        <label><input type="checkbox" checked={copy.ready} disabled={locked || ![copy.title, copy.summary, copy.markdown].every(v => v.trim())}
           onChange={e => update({ ready: e.target.checked })} /> Версия готова</label>
+        {owner && <label>Дата выпуска · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+          <input type="datetime-local" value={releaseTime} onChange={event => setReleaseTime(event.target.value)} />
+        </label>}
+        {current?.scheduled && <small>Выпуск версии №{current.version} · {new Date(current.scheduled).toLocaleString('ru')}</small>}
       </div>
-      <p className="notice" role="status">{notice || (dirty ? 'Есть несохранённые изменения' : ready ? 'Обе версии готовы' : 'Заполните адрес и отметьте готовность RU и EN')}</p>
+      <p className="notice" role="status">{locked ? 'Изменить запланированный выпуск может только владелец.' : notice || (dirty ? 'Есть несохранённые изменения' : ready ? 'Обе версии готовы' : 'Заполните адрес и отметьте готовность RU и EN')}</p>
       <div className="toolbar modes">
         {['Текст','Вместе','Просмотр'].map(label => <button key={label} aria-pressed={mode === label} onClick={() => layout(label)}>{label}</button>)}
         <small>Слов — {words} · {copy.markdown.length.toLocaleString('ru')} / 160 000</small>
       </div>
       <div className="workspace" data-layout={mode}>
-        <section>
+        <section inert={locked}>
           <label>Заголовок<input lang={lang} value={copy.title} maxLength={160} onChange={e => update({ title: e.target.value })} /></label>
           <div className="blog-meta">
             <label>Автор<select value={copy.author??'studio'} onChange={e=>shared({author:e.target.value as Copy['author']})}>
@@ -375,9 +422,9 @@ export function Studio() {
       {current?.live && <>
         <div className="toolbar">
           {locales.map(key => <a key={key} href={`/${key}/articles/${current.live!.slug}/`} target="_blank" rel="noreferrer">Открыть {key.toUpperCase()} ↗</a>)}
-          <button onClick={() => commit('withdraw')}>Снять с публикации</button>
+          {owner && <button onClick={() => commit('withdraw')}>Снять с публикации</button>}
         </div>
-        {(!cloud || (jobs && Number.isFinite(Date.parse(jobs.site)))) &&
+        {owner && (!cloud || (jobs && Number.isFinite(Date.parse(jobs.site)))) &&
           <Distribution key={current.draft.slug + current.version} post={current.live} />}
       </>}
     </fieldset>

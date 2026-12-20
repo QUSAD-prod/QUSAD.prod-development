@@ -25,6 +25,7 @@ export interface Project {
   badges?: ProjectBadge[];
   links?: ProjectLink[];
   year: number;
+  endYear?: number;
   icon?: string;
 }
 

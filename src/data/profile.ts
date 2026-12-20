@@ -1,4 +1,5 @@
 import type { PersonalInfo } from '../types';
+import { studio } from '../domain/studio.ts';
 
 export const personalInfo: PersonalInfo = {
   nickname: 'QUSAD.prod',
@@ -14,8 +15,8 @@ export const personalInfo: PersonalInfo = {
     ru: 'Проектирую архитектуру, пишу серверную часть и интерфейсы. Довожу продукты до запуска в вебе, App Store и Google Play.',
     en: 'I design the architecture, build the backend and interfaces, and ship products to the web, App Store and Google Play.',
   },
-  email: 'qusad.prod@gmail.com',
-  telegram: '@prodbyqusad',
+  email: studio.email,
+  telegram: studio.telegram,
   github: 'https://github.com/QUSAD-prod',
   linkedin: 'https://www.linkedin.com/in/dmitriy-ostrovskiy-ab6615355/',
   avatar: '/avatar.jpg',

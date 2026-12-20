@@ -1,3 +1,4 @@
+import { copyTemplates, currentCopy, validateCopy } from './siteCopy.ts';
 import { productListingPath } from './productNavigation.ts';
 import { casePath, caseSettings, caseTemplate, excludedCases } from './caseSettings.ts';
 import { currencies } from '../src/domain/inquiries.ts';
@@ -7,18 +8,19 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import type { Firestore } from '@google-cloud/firestore';
 import { catalog, studioPage, type Page } from './studioPages.ts';
+import { teamSettings, teamTemplate } from './team.ts';
 import { locales } from './model.ts';
 
 export interface Revision { scheduled?: string; value: Page; version: number; date: string; published: boolean }
 export interface PageRecord { draft: Revision; live: Revision | null }
-type Change = { scheduled?:string; path: string; version: number; value: Page; publish: boolean; approved: {ru: boolean; en: boolean} };
+type Change = { draftOnly?:boolean; scheduled?:string; path: string; version: number; value: Page; publish: boolean; approved: {ru: boolean; en: boolean} };
 export type PageRepository = {
   read: () => Promise<Record<string, PageRecord>>;
   save: (change: Change) => Promise<PageRecord>;
   history: (path: string) => Promise<Revision[]>;
 };
 function key(path: string) {
-  if (typeof path !== 'string' || (path!==casePath && !Object.hasOwn(catalog, path))) throw Error('Страница не найдена.');
+  if (typeof path !== 'string' || (path!==casePath && !Object.hasOwn(copyTemplates,path) && !Object.hasOwn(catalog, path))) throw Error('Страница не найдена.');
   return encodeURIComponent(path);
 }
 function revise(change: Change, previous?: PageRecord): PageRecord {
@@ -26,11 +28,17 @@ function revise(change: Change, previous?: PageRecord): PageRecord {
   key(path);
   if ((previous?.draft.version ?? 0) !== version) throw Error('Версия изменилась. Перезагрузите страницу.');
   if (typeof publish !== 'boolean' || (publish && !locales.every(l=>approved?.[l]===true))) throw Error('Проверьте оба языка.');
+  if(change.draftOnly && (publish || previous?.draft.scheduled)) throw Error('Запланированный выпуск может изменить только владелец.');
   const scheduled=change.scheduled;
   if (scheduled!==undefined && (!publish || typeof scheduled!=='string' || !Number.isFinite(Date.parse(scheduled)) ||
       Date.parse(scheduled)<=Date.now() || new Date(scheduled).toISOString()!==scheduled)) throw Error('Выберите дату публикации в будущем.');
-  if(path===casePath){
-    const draft={version:version+1,date:new Date().toISOString(),value:caseSettings(value,publish),
+  if(path===casePath || Object.hasOwn(copyTemplates,path)){
+    const draft={version:version+1,date:new Date().toISOString(),value:path===casePath ? caseSettings(value,publish) : validateCopy(copyTemplates[path],value,publish),
+      published:publish&&!scheduled,...(scheduled?{scheduled}:{})};
+    return {draft,live:draft.published?draft:previous?.live??null};
+  }
+  if(path==='team/'){
+    const draft={version:version+1,date:new Date().toISOString(),value:teamSettings(value,publish),
       published:publish&&!scheduled,...(scheduled?{scheduled}:{})};
     return {draft,live:draft.published?draft:previous?.live??null};
   }
@@ -58,11 +66,13 @@ function revise(change: Change, previous?: PageRecord): PageRecord {
     ...(Object.keys(prices).length?{prices}:{}),
     title: pair(value.title,120), lead: pair(value.lead,400), group:catalog[path].group,
     rows: value.rows.map(row=>{
+      const person = row.person;
+      if (person!==undefined && !catalog[path].rows.some(r=>r.person===person && r.path===row.path)) throw Error('Проверьте карточку участника.');
       if (path==='products/' && row.path) row={...row,path:productListingPath(row.path)};
       if (row.path && !catalog[path].rows.some(r=>r.path===row.path)) throw Error('Неизвестная ссылка.');
       if(row.layout && (!['row','highlight','faq'].includes(row.layout) || row.path && row.layout==='faq' ||
-          row.layout==='faq' && !row.lead)) throw Error('Проверьте формат блока.');
-      return { ...(row.layout?{layout:row.layout}:{}), title: pair(row.title,120), ...(row.lead ? {lead:pair(row.lead,1200)} : {}),
+          row.layout==='faq' && (!row.lead || (path==='studio/' && person)))) throw Error('Проверьте формат блока.');
+      return { ...(person?{person}:{}), ...(row.layout?{layout:row.layout}:{}), title: pair(row.title,120), ...(row.lead ? {lead:pair(row.lead,1200)} : {}),
         ...(row.path ? {path:row.path} : {}), ...(row.hidden===true ? {hidden:true} : {}) };
     }),
   };
@@ -120,13 +130,34 @@ export function cloudPages(db:Firestore): PageRepository {
 export async function pageAction(repo:PageRepository, body:Change & {action:string}) {
   switch(body.action){
     case 'previewPage': {
-      if(body.path===casePath) throw Error('Для кейсов используйте предпросмотр каталога.');
+      if(body.path===casePath || Object.hasOwn(copyTemplates,body.path)) throw Error('Для кейсов используйте предпросмотр каталога.');
       const value=revise({...body,version:0,publish:false}).draft.value;
       const lang=(body as {lang?:string}).lang==='en'?'en':'ru';
-      return studioPage('<main></main>','/'+body.path,lang,new MarkdownIt().utils.escapeHtml,value,excludedCases((await repo.read())[casePath]?.live?.value));
+      const records=await repo.read();
+      if(body.path==='team/') return studioPage('<main></main>','/studio/',lang,new MarkdownIt().utils.escapeHtml,
+        records['studio/']?.live?.value,excludedCases(records[casePath]?.live?.value),records[casePath]?.live?.value,value);
+      return studioPage('<main></main>','/'+body.path,lang,new MarkdownIt().utils.escapeHtml,value,
+        excludedCases(records[casePath]?.live?.value),records[casePath]?.live?.value,records['team/']?.live?.value ?? teamTemplate);
     }
-    case 'pages': return {templates:{[casePath]:caseTemplate,...catalog}, records:await repo.read()};
-    case 'pageHistory': return repo.history(body.path);
+    case 'pages': {
+      const records=await repo.read();
+      for (const path of Object.keys(copyTemplates)) {
+        const draft=records[path]?.draft;
+        if (draft) records[path]={...records[path],draft:{...draft,value:currentCopy(path,draft.value)}};
+      }
+      // Older team revisions predate stable identifiers. Match either translation
+      // before the editor changes a name or moves a row.
+      for(const path of ['studio/','team/']) {
+        for(const row of records[path]?.draft.value.rows??[]) {
+          const member = catalog[path].rows.find(r=>r.person && (r.title.ru===row.title.ru || r.title.en===row.title.en));
+          if (!row.person && member?.person) row.person=member.person;
+        }
+      }
+      return {templates:{...copyTemplates,[casePath]:caseTemplate,...catalog}, records};
+    }
+    case 'pageHistory': return (await repo.history(body.path)).map(item=>({
+      ...item, value:currentCopy(body.path,item.value),
+    }));
     case 'savePage': return repo.save(body);
     default: throw Error('Неизвестное действие.');
   }
@@ -141,8 +172,13 @@ export async function publishDue(repo:PageRepository,now=Date.now(),onPublish=()
     if(!draft.scheduled) continue;
     const time=Date.parse(draft.scheduled);
     if(time>now){next=Math.min(next,time);continue;}
-    await repo.save({path,version:draft.version,value:draft.value,publish:true,approved:{ru:true,en:true}});
-    onPublish();
+    try {
+      await repo.save({path,version:draft.version,value:currentCopy(path,draft.value),publish:true,approved:{ru:true,en:true}});
+      onPublish();
+    } catch {
+      // One stale schedule must not delay independent releases.
+      next=Math.min(next,now+60_000);
+    }
   }
   return next;
 }

@@ -41,12 +41,10 @@ img.hero__art { filter: var(--art-filter); }
   padding-top: calc(var(--header-h) + 35px);
   padding-bottom: clamp(32px, 5vw, 72px);
 }
-.hero__identity { @include ui.row(12px); font-size: var(--font-ui); line-height: 1.35; }
-.hero__identity img { border-radius: 50%; object-fit: cover; }
-.hero__identity small { display: block; font-size: 12px; color: var(--text-muted); }
 .hero__title {
   margin-block: clamp(30px,5vh,66px);
-  max-width: 1200px;
+  max-width: min(1200px, 100%);
+  overflow-wrap: anywhere;
   font: 520 clamp(66px,8.7vw,144px)/.93 var(--font-display);
   letter-spacing: -.075em;
 }
@@ -112,18 +110,18 @@ html:has(.hero[data-in-transit]:not([data-jump-graphics='off'])) {
   }
 }
 html:has(.hero[data-in-transit]:not([data-landed], [data-jump-graphics='off'])) {
-  body > :not(#root), .header, .hero__inner > *, .hero__depth, .hero__veil, .hero::before {
+  body > :not(#root), .header, .hero__inner > *, .hero__veil, .hero::before {
     visibility: hidden;
   }
 }
 
 html[data-motion='full']:has(.hero[data-landed]) {
-    .hero__depth { animation: home-arrival 1450ms ease-in-out backwards; }
-    .hero__veil, .hero::before, .winter-sky, .winter-lights {
+    .hero__veil { animation: veil-arrival 1450ms ease-in-out backwards; }
+    .hero::before, .winter-sky, .winter-lights {
       animation: home-arrival 1050ms ease-in-out backwards;
     }
     .header { animation: home-arrival 800ms ease-in-out 220ms backwards; }
-    .hero__identity, .hero__line > span, .hero__foot {
+    .hero__line > span, .hero__foot {
       animation: home-rise 820ms cubic-bezier(.3, 0, .2, 1) 290ms backwards;
     }
     .hero__line > span { animation-delay: 360ms; }
@@ -136,13 +134,15 @@ html[data-motion='full']:has(.hero[data-landed]) {
       .hero + * { animation: home-arrival 750ms ease-in-out 520ms backwards; }
     }
     &:has(.hero[data-skip-fade]) {
-      .hero__depth, .hero__veil, .hero::before, .header, .hero__identity,
+      .hero__veil, .hero::before, .header,
       .hero__line > span, .hero__foot, .hero + *, .winter-sky, .winter-lights {
         animation-duration: 280ms;
         animation-delay: 0ms;
       }
     }
 }
+// Fade over the first 1050ms, then keep the arrival state until the text settles.
+@keyframes veil-arrival { from { opacity: 0; } 72.4%, to { opacity: 1; } }
 @keyframes home-arrival { from { opacity: 0; } }
 @keyframes home-rise { from { opacity: 0; transform: translateY(18px); } }
 .hero__title:focus { outline: none; }

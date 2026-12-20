@@ -1,0 +1,49 @@
+.media-grid .crop-button { font-size: 13px; margin: 6px 0; padding: 7px 10px; }
+dialog.image-cropper {
+  width: min(680px, calc(100% - 24px));
+  max-width: none;
+  max-height: 94svh;
+  padding: clamp(14px, 3vw, 24px);
+  border-radius: 18px;
+  background: #10141d;
+  border: 1px solid var(--border);
+  color: #f3f5fa;
+  overscroll-behavior: contain;
+
+  &::backdrop { background: #030509c9; }
+  h2, p { margin: 0; }
+  button { width: auto; margin: 0; font-size: 14px; padding: 7px 12px; }
+  p { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-block: 10px; font-size: 14px; }
+  p button { margin-left: auto; color: var(--accent); }
+  [role=alert] { color: #ffadad; }
+  .crop-heading, .crop-actions, .crop-ratios {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;
+  }
+  .crop-actions button { font-size: 15px; padding: 10px 16px; }
+  .crop-ratios { justify-content: flex-start; }
+  .crop-sliders {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px;
+    margin: 18px 0;
+    label { font-size: 14px; margin: 0; }
+    input { width: 100%; padding: 0; margin: 4px 0 0; accent-color: var(--accent); cursor: pointer; }
+    input:disabled { cursor: default; }
+  }
+  .crop-stage {
+    position: relative;
+    overflow: hidden;
+    margin: auto;
+    background-color: #202536;
+    touch-action: none;
+    cursor: move;
+    user-select: none;
+    img { display: block; width: 100%; height: 100%; margin: 0; object-fit: fill; }
+    div {
+      position: absolute;
+      border: 1px solid #fff;
+      box-shadow: 0 0 0 100vmax #020718a8;
+      background-image: linear-gradient(to right, #ffffff75 1px, transparent 1px),
+        linear-gradient(to bottom, #ffffff75 1px, transparent 1px);
+      background-size: calc(100% / 3) calc(100% / 3);
+    }
+  }
+}

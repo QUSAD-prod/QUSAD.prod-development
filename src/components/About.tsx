@@ -1,3 +1,4 @@
+import { publishedCopy } from '../data/publishedCopy';
 import type { ReactNode } from 'react';
 import { useLanguage, useT } from '../context/language';
 import { siteData } from '../data/data';
@@ -21,7 +22,7 @@ export function About() {
 
   const facts: { label: string; value: ReactNode }[] = [
     { label: t('about.age'), value: `${age} ${years(age)}` },
-    { label: t('about.location'), value: `${info.city[language]}, ${info.country[language]}` },
+    { label: t('about.location'), value: `${publishedCopy('profile.city',info.city)[language]}, ${publishedCopy('profile.country',info.country)[language]}` },
     { label: t('about.experience'), value: `${experienceYears}+ ${years(experienceYears)}` },
     {
       label: t('about.email'),
@@ -45,14 +46,14 @@ export function About() {
                 alt="" loading="lazy" decoding="async" width={640} height={640} />
             )}
             <div className="about-pass__identity">
-              <p className="about-pass__name">{info.fullName[language]}</p>
-              <p className="about-pass__role">{language === 'ru' ? 'Основатель · ' : 'Founder · '}{info.position[language]}</p>
+              <p className="about-pass__name">{publishedCopy('profile.name',info.fullName)[language]}</p>
+              <p className="about-pass__role">{language === 'ru' ? 'Основатель · ' : 'Founder · '}{publishedCopy('profile.position',info.position)[language]}</p>
             </div>
           </div>
         </div>
         <div className="about-story">
           <SectionHeader titleId="about-title" title={t('about.title')} />
-          <p data-reveal="from-right" className="about-summary__text">{info.summary[language]}</p>
+          <p data-reveal="from-right" className="about-summary__text">{publishedCopy('profile.summary',info.summary)[language]}</p>
           <dl data-reveal="rise" className="about-facts">
             {facts.map((fact) => (
               <div key={fact.label}>

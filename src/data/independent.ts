@@ -54,7 +54,8 @@ export const independentProjects: (Project & { attribution: Localized })[] = [
     id: 'sing-box',
     attribution: { ru: 'Open source', en: 'Open source' },
     icon: '/project-icons/sing-box.svg',
-    year: 2026,
+    year: 2025,
+    endYear: 2026,
     title: { ru: 'sing_box - Плагин для Flutter', en: 'sing_box - Flutter plugin' },
     description: {
       ru: 'Открытый плагин для интеграции VPN в приложения на Flutter. Единый Dart API для Android и iOS.',
@@ -82,7 +83,8 @@ export const independentProjects: (Project & { attribution: Localized })[] = [
     id: 'qusad-prod',
     attribution: { ru: 'Сайт студии', en: 'Studio website' },
     icon: '/favicon.svg',
-    year: 2026,
+    year: 2025,
+    endYear: 2026,
     title: { ru: 'qusad-prod.com - Сайт студии', en: 'qusad-prod.com - Studio website' },
     description: {
       ru: 'Двуязычный сайт студии с интерактивной 3D-сценой, каталогом работ и прямыми ссылками на проекты.',

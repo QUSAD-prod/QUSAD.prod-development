@@ -26,17 +26,7 @@
   flex-shrink: 0;
 }
 
-.btn--primary {
-  color: #fff;
-  background: var(--accent-strong);
-  box-shadow:
-    0 10px 30px -10px color-mix(in srgb, var(--accent-strong) 70%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.18);
-}
-
-.btn--primary:hover {
-  background: color-mix(in srgb, var(--accent-strong) 86%, white);
-}
+.btn--primary { @include ui.action-colors; }
 
 .btn--secondary {
   background: var(--surface-2);

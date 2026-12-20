@@ -1,6 +1,7 @@
 import { pageMeta } from '../domain/pageMeta';
 import { PageQueue } from './StudioOverview';
 import { CaseEditor } from './CaseEditor';
+import { TeamEditor } from './TeamEditor';
 import { PriceEditor } from './PriceEditor';
 import { PagePreview } from './PagePreview';
 import { useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ import { locales, type Locale } from '../../publishing/model';
 import { api } from '../utils/editorApi';
 
 type Library = { templates: Record<string, Page>, records: Record<string, PageRecord> };
+const owner = document.documentElement.dataset.role !== 'editor';
 const unchecked = { ru: false, en: false };
 const empty = () => ({ru: '', en: ''});
 
@@ -27,6 +29,7 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
   const [retry, reload] = useState(0);
   const record = library?.records[path];
   const value = edited ?? record?.draft.value ?? library?.templates[path];
+  const locked = !owner && !!record?.draft.scheduled;
   const fetchPages=overview || (active && !library);
   const preserve=!!edited || busy;
   const [refreshError,failRefresh]=useState(false);
@@ -84,7 +87,7 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
   async function submit(action: 'history' | 'draft' | 'publish') {
     const publish = action === 'publish';
     if (publish && scheduled && !(Date.parse(scheduled)>Date.now())) return report('Выберите время в будущем.');
-    if (publish && !confirm('Опубликовать обе версии страницы /'+path+' '+(scheduled?new Date(scheduled).toLocaleString('ru'):'сейчас')+'?')) return;
+    if (publish && !confirm('Опубликовать обе версии раздела «'+library!.templates[path].title.ru+'» '+(scheduled?new Date(scheduled).toLocaleString('ru'):'сейчас')+'?')) return;
     if (action==='draft' && record?.draft.scheduled && !confirm('Отменить запланированную публикацию и сохранить черновик?')) return;
     lock(true);
     report('');
@@ -118,20 +121,24 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
   return <fieldset className="screen page-editor" disabled={busy}>
     <div className="toolbar">
       <select aria-label="Страница" value={path} onChange={e=>navigate(e.target.value)}>{Object.entries(library.templates).map(([key,page])=>
-        <option key={key} value={key}>{page.title.ru} · /{key}</option>)}</select>
+        <option key={key} value={key}>{page.title.ru}{!key.startsWith('@') && ' · /'+key}</option>)}</select>
       {locales.map(l=><button key={l} aria-pressed={lang===l} onClick={()=>language(l)}>{l.toUpperCase()}</button>)}
-      <a target="_blank" rel="noreferrer" href={'/'+lang+'/'+path}>На сайте ↗</a>
+      <a target="_blank" rel="noreferrer" href={'/'+lang+'/'+(path.startsWith('@')?'':path==='team/'?'studio/#team':path)}>На сайте ↗</a>
     </div>
     <div className="toolbar">
       <span>{edited ? 'Есть изменения' : record ? 'Версия '+record.draft.version : 'Исходная версия'}</span>
-      <button onClick={()=>submit('history')}>История</button>
-      <button disabled={!edited && !record?.draft.scheduled} onClick={()=>submit('draft')}>{record?.draft.scheduled?'Снять с расписания':'Сохранить черновик'}</button>
+      <button disabled={locked} onClick={()=>submit('history')}>История</button>
+      <button disabled={(!edited && !record?.draft.scheduled) || locked} onClick={()=>submit('draft')}>{record?.draft.scheduled?'Снять с расписания':'Сохранить черновик'}</button>
+      {owner && <>
       <label>Дата выпуска · {Intl.DateTimeFormat().resolvedOptions().timeZone} <input type="datetime-local" value={scheduled} onChange={e=>schedule(e.target.value)}/></label>
       {locales.map(l=><label key={l}><input type="checkbox" checked={approved[l]}
         onChange={e=>approve({...approved,[l]:e.target.checked})}/> {l.toUpperCase()} проверен</label>)}
       <button className="primary" disabled={!approved.ru || !approved.en} onClick={()=>submit('publish')}>{scheduled?'Запланировать':'Опубликовать сейчас'}</button>
+      </>}
     </div>
     {record?.draft.scheduled && <p>Публикация версии №{record.draft.version} · {new Date(record.draft.scheduled).toLocaleString('ru')}</p>}
+    {locked && <p role="status">Запланированную страницу может изменить только владелец. Доступен просмотр обеих версий.</p>}
+    <fieldset disabled={locked} className="page-content">
     {conflict && <section className="version-conflict">
       <h2>Появилась версия №{conflict.draft.version}</h2>
       <p>Слева ваши изменения, справа сохранённое содержимое. После выбора понадобится повторное подтверждение публикации.</p>
@@ -153,7 +160,21 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
         {history.map(r=><option key={r.version} value={r.version}>№{r.version} · {new Date(r.date).toLocaleString('ru')} · {r.published?'Публикация':r.scheduled?'По расписанию':'Черновик'}</option>)}
       </select>
     </div>}
-    {path==='projects/'?<CaseEditor value={value} lang={lang} change={change} move={rearrange}/>:<div className="workspace" data-layout="Вместе">
+    {path.startsWith('@') || path==='team/dmitry-ostrovsky/' ? <div className="workspace" data-layout="Вместе">
+      <section>
+        <h2>{value.title.ru}</h2>
+        {value.rows.map((row,index)=><div key={row.path}>
+          {field(row.lead!.ru,row.title,row.path?.startsWith('hero.line')?24:row.path?.startsWith('nav.')?30:800,
+            title=>change({...value,rows:value.rows.map((r,i)=>index===i?{...r,title}:r)}))}
+        </div>)}
+      </section>
+      <section className="preview" lang={lang}>
+        <h2>{value.title[lang]}</h2>
+        {value.rows.map(row=><p key={row.path}>{row.title[lang]}</p>)}
+      </section>
+    </div> : path==='projects/'?<CaseEditor value={value} team={library.records['team/']?.draft.value ?? library.templates['team/']} lang={lang} change={change} move={rearrange}/>
+      : path==='team/'?<TeamEditor value={value} lang={lang} change={change} move={rearrange}/>
+      :<div className="workspace" data-layout="Вместе">
       <section>
         {field('Заголовок страницы',value.title,120,title=>change({...value,title}))}
         {field('Вступление',value.lead,400,lead=>change({...value,lead}))}
@@ -163,7 +184,7 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
           {field('Заголовок в выдаче',seo.title,120,title=>change({...value,seo:{...seo,title}}))}
           {field('Описание в выдаче',seo.description,320,description=>change({...value,seo:{...seo,description}}))}
           <div lang={lang}>
-            <small>qusad-prod.com/{lang}/{path}</small>
+            <small>qusad-prod.com/{lang}/{path==='team/'?'studio/#team':path}</small>
             <strong>{snippet.title}</strong>
             <p>{snippet.description}</p>
           </div>
@@ -176,7 +197,7 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
               <strong>Блок {i+1}</strong>
               <select aria-label="Вид блока" value={row.layout??'row'} onChange={e=>patch({layout:e.target.value as typeof row.layout})}>
                 <option value="row">Строка</option><option value="highlight">Выделение</option>
-                {!row.path && row.lead && <option value="faq">Вопрос и ответ</option>}
+                {!row.path && row.lead && !(path==='studio/' && row.person) && <option value="faq">Вопрос и ответ</option>}
               </select>
               <button aria-label="Поднять блок" disabled={!i} onClick={()=>rearrange(i,-1)}>↑</button>
               <button aria-label="Опустить блок" disabled={i===value.rows.length-1} onClick={()=>rearrange(i,1)}>↓</button>
@@ -192,5 +213,6 @@ export function PageEditor({active,overview,show}: {active:boolean; overview:boo
       </section>
       <PagePreview path={path} value={value} lang={lang}/>
     </div>}
+    </fieldset>
   </fieldset>;
 }

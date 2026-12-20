@@ -1,7 +1,7 @@
-import { imageId } from './media.ts';
+import { imageId, localOriginals } from './media.ts';
 import { readdirSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validate, type Draft, type Entry, type Publication } from './model.ts';
+import { checkDraftAccess, validate, validateArticle, validateSchedule, type ArticleAction, type Draft, type Entry, type Publication, type ScheduledArticle } from './model.ts';
 
 import { localPages } from './pageContent.ts';
 
@@ -11,8 +11,9 @@ export function collection(directory: string) {
     if (!existsSync(file)) return [];
     const items: Entry[] = JSON.parse(readFileSync(file, 'utf8'));
     const seen = new Set<string>();
-    for (const { draft, live, version } of items) {
-      validate(draft, false);
+    for (const { draft, live, version, scheduled } of items) {
+      if (scheduled !== undefined) validateSchedule(scheduled);
+      validate(draft, scheduled !== undefined);
       if (seen.has(draft.slug) || !Number.isSafeInteger(version) || version < 1) throw new Error('Некорректная версия архива.');
       seen.add(draft.slug);
       if (live) {
@@ -28,20 +29,30 @@ export function collection(directory: string) {
     return read().flatMap(item => item.live ? [item.live] : [])
       .sort((a, b) => b.published.localeCompare(a.published));
   }
-  function save(draft: Draft, version: number, action: 'save' | 'publish' | 'withdraw') {
-    validate(draft, action === 'publish');
+  function save(draft: Draft, version: number, action: ArticleAction, scheduled?: string, draftOnly = false) {
+    validateArticle(draft, action, scheduled);
     const entries = read();
     const previous = entries.find(entry => entry.draft.slug === draft.slug);
+    if (draftOnly) checkDraftAccess(action, previous?.scheduled);
     if ((previous?.version ?? 0) !== version) throw new Error('Версия изменилась или адрес занят. Обновите список.');
     const live = action === 'withdraw' ? null : action === 'publish'
       ? { ...draft, published: previous?.live?.published ?? new Date().toISOString() }
       : previous?.live ?? null;
-    const updated = { draft, live, version: version + 1 };
+    const updated = { draft, live, version: version + 1, ...(scheduled && { scheduled }) };
     const next = [updated, ...entries.filter(entry => entry !== previous)];
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     writeFileSync(file + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
     renameSync(file + '.tmp', file);
     return next;
+  }
+  function scheduledPosts(): ScheduledArticle[] {
+    return read().flatMap(({ draft, version, scheduled }) => scheduled ? [{ slug: draft.slug, version, scheduled }] : []);
+  }
+  function publishScheduled(post: ScheduledArticle, now: number) {
+    const item = read().find(entry => entry.draft.slug === post.slug);
+    if (!item?.scheduled || item.version !== post.version || item.scheduled !== post.scheduled || Date.parse(item.scheduled) > now) return false;
+    save(item.draft, item.version, 'publish');
+    return true;
   }
   const media=join(directory,'media');
   function listImages() {
@@ -65,5 +76,5 @@ export function collection(directory: string) {
     if(imageId(bytes)!==id) throw Error('Изображение повреждено.');
     return bytes;
   }
-  return { pages: localPages(directory), read, published, save, getImage, putImage, listImages };
+  return { originals: localOriginals(directory), pages: localPages(directory), read, published, save, scheduledPosts, publishScheduled, getImage, putImage, listImages };
 }

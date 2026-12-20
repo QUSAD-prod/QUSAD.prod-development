@@ -10,17 +10,9 @@
 .project-controls {
   @include ui.row(16px, $justify: center);
 }
-.project-year {
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border);
+select.project-year {
   border-radius: var(--radius-full);
   min-height: calc(var(--control-h) + 8px);
-  padding: 0 14px;
-  font: inherit;
-  font-size: var(--font-ui);
-  cursor: pointer;
-  &:disabled { cursor: default; opacity: 1; appearance: none; }
 }
 .project-filters {
   display: flex;
@@ -106,7 +98,7 @@
     gap: 8px;
   }
   .project-filters { display: contents; }
-  .project-year { grid-area: 1 / 2; min-width: 0; min-height: 44px; font-size: 14px; }
+  select.project-year { grid-area: 1 / 2; min-height: 44px; padding-left: 10px; padding-right: 32px; background-position: right 10px center; border-radius: 16px; }
   .project-filter {
     padding: 6px;
     min-height: 44px;

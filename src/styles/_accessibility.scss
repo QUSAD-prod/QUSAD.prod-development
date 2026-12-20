@@ -24,8 +24,7 @@ main:focus {
   padding: 10px 16px;
   border-radius: var(--radius-sm);
   font-weight: 600;
-  color: #fff;
-  background: var(--accent-strong);
+  @include ui.action-colors;
   translate: 0 -200%;
   transition: translate var(--dur) var(--ease-out);
 }

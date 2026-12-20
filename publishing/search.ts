@@ -1,8 +1,7 @@
 import type { Locale } from './model.ts';
-import { studioCases } from '../src/data/derived.ts';
 
 export const searchPath = '/search/';
-export const indexedPaths = (paths:string[]) => paths.filter(path=>path!==searchPath);
+export const indexedPaths = (paths:string[]) => paths.filter(path=>path!==searchPath && path!=='/team/');
 
 function plain(source:string) {
   return source.replace(/<(script|style|svg)\b[^]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ')
@@ -11,8 +10,7 @@ function plain(source:string) {
 }
 
 export function searchEntry(path:string, html:string) {
-  if (html.includes(' data-profile-only') || path===mapPath || path===searchPath || (path.startsWith('/projects/') && path!=='/projects/' &&
-    !studioCases.some(({project})=>path==='/projects/'+project.id+'/'))) return;
+  if (html.includes(' data-profile-only') || path===mapPath || path===searchPath) return;
   const title=plain(html.match(/<h1\b[^>]*>([^]*?)<\/h1>/i)?.[1] ?? '');
   const body=plain(html.match(/<main\b[^>]*>([^]*?)<\/main>/i)?.[1] ?? '');
   if (!title || !body) return;
@@ -43,8 +41,8 @@ export function visitorMap(html:string,lang:Locale,entries:SearchItem[],escape:(
   const ru=lang==='ru';
   const title=ru?'Карта сайта':'Site map';
   const groups:Record<string,string>=ru ?
-    {studio:'Студия',services:'Услуги',industries:'Отрасли',projects:'Кейсы',products:'Продукты',articles:'Блог'} :
-    {studio:'Studio',services:'Services',industries:'Industries',projects:'Work',products:'Products',articles:'Blog'};
+    {studio:'Студия',services:'Услуги',industries:'Отрасли',team:'Команда',projects:'Кейсы',products:'Продукты',articles:'Блог'} :
+    {studio:'Studio',services:'Services',industries:'Industries',team:'Team',projects:'Work',products:'Products',articles:'Blog'};
   const sections=Object.entries(groups).map(([id,label])=>{
     const rows=entries.filter(entry=>{
       const part=entry.path.split('/')[1];

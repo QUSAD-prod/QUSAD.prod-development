@@ -47,12 +47,11 @@
 }
 
 .menu-sheet__number {
-  color: var(--text-subtle);
-  font: 13px var(--font-mono);
-  letter-spacing: 0;
+  @include ui.list-number(clamp(21px, 4vw, 32px));
 }
 
 .menu-sheet__link {
+  overflow-wrap: anywhere;
   @include ui.row(16px);
   padding: 12px 4px;
   font-family: var(--font-display);

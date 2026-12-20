@@ -23,7 +23,9 @@ export function useWorkReel() {
     const media = window.matchMedia(REEL_MEDIA);
     const native = typeof CSS !== 'undefined' && CSS.supports(NATIVE_TIMELINE)
       && CSS.supports('animation-timing-function', 'linear(0, 0.5, 1)');
-    const steps = Math.max(1, list.children.length - 1);
+    const steps = list.children.length - 1;
+    if (steps < 1) return;
+    const captions = Array.from(list.querySelectorAll<HTMLElement>('.work-index__copy, .project-card__tech'));
     const bar = panel.querySelector<HTMLElement>('.work-reel__bar span');
     const timing = native ? reelTiming(steps) : '';
     const mode = native ? 'native' : 'fallback';
@@ -38,7 +40,7 @@ export function useWorkReel() {
       active = false;
       seek.current = null;
       delete scene.dataset.reel;
-      ['--reel-timing', '--reel-run', '--reel-inset-end', '--reel-travel']
+      ['--reel-timing', '--reel-run', '--reel-inset-end', '--reel-travel', '--work-copy-height']
         .forEach((key) => scene.style.removeProperty(key));
       list.style.removeProperty('transform');
       bar?.style.removeProperty('transform');
@@ -69,6 +71,8 @@ export function useWorkReel() {
         return;
       }
       scene.dataset.reel = mode;
+      // Both caption columns size to their own content, independent of the shared row.
+      const copyHeight = Math.ceil(Math.max(...captions.map(item => item.getBoundingClientRect().height)));
       const panelHeight = panel.offsetHeight;
       stickyTop = parseFloat(getComputedStyle(panel).top);
       const distance = list.scrollWidth - list.clientWidth;
@@ -77,10 +81,11 @@ export function useWorkReel() {
       const endInset = window.innerHeight - stickyTop - panelHeight;
       // At larger text sizes the entire panel may not fit. Keep the readable
       // vertical list in that case, rather than clipping controls below it.
-      if (!Number.isFinite(endInset) || endInset < -2 || viewport.clientHeight < 300 || travel < 1) {
+      if (!Number.isFinite(endInset) || endInset < -2 || viewport.clientHeight - copyHeight < 200 || travel < 1) {
         clear();
         return;
       }
+      scene.style.setProperty('--work-copy-height', copyHeight + 'px');
       if (native) scene.style.setProperty('--reel-timing', timing);
       duration = reelStep(window.innerHeight) * steps;
       scene.style.setProperty('--reel-run', `${duration}px`);
@@ -124,12 +129,19 @@ export function useWorkReel() {
     window.addEventListener('resize', measure, { passive: true });
     if (!native) window.addEventListener('scroll', onScroll, { passive: true });
     list.addEventListener('focusin', followFocus);
-    const resize = new ResizeObserver(measure);
+    // Reflow after the current resize delivery, including font swaps in Safari.
+    let resizeFrame = 0;
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(measure);
+    });
     resize.observe(panel);
     resize.observe(list);
     resize.observe(viewport);
+    captions.forEach(item => resize.observe(item, { box: 'border-box' }));
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(resizeFrame);
       media.removeEventListener('change', measure);
       window.removeEventListener('resize', measure);
       if (!native) window.removeEventListener('scroll', onScroll);

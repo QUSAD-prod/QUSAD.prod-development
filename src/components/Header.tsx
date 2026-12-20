@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../context/language';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useScrolled } from '../hooks/useScrolled';
@@ -14,7 +14,28 @@ import './Header.scss';
 export function Header() {
   const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
+  const row = useRef<HTMLDivElement>(null);
   const search = HOME_URL+'search/';
+  useLayoutEffect(() => {
+    const container = row.current!;
+    const controls = container.querySelector<HTMLElement>('.header__actions')!;
+    const menu = container.querySelector<HTMLElement>('.header__menu-btn')!;
+    const measure = () => {
+      // Measure the full row even when the previous set of labels needed a menu.
+      delete container.dataset.compact;
+      const bounds = container.getBoundingClientRect();
+      const right = bounds.right - parseFloat(getComputedStyle(container).paddingRight);
+      if (controls.getBoundingClientRect().right > right + 1) container.dataset.compact = '';
+      if (!menu.offsetWidth) setMenuOpen(false);
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(container);
+    document.fonts.addEventListener('loadingdone', measure);
+    return () => {
+      resize.disconnect();
+      document.fonts.removeEventListener('loadingdone', measure);
+    };
+  }, [t]);
   useEffect(()=>{
     function shortcut(event:KeyboardEvent) {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
@@ -39,7 +60,7 @@ export function Header() {
       </a>
 
       <header className="header" data-scrolled={Boolean(document.documentElement.dataset.page) || scrolled}>
-        <div className="container header__inner">
+        <div ref={row} className="container header__inner">
           <Brand />
 
           <Navigation activeId={activeId} />

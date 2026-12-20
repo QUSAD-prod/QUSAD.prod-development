@@ -9,3 +9,11 @@
     src: url('@/assets/fonts/JetBrainsMono-#{$style}.woff2') format('woff2');
   }
 }
+
+@font-face {
+  font-family: 'QUSAD Stencil';
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+  src: url('@/assets/fonts/QUSADStencil-Bold.woff2') format('woff2');
+}

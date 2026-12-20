@@ -37,8 +37,6 @@
 .contact-card__actions .btn { min-height: 56px; padding-inline: 24px; font-size: var(--font-body); }
 .contact-card__actions .icon-btn { @include ui.square(54px); }
 .contact-card__actions .icon-btn:hover { background: var(--surface-hover); }
-.contact-card .btn--primary { @include ui.action-colors; box-shadow: none; }
-.contact-card .btn--primary:hover { background: color-mix(in srgb, var(--action-bg) 85%, var(--text)); }
 .contact-card__socials { margin-top: 24px; gap: 26px; }
 .contact-card__socials .btn { padding: 0; border: 0; background: none; font-weight: 450; }
 .contact-card__socials svg { color: var(--icon-color); }

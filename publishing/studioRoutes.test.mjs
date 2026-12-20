@@ -23,6 +23,14 @@ for(const lang of ['ru','en']){
     assert.match(load(base+'/search/index.html'),/noindex,follow/);
     assert.doesNotMatch(load('/sitemap.xml'),/\/search\//);
   });
+  test('Team lives on the studio page · '+lang,()=>{
+    const about=load(base+'/studio/index.html');
+    assert.match(about,/id="team"/);
+    assert.ok(about.includes('href="'+base+'/team/dmitry-ostrovsky/"'));
+    assert.ok(load(base+'/team/index.html').includes('url='+base+'/studio/#team'));
+    assert.ok(!load('/sitemap.xml').includes(base+'/team/</loc>'));
+    assert.ok(!JSON.parse(load(base+'/search-index.json')).some(entry=>entry.path==='/team/'));
+  });
   test('Product and case navigation · '+lang,()=>{
     const products=load(base+'/products/index.html');
     for(const id of ['magic-flipper','sing-box']){

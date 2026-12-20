@@ -1,8 +1,9 @@
+import { publishedCopy } from '../data/publishedCopy';
 import { useState, useId, type ReactNode } from 'react';
 import { useLanguage, useT } from '../context/language';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { toggleMotion } from '../utils/motion';
-import { studio, studioLinks } from '../domain/studio';
+import { studio, studioLinks, studioMenuKey } from '../domain/studio';
 import { IconArrowUp } from './icons';
 import './Footer.scss';
 
@@ -29,7 +30,6 @@ export function Footer({ extraControls }: { extraControls?: ReactNode }) {
   const t = useT();
   const reduced = useReducedMotion();
   const root = '/' + language + '/';
-  const ru = language === 'ru';
   const motion = (
     <button type="button" className="footer__motion" role="switch" aria-checked={reduced} onClick={toggleMotion}>
       <span aria-hidden="true" />
@@ -48,14 +48,16 @@ export function Footer({ extraControls }: { extraControls?: ReactNode }) {
         </div>
         <FooterGroup title={t('nav.studio')}>
           <a href={root+'services/'}>{t('nav.services')}</a>
-          {studioLinks.map(([path,label])=><a key={path} href={root+path}>{label[language]}</a>)}
-          <a href={root+'industries/'}>{ru?'Отрасли':'Industries'}</a>
+          {studioLinks.map(([path,label])=><a key={path} href={root+path}>{publishedCopy(studioMenuKey(path),label)[language]}</a>)}
+          <a href={root+'industries/'}>{publishedCopy('footer.industries',{ru:'Отрасли',en:'Industries'})[language]}</a>
         </FooterGroup>
-        <FooterGroup title={ru?'Ресурсы':'Explore'}>
+        <FooterGroup title={publishedCopy('footer.resources',{ru:'Ресурсы',en:'Explore'})[language]}>
           <a href={root+'projects/'}>{t('nav.projects')}</a>
           <a href={root+'products/'}>{t('nav.products')}</a>
-          <a href={root+'sitemap/'}>{ru?'Карта сайта':'Site map'}</a>
+          <a href={root+'sitemap/'}>{publishedCopy('footer.map',{ru:'Карта сайта',en:'Site map'})[language]}</a>
           <a href={root+'articles/'}>{t('nav.articles')}</a>
+          <a href={root+'privacy/'}>{t('footer.privacy')}</a>
+          <a href={root+'cookies/'}>{t('footer.cookies')}</a>
         </FooterGroup>
       </div>
       <div className="container footer__inner">

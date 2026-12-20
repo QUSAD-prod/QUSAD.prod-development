@@ -25,8 +25,8 @@ if (shell && footer) {
 }
 
 // The article and project shells share this entry. Load motion only near service examples.
-if (document.documentElement.dataset.page === 'services' && 'IntersectionObserver' in window) {
-  const cases = document.querySelector('.service-cases');
+if ('IntersectionObserver' in window) {
+  const cases = document.querySelector('.service-cases, .studio-chapter#team');
   if (cases) {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;

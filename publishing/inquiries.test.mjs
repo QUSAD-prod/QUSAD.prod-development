@@ -4,8 +4,8 @@ import {randomUUID} from 'node:crypto';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {inquiryAction,localInquiries,deliverNotice} from './inquiries.ts';
-import {terms} from '../src/domain/inquiries.ts';
+import {inquiryAction,localInquiries,deliverNotice,parseInquiry} from './inquiries.ts';
+import {terms,privacyTerms} from '../src/domain/inquiries.ts';
 
 function setup(t){
   const dir=mkdtempSync(join(tmpdir(),'qs-inquiries-'));
@@ -55,4 +55,41 @@ test('Disabled notifications and failed delivery keep the original inquiry',asyn
   assert.equal(repo.read().items[0].id,id);
   await deliverNotice(repo,id,async(...args)=>assert.deepEqual(args,[id]));
   await deliverNotice(repo,id,()=>assert.fail('duplicate'));
+});
+
+const brief = () => ({
+  requestId: randomUUID(), terms: privacyTerms, origin: 'brief', lang: 'ru', currency: 'EUR', service: 'web',
+  goal: '  Пример  ', platforms: ['Web', 'API'], stage: 'Идея', budget: '100',
+  date: 'Осенью', contact: '@example', name: '', materials: '',
+});
+
+test('Public inquiries normalize only permitted fields and expire after a calendar year', () => {
+  const input = brief();
+  const created = new Date('2027-08-20T12:30:05.123Z');
+  const item = parseInquiry(input, created);
+  assert.match(item.id, /^Q-[0-9a-f]{24}$/);
+  assert.equal(item.details.goal, 'Пример');
+  assert.equal(item.details.source, '');
+  assert.equal(item.expiresAt, '2028-08-20T12:30:05.123Z');
+  const short = parseInquiry({
+    ...input, origin: 'contact', platforms: [], stage: '', budget: '', lang: 'en',
+    source: 'https://qusad-prod.com/en/projects/example/',
+  }, new Date('2028-02-29T12:30:05.123Z'));
+  assert.equal(short.expiresAt, '2029-02-28T12:30:05.123Z');
+  assert.equal(short.details.source, 'https://qusad-prod.com/en/projects/example/');
+});
+
+test('Public inquiries require the current consent and valid, bounded form values', () => {
+  const input = brief();
+  for (const change of [
+    {terms}, {terms: true}, {terms: undefined}, {requestId: 'invalid'}, {lang: 'de'}, {origin: 'invalid'},
+    {currency: 'GBP'}, {service: 'unknown'}, {action: 'demoInquiry'}, {status: 'Закрыта'},
+    {goal: ' '}, {goal: 'x'.repeat(4001)}, {contact: ''}, {contact: 'x'.repeat(151)},
+    {name: 'x'.repeat(101)}, {date: 'x'.repeat(201)}, {materials: 'x'.repeat(1201)},
+    {stage: 'Idea'}, {platforms: []}, {platforms: ['Web','Web']}, {platforms: ['invalid']},
+    {platforms: ['Web', 'Нужна рекомендация']}, {platforms: 'Web'}, {budget: '0'},
+    {budget: '1.5'}, {budget: 1}, {budget: '1000000000000'}, {source: 'https://example.org/'},
+    {source: 'https://qusad-prod.com/ru/projects/example/?q=1'},
+  ]) assert.throws(() => parseInquiry({...input, ...change}), {code: 'INVALID_INPUT'});
+  for (const invalid of [null, [], 'form']) assert.throws(() => parseInquiry(invalid), {code: 'INVALID_INPUT'});
 });

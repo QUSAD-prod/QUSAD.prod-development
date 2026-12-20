@@ -1,8 +1,8 @@
+import { projectPeriod } from '../utils/projectYears.ts';
 import type { CSSProperties } from 'react';
 import { useLanguage, useT } from '../context/language';
 import { creditKey } from '../data/derived';
-import { studioCases, featuredProjects } from '../data/placement';
-import { reelMedia } from '../data/reelMedia';
+import { studioCases, featuredProjects, reelMedia } from '../data/placement';
 import { useWorkReel } from '../hooks/useWorkReel';
 import { splitTitle } from '../utils/format';
 import { IconArrowUp, IconArrowUpRight } from './icons';
@@ -14,7 +14,7 @@ export function SelectedWork() {
   const { language } = useLanguage();
   const t = useT();
   const { stage, pin, clip, track, select } = useWorkReel();
-  const steps = Math.max(1, featuredProjects.length - 1);
+  if (!featuredProjects.length) return null;
 
   return (
     <section id="projects" className="section selected-work" aria-labelledby="projects-title">
@@ -36,12 +36,8 @@ export function SelectedWork() {
               {featuredProjects.map((entry, index) => {
                 const { project } = entry;
                 const shots = reelMedia[project.id];
-                const style = {
-                  '--reel-zoom-in': `${Math.max(0, (index - .76) / steps * 100)}%`,
-                  '--reel-zoom-out': `${Math.min(100, (index + .76) / steps * 100)}%`,
-                } as CSSProperties;
                 return (
-                  <li key={project.id} style={style}>
+                  <li key={project.id}>
                     <a
                       className="work-index__link"
                       href={projectHref(project.id)}
@@ -51,14 +47,14 @@ export function SelectedWork() {
                       <div className="work-index__copy" data-reveal="from-left">
                         <span className="work-index__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                         <div>
-                          <p className="work-index__credit">{entry.role ? entry.attribution[language] + ' · ' + entry.role[language] : t(creditKey(entry))} · {project.year}</p>
+                          <p className="work-index__credit">{entry.role ? entry.attribution[language] + ' · ' + entry.role[language] : t(creditKey(entry))} · {projectPeriod(project)}</p>
                           <h3 id={`work-${project.id}`}>{splitTitle(project.title[language]).name}</h3>
                           <p className="work-index__intro" id={`intro-${project.id}`}>{project.description[language]}</p>
                         </div>
                         <IconArrowUpRight aria-hidden="true" className="work-index__arrow" />
                       </div>
                       <div className="work-index__media">
-                        <div className="work-index__frame" data-reveal="fade" data-shots={shots?.length}>
+                        <div className="work-index__frame" data-shots={shots?.length}>
                           <ProjectCover project={project} reveal={false} loading="eager" />
                           {shots && (
                             <ul className="work-shots" aria-label={t('projects.exampleScreens')}>

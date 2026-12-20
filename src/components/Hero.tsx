@@ -1,3 +1,4 @@
+import { publishedCopy } from '../data/publishedCopy';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useHeroJump, useSystemReducedMotion } from './useHeroJump';
@@ -118,43 +119,28 @@ export function Hero({ replaySlot }: { replaySlot: HTMLSpanElement | null }) {
 
   return (
     <>
-      <section id="top" className="hero" ref={section} data-depth-scene="hero"
+      <section id="top" className="hero" ref={section}
         data-jump-phase={phase} data-in-transit={inFlight || undefined}>
         <div className="hero__world" aria-hidden="true">
           <img className="hero__art" src={sculpture} alt="" width={1536} height={1024} fetchPriority="high" />
           {!reduced && <canvas ref={canvas} className="hero__art hero__scene" width={1} height={1} />}
-          <div className="hero__veil" />
-        </div>
-        <div className="hero__depth" aria-hidden="true" onAnimationEnd={event => {
-          if (event.target === event.currentTarget && event.animationName === 'home-arrival') {
-            section.current?.removeAttribute('data-landed');
-            section.current?.removeAttribute('data-skip-fade');
-          }
-        }}>
-          <svg className="hero__plane hero__plane--left" viewBox="0 0 360 270" focusable="false"
-            fill="none" stroke="currentColor">
-            <path d="M-50 232 171 77h165M-20 247 184 102h117M11 262 195 131h65" />
-            <path d="M166 78v-11m30 11v-7m30 7v-7m30 7v-11m30 11v-7" opacity=".58" />
-            <circle cx="336" cy="77" r="3" fill="currentColor" />
-          </svg>
-          <svg className="hero__plane hero__plane--right" viewBox="0 0 520 520" focusable="false"
-            fill="none" stroke="currentColor">
-            <path d="M158 22c167-17 320 55 320 187 0 134-113 240-265 278M225 30c149 8 230 82 230 180 0 115-75 203-188 247" />
-            <path d="M478 209h31m-34 25h19m-25 23h18m-24 23h11" opacity=".65" />
-            <circle cx="158" cy="22" r="3" fill="currentColor" />
-          </svg>
+          <div className="hero__veil" onAnimationEnd={event => {
+            if (event.target === event.currentTarget && event.animationName === 'veil-arrival') {
+              section.current?.removeAttribute('data-landed');
+              section.current?.removeAttribute('data-skip-fade');
+            }
+          }} />
         </div>
         <div className="container hero__inner" onFocusCapture={event => {
           if (inFlight && event.target !== title.current) stop();
         }}>
-          <div className="hero__identity"><p>{studio.name}</p></div>
           <h1 className="hero__title" ref={title} tabIndex={-1}>
             <span className="hero__line"><span>{t('hero.line1')}</span></span>{' '}
             <span className="hero__line"><span>{t('hero.line2')}</span></span>{' '}
             <span className="hero__line"><span>{t('hero.line3')}</span></span>
           </h1>
           <div className="hero__foot">
-            <p>{studio.tagline[language]}</p>
+            <p>{publishedCopy('tagline',studio.tagline)[language]}</p>
             <div className="hero__actions">
               <a className="hero__cta" ref={primary} href="#contact">{t('nav.discuss')} <IconArrowUp /></a>
               <a className="hero__link" href="#projects">{t('hero.work')} <IconArrowUpRight /></a>

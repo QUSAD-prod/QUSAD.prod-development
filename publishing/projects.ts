@@ -1,10 +1,10 @@
-import { visibleCases } from './caseSettings.ts';
+import { projectPeriod } from '../src/utils/projectYears.ts';
+import { caseShots, productEntries, resolvedEntries } from './caseSettings.ts';
 import type { Page } from './studioPages.ts';
 import { productNavigation } from './productNavigation.ts';
-import { publicProducts } from '../src/data/independent.ts';
 import { studio } from '../src/domain/studio.ts';
-import { creditKey, projectEntries, projectKinds } from '../src/data/derived.ts';
-import { reelMedia } from '../src/data/reelMedia.ts';
+import { projectCatalog } from './projectCatalog.ts';
+import { creditKey, projectEntries } from '../src/data/derived.ts';
 import { strings, type StringKey } from '../src/i18n/strings.ts';
 import { splitTitle } from '../src/utils/format.ts';
 import type { Locale } from './model.ts';
@@ -36,28 +36,29 @@ export const projectPaths = projectEntries.map(({ project }) => {
 });
 if (new Set(projectPaths).size !== projectPaths.length) throw new Error('Duplicate project id');
 
-export function projectPage(html: string, path: string, lang: Locale, escape: (text: string) => string, settings?:Page) {
-  const studioCases=visibleCases(settings);
+export function projectPage(html: string, path: string, lang: Locale, escape: (text: string) => string, settings?:Page, team?:Page) {
+  const entries=resolvedEntries(settings);
+  const studioCases=entries.filter(entry=>!entry.project.founderOnly);
   const catalogue = '/' + lang + '/projects/';
-  if (path === '/projects/') {
-    const groups = projectKinds.map(kind => {
-      const links = studioCases.filter(entry => entry.kind === kind).map(({ project }) =>
-        `<li><a href="${catalogue}${project.id}/">${escape(project.title[lang])}</a></li>`);
-      return `<h2>${strings[`projects.${kind}`][lang]}</h2><ul>${links.join('')}</ul>`;
-    });
-    return html.replace(/<ul>[^]*?<\/ul>/, () => groups.join(''));
-  }
+  if (path === '/projects/') return projectCatalog(html, lang, escape, studioCases);
 
-  const index = projectPaths.indexOf(path);
+  const index = entries.findIndex(entry=>'/projects/'+entry.project.id+'/'===path);
   if (index < 0) throw new Error('Unknown project: ' + path);
-  const { project, attribution, kind, role } = projectEntries[index];
-  const next = projectEntries.slice(index+1).find(entry => studioCases.includes(entry))?.project
+  const { project, attribution, kind, role } = entries[index];
+  const work = settings?.rows.find(row=>row.path===path.slice(1))?.work;
+  const author = work ? work.author : studio.founder;
+  const person = author && team?.rows.find(row=>!row.hidden&&row.path===author);
+  const nameOfAuthor = person ? person.title[lang] : !team && author===studio.founder ?
+    (lang === 'ru' ? 'Дмитрий Островский' : 'Dmitry Ostrovsky') : undefined;
+  const byline = escape(nameOfAuthor ?? studio.name)+(role?' · '+escape(role[lang]):'');
+  const credit = nameOfAuthor && author ? '<a class="reading-home" href="/'+lang+'/'+escape(author)+'">'+byline+' ↗</a>' : byline;
+  const next = entries.slice(index+1).find(entry => !entry.project.founderOnly)?.project
     ?? studioCases[0]?.project ?? project;
   const title = escape(project.title[lang]);
   const { name, subtitle } = splitTitle(project.title[lang]);
   const description = escape(project.description[lang]);
   const t = (key: StringKey) => escape(strings[key][lang]);
-  const shots = reelMedia[project.id] ?? [];
+  const shots = caseShots(project.id,settings);
   const preview = shots[0]?.src ?? project.icon ?? '/project-icons/default.webp';
   const badges = project.badges?.map(badge =>
     `<span class="badge badge--${badge}">${t(`badge.${badge}`)}</span>`).join('') ?? '';
@@ -82,7 +83,7 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
   const serviceLinks = services.map(id =>
     `<li><a class="btn btn--secondary" href="/${lang}/services/${id}/">${serviceLabels[id][lang === 'ru' ? 0 : 1]} ↗</a></li>`
   ).join('');
-  const product = publicProducts.find(item=>item.id===project.id);
+  const product = productEntries(settings).some(item=>item.project.id===project.id);
   const actions = product && links ? `<ul class="case-links case-product">${links}</ul>` : '';
   const back = `<a class="projects-back" href="${catalogue}">← ${t('projects.viewAll')}</a>`;
   const article = `<div id="service-shell"></div>
@@ -93,12 +94,12 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
           <div class="case-copy">
             <div class="case-byline">
               <img src="${escape(project.icon ?? '/project-icons/default.webp')}" alt="" width="68" height="68">
-              <p><a href="${catalogue}?type=${kind}">${t(creditKey(projectEntries[index]))}</a>${attribution[lang]===t(creditKey(projectEntries[index]))?'':' · '+escape(attribution[lang])} · ${project.year}</p>
+              <p><a href="${catalogue}?type=${kind}">${t(creditKey(entries[index]))}</a>${attribution[lang]===t(creditKey(entries[index]))?'':' · '+escape(attribution[lang])} · ${projectPeriod(project)}</p>
             </div>
             <h1>${escape(name)}</h1>
             ${subtitle ? `<p class="case-subtitle">${escape(subtitle)}</p>` : ''}
             ${badges ? `<div class="case-badges">${badges}</div>` : ''}
-            <p><a class="reading-home" href="/${lang}/${studio.founder}">${lang === 'ru' ? 'Дмитрий Островский' : 'Dmitry Ostrovsky'}${role ? ' · '+escape(role[lang]):''} ↗</a></p>
+            <p>${credit}</p>
             <p class="case-lead">${escape((project.detailedDescription ?? project.description)[lang])}</p>
             ${actions}
           </div>
@@ -126,7 +127,7 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
       </a>
     </main>
     <div id="service-footer"></div>`;
-  return html.replace('data-page="projects"', `data-page="projects" data-project="${project.id}"${studioCases.includes(projectEntries[index])?'':' data-profile-only'}`)
+  return html.replace('data-page="projects"', `data-page="projects" data-project="${project.id}"${studioCases.includes(entries[index])?'':' data-profile-only'}`)
     .replace(/<title>.*?<\/title>/, () => `<title>${title} | QUSAD.prod</title>`)
     .replace(/((?:name="description"|property="og:(?:title|description)")\s+content=")[^"]*/g,
       (_, prefix) => prefix + (prefix.includes('og:title') ? title : description))

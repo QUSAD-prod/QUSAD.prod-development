@@ -1,21 +1,15 @@
-import { directions, telegramService } from '../src/domain/studio.ts';
+import { studio } from '../src/domain/studio.ts';
+import { telegramUrl } from '../src/utils/format.ts';
 import type { Locale } from './model.ts';
 
-export function servicePage(html: string, url: string, lang: Locale) {
-  if (url.endsWith('/services/')) {
-    const groups = [
-      ['Продукт и дизайн', 'Product & design', ['mobile','design','mvp']],
-      ['Данные и автоматизация','Data & automation',['ai','data','telegram']],
-      ['Эксплуатация','Operations',['devops','support']],
-    ] as const;
-    const items = [...directions, telegramService];
-    const cards = groups.map(([ru,en,ids]) =>
-      `<section class="service-family"><h2>${lang === 'ru' ? ru : en}</h2><ul>${ids.map(id=>{
-        const item = items.find(row=>row.id === id)!;
-        return `<li><a href="/${lang}/${item.path}">${item.title[lang]}</a></li>`;
-      }).join('')}</ul></section>`).join('');
-    html = html.replace(/(<div id="directions" class="service-families">[^]*?)(<\/div>)/, (_,start,end)=>start+cards+end);
-  }
+import { priceSection } from './priceSection.ts';
+import { startingPrices } from './startingPrices.ts';
+
+import { serviceDirectory, type ServiceOverride } from './serviceDirectory.ts';
+
+export function servicePage(html: string, url: string, lang: Locale, escape:(text:string)=>string, override?:ServiceOverride) {
+  const directory=url.endsWith('/services/') ? serviceDirectory(lang,escape,override) : undefined;
+  if (directory) html=html.replace('<!--SERVICE_LIST-->',()=>directory.html);
   const base = 'https://qusad-prod.com/' + lang + '/';
   const hub = base + 'services/';
   const name = html.match(/<h1>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, '');
@@ -32,18 +26,23 @@ export function servicePage(html: string, url: string, lang: Locale) {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item })),
   };
-  const entity = url === hub ? {
+  const entity = directory ? {
     '@type': 'ItemList',
-    itemListElement: [...html.matchAll(/<li><a href="(\/(?:ru|en)\/services\/[a-z]+\/)">([^<]+)<\/a>/g)]
-      .map(([, path, label], index) => ({
-        '@type': 'ListItem', position: index + 1, name: label, url: new URL(path, base).href,
-      })),
+    itemListElement: directory.items.map(({path,label}, index) => ({
+      '@type': 'ListItem', position: index + 1, name: label, url: new URL(path, base).href,
+    })),
   } : {
     '@type': 'Service', serviceType: name,
     provider: { '@type': 'Organization', name: 'QUSAD.prod Studio', url: base },
   };
   const graph = { '@context': 'https://schema.org', '@graph': [breadcrumbs, { ...entity, name, description, url }] };
   const slug = url.slice(hub.length).replace('/', '') || 'index';
+  const prices=startingPrices[slug];
+  if (prices) {
+    html=html.replace(/(<a [^>]*href="#brief"[^>]*>[^<]*<\/a>)/, link =>
+      link+`<a class="btn btn--secondary" href="#pricing">${lang==='ru'?'Стоимость':'Pricing'}</a>`)
+      .replace('<section id="brief"',()=>priceSection(lang,escape,prices)+'<section id="brief"');
+  }
   const cover = new URL(`/service-covers/${lang}-${slug}.jpg`, base).href;
   const social = `<meta property="og:image" content="${cover}">
   <meta property="og:image:width" content="1200">
@@ -53,10 +52,10 @@ export function servicePage(html: string, url: string, lang: Locale) {
   <meta name="twitter:image" content="${cover}">`;
   return html
     .replace(/<meta property="og:image"[^>]*>/, () => social)
-    .replace('<a class="btn btn--primary" href="https://t.me/prodbyqusad">', ()=>
+    .replace(/<a class="btn btn--primary" href="https:\/\/t\.me\/[a-zA-Z0-9_]+">/, ()=>
       `<a class="btn btn--primary" href="/${lang}/brief/${slug==='index'?'':'?service='+slug}">${lang==='ru'?'Составить бриф':'Prepare a brief'} →</a>
         <a class="btn btn--secondary" href="/${lang}/contact/${slug==='index'?'':'?service='+slug}">${lang==='ru'?'Короткая форма':'Short form'}</a>
-        <a class="btn btn--secondary" href="https://t.me/prodbyqusad">`)
+        <a class="btn btn--secondary" href="${telegramUrl(studio.telegram)}">`)
     .replace('href="mailto:qusad.prod@gmail.com"', `href="mailto:qusad.prod@gmail.com?subject=${subject}"`)
     .replace('</head>', () =>
       '<script type="application/ld+json">' + JSON.stringify(graph).replaceAll('<', '\\u003c') + '</script>\n</head>');

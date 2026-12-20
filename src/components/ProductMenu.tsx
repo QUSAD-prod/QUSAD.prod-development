@@ -1,8 +1,10 @@
+import { publishedProducts } from '../data/publishedProducts';
+import { publishedCopy } from '../data/publishedCopy';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage, useT } from '../context/language';
-import { publicProducts, productPath } from '../data/independent';
+import { productPath } from '../data/independent';
 import { splitTitle } from '../utils/format';
-import { directions, studioLinks } from '../domain/studio';
+import { directions, studioLinks, studioMenuKey } from '../domain/studio';
 import { HOME_URL } from './navigation';
 import { IconArrowUpRight } from './icons';
 
@@ -49,17 +51,17 @@ export function MenuGroup({ group, number, mobile, onNavigate }: {
         {directions.map(item => <a key={item.id} href={HOME_URL+item.path} onClick={onNavigate}>
           <span>{item.title[language]}<small>{item.lead[language]}</small></span>
         </a>)}
-        <a href={HOME_URL+'industries/'} onClick={onNavigate}>{language==='ru'?'Отрасли':'Industries'} ↗</a>
-        <a href={HOME_URL+'brief/'} onClick={onNavigate}>{language==='ru'?'Составить бриф':'Prepare a brief'} ↗</a>
+        <a href={HOME_URL+'industries/'} onClick={onNavigate}>{t('menu.industries')} ↗</a>
+        <a href={HOME_URL+'brief/'} onClick={onNavigate}>{t('menu.brief')} ↗</a>
         <a href={HOME_URL+'services/'} onClick={onNavigate}>{t('about.services')} ↗</a>
       </>}
       {group === 'studio' && studioLinks.map(([url,label]) =>
-        <a key={url} href={HOME_URL+url} onClick={onNavigate}>{label[language]}<IconArrowUpRight aria-hidden="true" /></a>)}
-      {group === 'products' && <>{publicProducts.map(project => {
+        <a key={url} href={HOME_URL+url} onClick={onNavigate}>{publishedCopy(studioMenuKey(url),label)[language]}<IconArrowUpRight aria-hidden="true" /></a>)}
+      {group === 'products' && <>{publishedProducts.map(project => {
         const { name, subtitle } = splitTitle(project.title[language]);
         return <a key={project.id} href={HOME_URL+productPath(project.id)} onClick={onNavigate}>
-          <img width="40" height="40" src={project.icon} alt="" />
-          <span>{name}<small>{subtitle} · Open Source</small></span>
+          <img width="40" height="40" src={project.icon ?? '/project-icons/default.webp'} alt="" />
+          <span>{name}<small>{[subtitle,project.attribution[language]].filter(Boolean).join(' · ')}</small></span>
           <IconArrowUpRight aria-hidden="true" />
         </a>;
       })}

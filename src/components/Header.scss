@@ -99,11 +99,17 @@
   svg { @include ui.square(1.15em); }
 }
 
-.header__menu-btn { display: none; }
+.header__actions .header__menu-btn { display: none; }
+
+.header__inner[data-compact] {
+  display: flex;
+  .nav, .header__articles, .header__lang { display: none; }
+  .header__actions .header__menu-btn { display: inline-grid; }
+}
 
 @include ui.down(menu) {
-  .nav, .header__lang { display: none; }
-  .header__menu-btn { display: inline-grid; }
+  .header__inner .nav, .header__actions .header__lang { display: none; }
+  .header__actions .header__menu-btn { display: inline-grid; }
 }
 
 @include ui.down(sheet) {
@@ -141,6 +147,7 @@
   [aria-expanded=true] & { transform: translateY(20%) rotate(225deg); }
 }
 .product-menu__panel {
+  overflow-wrap: anywhere;
   padding: 8px;
   border-radius: 22px;
   border: 1px solid var(--border);

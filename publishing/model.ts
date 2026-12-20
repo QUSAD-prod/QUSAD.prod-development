@@ -8,8 +8,23 @@ export const categories = {
 export type Copy = { category?:keyof typeof categories; author?:'studio'|'founder'; topic?:string; title: string; summary: string; markdown: string; ready: boolean };
 export type Draft = { slug: string; ru: Copy; en: Copy };
 export type Publication = Draft & { published: string };
-export type Entry = { draft: Draft; live: Publication | null; version: number };
+export type Entry = { draft: Draft; live: Publication | null; version: number; scheduled?: string };
+export type ArticleAction = 'save' | 'publish' | 'withdraw' | 'schedule';
+export type ScheduledArticle = { slug: string; version: number; scheduled: string };
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function sameContent(a: Draft, b: Draft) {
+  return a.slug === b.slug && locales.every(lang => {
+    const left = a[lang], right = b[lang];
+    return (left.category ?? 'article') === (right.category ?? 'article') &&
+      (left.author ?? 'studio') === (right.author ?? 'studio') && (left.topic ?? '') === (right.topic ?? '') &&
+      left.markdown === right.markdown && left.title === right.title && left.summary === right.summary;
+  });
+}
+
+export function hasDraft({ draft, live, scheduled }: Entry) {
+  return !scheduled && (!live || locales.some(lang => !draft[lang].ready) || !sameContent(draft, live));
+}
 
 export function emptyDraft(): Draft {
   const copy = { title: '', summary: '', markdown: '', ready: false };
@@ -35,4 +50,25 @@ export function validate(draft: Draft, publish: boolean) {
     }
     if (publish && !copy.ready) throw new Error('Подтвердите готовность обеих версий.');
   }
+}
+
+// An existing schedule can be overdue when the editor restarts or a backup is restored.
+export function validateSchedule(value: unknown): asserts value is string {
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) {
+    throw Error('Проверьте дату публикации.');
+  }
+}
+
+export function validateArticle(draft: Draft, action: ArticleAction, scheduled?: string) {
+  validate(draft, action === 'publish' || action === 'schedule');
+  if (action === 'schedule') {
+    validateSchedule(scheduled);
+    if (Date.parse(scheduled) <= Date.now()) throw Error('Выберите дату публикации в будущем.');
+  } else if (scheduled !== undefined) {
+    throw Error('Укажите дату только для отложенной публикации.');
+  }
+}
+
+export function checkDraftAccess(action: ArticleAction, currentSchedule?: string) {
+  if (action !== 'save' || currentSchedule) throw Error('Изменить выпуск может только владелец.');
 }

@@ -34,7 +34,7 @@ function connect() {
         if (response.ok) return location.reload();
         if (response.status === 401) return report('Время входа истекло. Повторите попытку.');
       } catch { return report('Сервер недоступен. Проверьте соединение.'); }
-      report('Доступ закрыт. Выберите аккаунт владельца.');
+      report('Доступ закрыт. Выберите аккаунт с доступом к редакции.');
     },
   });
   identity.renderButton(googleButton, {

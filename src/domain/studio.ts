@@ -1,6 +1,6 @@
 export const studio = {
   name: 'QUSAD.prod Studio', founded: 2026,
-  email: 'qusad.prod@gmail.com', telegram: '@prodbyqusad',
+  email: 'qusad.prod@gmail.com', telegram: '@QUSADprod',
   founder: 'team/dmitry-ostrovsky/',
   tagline: {
     ru: 'Создаём сайты, мобильные приложения и бизнес-системы. Подключаем ИИ, настраиваем инфраструктуру и поддерживаем продукты после запуска.',
@@ -10,11 +10,11 @@ export const studio = {
 
 export const copy = (ru: string, en: string) => ({ ru, en });
 export const roles = [
-  { title: copy('Основатель · Full-stack разработчик','Founder · Full-stack developer'), detail: copy('Дмитрий Островский','Dmitry Ostrovsky'), href: studio.founder,
+  { title: copy('Основатель · Full-stack разработчик','Founder · Full-stack developer'), detail: copy('Дмитрий Островский','Dmitry Ostrovsky'), href: studio.founder, avatar:'/avatar.webp',
     expertise: copy('Веб, мобильные приложения, разработка игр, DevOps и тестирование.','Web, mobile apps, game development, DevOps and testing.') },
-  { title: copy('Инженер по ML и бэкенду','ML & backend engineer'), detail: copy('Андрей Перепёлкин','Andrey Perepyolkin'),
+  { title: copy('Инженер по ML и бэкенду','ML & backend engineer'), detail: copy('Андрей Перепёлкин','Andrey Perepyolkin'), href:'team/andrey-perepyolkin/',
     expertise: copy('Анализ данных, машинное обучение и базы данных. Python и C++.','Data science, machine learning and databases. Python and C++.') },
-  { title: copy('Инженер по QA и DevOps','QA & DevOps engineer'), detail: copy('Артём Прокопович','Artyom Prokopovich'),
+  { title: copy('Инженер по QA и DevOps','QA & DevOps engineer'), detail: copy('Артём Прокопович','Artyom Prokopovich'), href:'team/artyom-prokopovich/',
     expertise: copy('Веб-разработка с ИИ, базы данных и игровые прототипы.','AI-assisted web development, databases and game prototyping.') },
 ];
 
@@ -43,9 +43,11 @@ export const directions = [
   service('support','Поддержка и развитие','Maintenance & support','Аудит, модернизация и сопровождение','Audits, upgrades and ongoing support','Начинаем с воспроизводимых ошибок и карты зависимостей. Согласуем приоритеты, регламент реакции и план обновлений. Для каждого изменения фиксируем проверку и путь возврата к рабочей версии.','We start with reproducible issues and a dependency map. We agree on priorities, response procedures and an upgrade plan. Each change includes verification and a rollback path.'),
 ];
 export const telegramService = service('telegram','Telegram-боты и Mini Apps','Telegram bots and Mini Apps','Сервисы внутри мессенджера','Services inside Telegram','Выбираем диалог с ботом для простых обращений или Mini App для каталогов и форм. Согласуем роли, интеграцию с CRM, повторные запросы и передачу оператору.','We choose a bot for simple conversations or a Mini App for catalogues and forms. We specify roles, CRM integration, retries and handover to an operator.');
+// Keep existing published menu labels when a destination changes.
+export const studioMenuKey = (path:string) => 'menu.'+(path==='studio/#team'?'team/':path);
 export const studioLinks = [
   ['studio/',copy('О студии','About us')],
-  ['team/',copy('Команда','Team')],
+  ['studio/#team',copy('Команда','Team')],
   ['studio/process/',copy('Как работаем','Our process')],
   ['studio/technologies/',copy('Технологии','Technologies')],
 ] as const;

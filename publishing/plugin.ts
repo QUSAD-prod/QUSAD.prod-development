@@ -1,34 +1,23 @@
+import { startBlogSchedule } from './blogSchedule.ts';
 import { studio as studioConfig } from '../src/domain/studio.ts';
-import { encodeImage } from './media.ts';
+import { uploadImage, mediaAction } from './media.ts';
 import { inquiryAction, localInquiries } from './inquiries.ts';
-import { inquiryPaths } from './inquiry.ts';
-import { indexedPaths, mapPath, searchEntry, searchPath, type SearchItem } from './search.ts';
+import { indexedPaths, mapPath, searchEntry, type SearchItem } from './search.ts';
 import { pageAction, startSchedule } from './pageContent.ts';
-import { studioPaths } from './studioPages.ts';
+import { publication, templatePath as publicationTemplatePath } from './publication.ts';
+import { liveImageIds } from './pageMedia.ts';
+import { devStyles } from './devStyles.ts';
 import { readFileSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
-import { locales, type Locale, type Publication } from './model.ts';
-import { imageIds, legacy, page, renderMarkdown, sitemap } from './pages.ts';
+import { locales, type Locale } from './model.ts';
+import { imageIds, legacy, renderMarkdown, sitemap } from './pages.ts';
 import { collection } from './store.ts';
-import { projectPaths } from './projects.ts';
 import { firestoreStore } from './firestore.ts';
 
 type Store = ReturnType<typeof collection> | ReturnType<typeof firestoreStore>;
-const index = '/articles/';
-const pathsFor = (base: string[], posts: Publication[]) =>
-  [...new Set([...base, ...studioPaths, ...inquiryPaths, searchPath]), ...projectPaths, ...posts.map(post => index + post.slug + '/'), mapPath];
 
-function recordKey(path:string) {
-  return path==='/'||path.startsWith('/projects/')?'projects/':path.slice(1);
-}
-
-function templatePath(path: string) {
-  if (path===mapPath || inquiryPaths.includes(path) || path===searchPath || studioPaths.includes(path)) return '/studio/';
-  return path.startsWith('/projects/') ? '/projects/' : path.startsWith('/articles/') ? index : path;
-}
-
-async function studioRequest(req: IncomingMessage, store: Store, refresh?:()=>void) {
+async function studioRequest(req: IncomingMessage, store: Store, refresh?:()=>void, refreshBlog?:()=>void) {
   if (req.method !== 'POST' || req.headers.origin !== 'http://127.0.0.1:5180' ||
       req.headers['content-type'] !== 'application/json') throw new Error('Локальный доступ запрещён.');
   let body = '';
@@ -48,12 +37,15 @@ async function studioRequest(req: IncomingMessage, store: Store, refresh?:()=>vo
     return result;
   }
   switch (action) {
+    case 'imageInfo': case 'cropImage': case 'imageOriginal': return mediaAction(store, request);
     case 'images': return store.listImages();
     case 'list': return store.read();
     case 'preview': return renderMarkdown(markdown).replaceAll('<img src="/media/', '<img src="/admin/media/');
-    case 'save': case 'publish': case 'withdraw': {
-      if(action==='publish') for(const id of new Set(locales.flatMap(lang=>imageIds(draft[lang].markdown)))) await store.getImage(id);
-      return store.save(draft, version, action);
+    case 'save': case 'publish': case 'schedule': case 'withdraw': {
+      if(action==='publish'||action==='schedule') for(const id of new Set(locales.flatMap(lang=>imageIds(draft[lang].markdown)))) await store.getImage(id);
+      const result=await store.save(draft, version, action, request.scheduled);
+      refreshBlog?.();
+      return result;
     }
     default: throw new Error('Неизвестная команда.');
   }
@@ -83,16 +75,39 @@ export function publishing(): Plugin {
     },
     configureServer(server) {
       const schedule=studio?startSchedule(store.pages,()=>{}):undefined;
-      server.httpServer?.once('close',()=>schedule?.stop());
+      const blog=studio?startBlogSchedule(store,()=>{}):undefined;
+      server.httpServer?.once('close',()=>{ schedule?.stop(); blog?.stop(); });
       server.middlewares.use(async (req, res, next) => {
         const [raw, query] = (req.url || '/').split(/\?(.*)/s);
         const send = (body: string, type = 'text/html', status = 200) => {
           res.writeHead(status, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store' });
           res.end(body);
         };
+        // Dev mode gets one blocking, compiled stylesheet instead of Vite's
+        // JavaScript CSS injection, so opening a page never flashes white.
+        async function devHtml(file: string, html: string) {
+          if (!studio) return server.transformIndexHtml(file, html);
+          try {
+            const stripped = html.replace(/<link rel="stylesheet" href="\/src\/[^"]+"\s*\/?>/g, '');
+            const transformed = await server.transformIndexHtml(file, stripped);
+            const withoutModules = transformed.replace(/<script type="module" src="\/src\/[^"]+\.(?:scss|css)(?:\?[^"]*)?"><\/script>/g, '');
+            return withoutModules.replace('</head>', '<link rel="stylesheet" href="/__qusad/studio.css">\n</head>');
+          } catch {
+            return server.transformIndexHtml(file, html);
+          }
+        }
         try {
+          const localStudio = studio && req.headers.host === '127.0.0.1:5180' && req.socket.remoteAddress === '127.0.0.1';
+          if (raw === '/api/inquiries') {
+            if (req.method === 'GET') return send(JSON.stringify({ enabled: false, demo: localStudio }), 'application/json');
+            return send(JSON.stringify('Приём заявок отключён.'), 'application/json', 503);
+          }
+          if (raw === '/__qusad/studio.css') {
+            if (!studio) return send('', 'text/plain', 404);
+            return send(await devStyles(), 'text/css');
+          }
           if (raw.startsWith('/admin/')) {
-            if (!studio || req.headers.host !== '127.0.0.1:5180' || req.socket.remoteAddress !== '127.0.0.1') {
+            if (!localStudio) {
               return send('', 'text/plain', 404);
             }
             if (raw === '/admin/upload') {
@@ -105,25 +120,32 @@ export function publishing(): Plugin {
                 chunks.push(chunk);
               }
               try {
-                const id=await store.putImage(await encodeImage(Buffer.concat(chunks)));
+                const id=await uploadImage(store,Buffer.concat(chunks));
                 return send(JSON.stringify('/media/'+id+'.webp'),'application/json');
-              } catch {return send(JSON.stringify('Не удалось обработать фото. Проверьте формат и размер.'),'application/json',400);}
+              } catch (error) {
+                const message = error instanceof Error && error.message.startsWith('Этот кадр')
+                  ? error.message : 'Не удалось обработать фото. Проверьте формат и размер.';
+                return send(JSON.stringify(message),'application/json',400);
+              }
             }
             if (raw === '/admin/api') {
-              try { return send(JSON.stringify(await studioRequest(req, store, schedule?.refresh)), 'application/json'); }
+              try { return send(JSON.stringify(await studioRequest(req, store, schedule?.refresh, blog?.refresh)), 'application/json'); }
               catch (error) {
                 return send(JSON.stringify(error instanceof Error ? error.message : 'Ошибка'), 'application/json', 400);
               }
             }
             if (raw === '/admin/') {
               const shell = readFileSync('publishing/studio.html', 'utf8');
-              return send(await server.transformIndexHtml(raw, shell.replace('<html ', `<html data-backend="${backend}" `)));
+              return send(await server.transformIndexHtml(raw, shell.replace('<html ', '<html data-backend="' + backend + '" ')));
             }
           }
           const photo=raw.match(/^\/(admin\/)?media\/([a-f0-9]{64})\.webp$/);
           if(photo){
             if(photo[1] && req.headers['sec-fetch-site']==='cross-site') return send('', 'text/plain',403);
-            if(!photo[1] && !(await store.published()).some(post=>locales.some(l=>imageIds(post[l].markdown).includes(photo[2]))))return send('', 'text/plain',404);
+            const publishedPosts = await store.published();
+            const publishedImage = publishedPosts.some(post=>locales.some(l=>imageIds(post[l].markdown).includes(photo[2])));
+            const inPages = !photo[1] && liveImageIds(await store.pages.read()).has(photo[2]);
+            if(!photo[1] && !publishedImage && !inPages) return send('', 'text/plain',404);
             try {
               const data=await store.getImage(photo[2]);
               res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'});
@@ -136,21 +158,23 @@ export function publishing(): Plugin {
           if (indexLang) {
             const posts = await store.published();
             const records = await store.pages.read();
-            const results = indexedPaths(pathsFor(paths, posts)).filter(path=>path!==mapPath).map(path=>{
-              const template=readFileSync('.'+templatePath(path)+'index.html','utf8');
-              return searchEntry(path,page(template,path,indexLang,posts,records[recordKey(path)]?.live?.value,[],records["projects/"]?.live?.value));
+            const {paths: all, render} = publication(paths, posts, records);
+            const results = indexedPaths(all).filter(path=>path!==mapPath).map(path=>{
+              const template=readFileSync('.'+publicationTemplatePath(path)+'index.html','utf8');
+              return searchEntry(path,render(template,path,indexLang,[]));
             }).filter((entry):entry is SearchItem=>!!entry);
             if(mapLang) {
-              const file=templatePath(mapPath)+'index.html';
+              const file=publicationTemplatePath(mapPath)+'index.html';
               const template=readFileSync('.'+file,'utf8');
-              return send(await server.transformIndexHtml(file,page(template,mapPath,mapLang,posts,undefined,results)));
+              return send(await devHtml(file, render(template,mapPath,mapLang,results)));
             }
             return send(JSON.stringify(results),'application/json');
           }
           if (raw !== '/sitemap.xml' && !/^\/(?:[a-z0-9-]+\/)*(?:[a-z0-9-]+|index\.html)?$/.test(raw)) return next();
           const posts = locales.some(lang=>raw==='/'+lang+'/'+studioConfig.founder) || /^\/(?:ru|en)\/$/.test(raw) || /^\/(?:sitemap\.xml|(?:(?:ru|en)\/)?articles(?:\/|$))/.test(raw)
             ? await store.published() : [];
-          const all = pathsFor(paths, posts);
+          const records = await store.pages.read();
+          const {paths: all, render} = publication(paths, posts, records);
           if (raw === '/sitemap.xml') return send(sitemap(indexedPaths(all)), 'application/xml');
           const normalized = raw.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
           const lang = normalized.match(/^\/(ru|en)\//)?.[1] as Locale | undefined;
@@ -161,11 +185,9 @@ export function publishing(): Plugin {
             return res.end();
           }
           if (!lang) return send(legacy(path));
-          const file = templatePath(path) + 'index.html';
+          const file = publicationTemplatePath(path) + 'index.html';
           const template = readFileSync('.' + file, 'utf8');
-          const records = studioPaths.includes(path)||path.startsWith('/services/')||recordKey(path)==='projects/' ? await store.pages.read() : {};
-          const revision=records[recordKey(path)]?.live;
-          return send(await server.transformIndexHtml(file, page(template, path, lang, posts, revision?.value,[],records["projects/"]?.live?.value)));
+          return send(await devHtml(file, render(template, path, lang, [])));
         } catch (error) { next(error); }
       });
     },
@@ -174,8 +196,9 @@ export function publishing(): Plugin {
       async handler(_, bundle) {
         const posts = await store.published();
         const records = await store.pages.read();
-        const all = pathsFor(paths, posts);
+        const {paths: all, render} = publication(paths, posts, records);
         const ids = new Set(posts.flatMap(post => locales.flatMap(lang => imageIds(post[lang].markdown))));
+        for (const id of liveImageIds(records)) ids.add(id);
         for (const id of ids) {
           const source = await store.getImage(id);
           this.emitFile({ type: 'asset', fileName: 'media/' + id + '.webp', source });
@@ -188,9 +211,9 @@ export function publishing(): Plugin {
         const search: Record<Locale, SearchItem[]> = {ru:[],en:[]};
         for (const path of all) {
           const file = path.slice(1) + 'index.html';
-          const template = templates.get(templatePath(path))!;
+          const template = templates.get(publicationTemplatePath(path))!;
           for (const lang of locales) {
-            const source = page(template, path, lang, posts, records[recordKey(path)]?.live?.value,search[lang],records["projects/"]?.live?.value);
+            const source = render(template, path, lang, search[lang]);
             const entry = searchEntry(path,source);
             if (entry) search[lang].push(entry);
             this.emitFile({ type: 'asset', fileName: lang + '/' + file, source });

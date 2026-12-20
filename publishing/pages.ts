@@ -1,9 +1,10 @@
 import { excludedCases, filterServiceCases, withPlacement } from './caseSettings.ts';
-import { inquiryPage, inquiryPaths } from './inquiry.ts';
+import { inquiryPage, inquiryPaths, policyPage, policyPaths } from './inquiry.ts';
 import { mapPath, searchPage, searchPath, visitorMap, type SearchItem } from './search.ts';
 import { siteData } from '../src/data/data.ts';
 import { studio, roles, directions } from '../src/domain/studio.ts';
 import { studioPage, studioPaths, type Page } from './studioPages.ts';
+import { teamPage, teamTemplate, withTeam } from './team.ts';
 import { createHash } from 'node:crypto';
 import { servicePage } from './services.ts';
 import { projectPage } from './projects.ts';
@@ -80,9 +81,17 @@ ${alternates(path)}
 </script></head><body><div class="winter-sky" aria-hidden="true" inert></div><div class="winter-lights" aria-hidden="true" inert></div><a href="/ru${path}" lang="ru">Русский</a> · <a href="/en${path}">English</a></body></html>`;
 }
 
-export function page(template: string, path: string, lang: Locale, posts: Publication[], override?: Page, entries:SearchItem[]=[], placement?:Page) {
+export function page(template: string, path: string, lang: Locale, posts: Publication[], override?: Page, entries:SearchItem[]=[], placement?:Page, fields: Record<string, Page['title']> = {}, team?: Page, serviceOverride?: (slug:string)=>Page|undefined) {
+  if (path==='/team/') {
+    const target='/'+lang+'/studio/#team';
+    const teamLabel=escape(override?.title[lang] ?? (lang==='ru'?'Команда':'Team'));
+    return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
+      <meta http-equiv="refresh" content="0;url=${target}">
+      <link rel="canonical" href="${site}/${lang}/studio/"><title>${teamLabel}</title>
+      </head><body><main><a href="${target}">${teamLabel}</a></main></body></html>`;
+  }
   const url = site + '/' + lang + path;
-  const html = (lang === 'en' ? english(template) : template)
+  let html = (lang === 'en' ? english(template) : template)
     .replace('</head>', `<script>
       // Preserve project bookmarks saved before project pages had their own URLs.
       function followProjectHash() {
@@ -98,6 +107,11 @@ export function page(template: string, path: string, lang: Locale, posts: Public
     .replace(/(<meta property="og:image" content="https:\/\/qusad-prod\.com\/)avatar\.(jpg|webp)"/,
       (original,prefix)=>path==='/'+studio.founder?original:prefix+'reel-media/qusad-current-home.webp"')
     .replaceAll('"url": "https://qusad-prod.com/"', `"url": "${url}"`);
+  if (Object.keys(fields).length) {
+    const attribute = escape(JSON.stringify(fields));
+    html = html.replace('<html ', () => '<html data-copy="' + attribute + '" ');
+  }
+  if (policyPaths.includes(path)) return policyPage(html,lang,path==='/cookies/');
   if (inquiryPaths.includes(path)) return inquiryPage(html,lang,path==='/contact/');
   if (path === mapPath) return visitorMap(html,lang,entries,escape);
   if (path === searchPath) return searchPage(html,lang);
@@ -107,10 +121,14 @@ export function page(template: string, path: string, lang: Locale, posts: Public
     const links=list.map(post=>`<li><a href="/${lang}/articles/${post.slug}/" data-date="${post.published.slice(0,10)}">${escape(post[lang].title)}</a></li>`);
     return source.replace('</main>',()=>'<ul data-post-links>'+links.join('')+'</ul></main>');
   }
+  if (path.startsWith('/team/') && path !== '/team/' && path !== '/' + studio.founder) {
+    return teamPage(html, path, lang, escape, team ?? teamTemplate, placement);
+  }
   if (path === '/' + studio.founder) {
     const { personalInfo, workExperience, education, highlights } = siteData;
+    if (fields['profile.name']) html = html.replace(/<h1>[^]*?<\/h1>/, () => '<h1>'+escape(fields['profile.name'][lang])+'</h1>');
     const profile = [
-      '<p>' + escape(personalInfo.summary[lang]) + '</p>',
+      '<p>' + escape((fields['profile.summary'] ?? personalInfo.summary)[lang]) + '</p>',
       ...highlights.map(h => '<p><a href="/'+lang+'/projects/'+h.projectId+'/">'+escape(h.value+' '+h.label[lang])+'</a></p>'),
       ...workExperience.map(job => '<h2>'+escape(job.company[lang])+'</h2><p>'+escape(job.position[lang])+'</p>'),
       ...education.map(item => '<h2>'+escape(item.institution[lang])+'</h2><p>'+escape(item.specialization[lang])+'</p>'),
@@ -118,14 +136,18 @@ export function page(template: string, path: string, lang: Locale, posts: Public
     return withPosts(html.replace('</main>', () => profile.join('')+'</main>'),true);
   }
   if (path === '/') {
-    const sections = [...directions, {path:'team/', title:{ru:'Команда',en:'Team'}},
+    if (fields.tagline) {
+      const heading = [1,2,3].map(i => fields['hero.line'+i][lang]).join(' ');
+      html = html.replace(/<h1>[^]*?<\/h1>\s*<p>[^]*?<\/p>/, () => '<h1>'+escape(heading)+'</h1><p>'+escape(fields.tagline[lang])+'</p>');
+    }
+    const sections = [...directions, {path:'studio/#team', title:{ru:'Команда',en:'Team'}},
       {path:'products/',title:{ru:'Продукты',en:'Products'}}, {path:'studio/',title:{ru:'Студия',en:'Studio'}}];
-    return withPlacement(withPosts(html),override).replace('</ul>', () => sections.map(item =>
+    return withPlacement(withPosts(withTeam(html, team)),override).replace('</ul>', () => sections.map(item =>
       '<li><a href="/'+lang+'/'+item.path+'">'+escape(item.title[lang])+'</a></li>').join('')+'</ul>');
   }
-  if (studioPaths.includes(path)) return studioPage(html,path,lang,escape,override,excludedCases(placement));
-  if (path.startsWith('/services/')) return servicePage(filterServiceCases(html,excludedCases(placement)), url, lang);
-  if (path.startsWith('/projects/')) return projectPage(path==='/projects/'?withPlacement(html,override):html, path, lang, escape, override);
+  if (studioPaths.includes(path) || path.startsWith('/products/')) return studioPage(html,path,lang,escape,override,excludedCases(placement),placement,team);
+  if (path.startsWith('/services/')) return servicePage(filterServiceCases(html,excludedCases(placement)), url, lang, escape, serviceOverride);
+  if (path.startsWith('/projects/')) return projectPage(path==='/projects/'?withPlacement(html,override):html, path, lang, escape, override, team);
   if (!path.startsWith('/articles/')) return html;
   const label=(post:Publication)=>{
     const copy=post[lang];

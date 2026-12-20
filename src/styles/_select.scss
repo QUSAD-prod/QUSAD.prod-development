@@ -1,0 +1,56 @@
+// Keep native keyboard, form submission and touch picker behaviour.
+select:not([multiple]) {
+  --field-bg: var(--bg-elevated, #141924);
+  --field-text: var(--text, #f3f5fa);
+  --field-line: color-mix(in srgb, var(--accent) 32%, var(--field-bg));
+  appearance: none;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 10px 44px 10px 16px;
+  border: 1px solid var(--field-line);
+  border-radius: 14px;
+  background: var(--field-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23748bc4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 15px center / 16px no-repeat;
+  color: var(--field-text);
+  font: 500 16px/1.35 var(--font-sans, 'Geist Variable', system-ui, sans-serif);
+  text-overflow: ellipsis;
+  transition: border-color .18s, background-color .18s;
+  &:enabled:hover { border-color: var(--accent); }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  &:disabled { opacity: .6; cursor: not-allowed; }
+  &[data-currency] { min-width: 106px; border-radius: 24px; }
+  option { color: var(--field-text); background: var(--field-bg); }
+
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    &, &::picker(select) { appearance: base-select; }
+    &::picker-icon { display: none; }
+    &::picker(select) {
+      margin-block: 6px;
+      padding: 5px;
+      border: 1px solid var(--field-line);
+      border-radius: 16px;
+      background: var(--field-bg);
+      color: var(--field-text);
+      box-shadow: 0 12px 36px #07122c24;
+      max-height: min(45dvh, 360px);
+      max-width: calc(100vw - 24px);
+      overflow: auto;
+    }
+    option {
+      padding: 10px 12px;
+      min-height: 42px;
+      border-radius: 11px;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      &:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--accent) 14%, var(--field-bg)); }
+      &:checked { background: var(--action-bg, #b6ccff); color: var(--action-text, #101933); }
+      &:disabled { opacity: .55; cursor: not-allowed; }
+    }
+  }
+  @media (forced-colors: active) {
+    appearance: auto;
+    background: Canvas;
+    &::picker-icon { display: revert; }
+  }
+}

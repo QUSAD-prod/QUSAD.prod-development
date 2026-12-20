@@ -6,10 +6,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { SocialLinks } from './SocialLinks';
 import { Navigation } from './SiteNavigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
-import breakpoints from '../styles/breakpoints.module.scss';
 import './MobileMenu.scss';
-
-const DESKTOP_QUERY = `(width > ${breakpoints.menu})`;
 
 interface MobileMenuProps {
   open: boolean;
@@ -27,17 +24,6 @@ export function MobileMenu({ open, onClose, activeId }: MobileMenuProps) {
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
-
-  // Если окно расширили до десктопа — меню больше не нужно
-  useEffect(() => {
-    if (!open) return;
-    const media = window.matchMedia(DESKTOP_QUERY);
-    const onChange = () => {
-      if (media.matches) onClose();
-    };
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [open, onClose]);
 
   // Закрываем синхронно, чтобы переход по якорю шёл уже без модального окна
   const closeNow = () => dialogRef.current?.close();

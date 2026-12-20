@@ -40,6 +40,10 @@
 @mixin action-colors {
   background: var(--action-bg);
   color: var(--action-text);
+  &:is(:hover,:focus-visible) {
+    background-color: color-mix(in srgb, var(--action-bg) 80%, white);
+    color: var(--action-text);
+  }
 }
 
 @mixin motion {
@@ -61,5 +65,19 @@
   background: var(--icon-surface);
   border: 1px solid var(--icon-border);
   border-radius: 50%;
-  box-shadow: inset 0 1px 0 #ffffff18;
+  box-shadow: none;
+}
+
+// Keep the numeric column stable as 09 becomes 10.
+@mixin list-number($size: clamp(24px, 2.55vw, 46px)) {
+  font-family: 'QUSAD Stencil', var(--font-mono);
+  font-size: $size;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+  flex: none;
+  // The font contains the inset outline so the stencil gaps stay open.
+  color: var(--index-color);
 }

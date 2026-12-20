@@ -1,3 +1,4 @@
+import { publishedCopy } from '../data/publishedCopy';
 import { createContext, useCallback, useContext } from 'react';
 import type { Language } from '../types';
 import { strings, type StringKey } from '../i18n/strings';
@@ -20,5 +21,5 @@ export function useLanguage(): LanguageContextValue {
 /** Возвращает функцию перевода для текущего языка. */
 export function useT(): (key: StringKey) => string {
   const { language } = useLanguage();
-  return useCallback((key: StringKey) => strings[key][language], [language]);
+  return useCallback((key: StringKey) => publishedCopy(key,strings[key])[language], [language]);
 }

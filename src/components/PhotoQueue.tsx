@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Attachment } from '../utils/markdownImages';
+import { CropButton } from './ImageCropper';
 
 function Thumbnail({ file }: { file: File }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,7 +43,7 @@ export function PhotoQueue({ files, change, insert, notice }: Props) {
     {files.length > 0 && <>
       <small>Поставьте курсор в тексте. Вставьте все фото в порядке выбора или каждое отдельно.</small>
       <ol>{files.map((item, index) => <li key={item.id}>
-        <Thumbnail file={item.file} />
+        {item.path ? <img src={'/admin'+item.path} width={60} alt="" /> : <Thumbnail file={item.file} />}
         <div>
           <label>{index + 1}. {item.file.name}
             <input aria-label={`Описание фото ${index + 1}`} value={item.alt} maxLength={400} placeholder="Описание для читателей"
@@ -50,6 +51,9 @@ export function PhotoQueue({ files, change, insert, notice }: Props) {
           </label>
           {item.error && <p role="alert">{item.error}</p>}
           <button onClick={() => insert([item])}>Вставить</button>
+          <CropButton source={item.path?.slice('/media/'.length, -'.webp'.length) ?? item.file}
+            onSelect={id => change(files.map(photo => photo === item ?
+              { ...photo, path: '/media/' + id + '.webp', error: undefined } : photo))} />
           <button onClick={() => change(files.filter(photo => photo !== item))}>Убрать</button>
         </div>
       </li>)}</ol>

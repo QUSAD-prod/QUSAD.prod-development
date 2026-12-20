@@ -1,7 +1,7 @@
 # Dmitry Ostrovsky
 **Flutter Developer**
 
-Ryazan, Russia · qusad.prod@gmail.com · Telegram: @prodbyqusad  
+Ryazan, Russia · qusad.prod@gmail.com · Telegram: [@QUSADprod](https://t.me/QUSADprod)<br>
 GitHub: QUSAD-prod · LinkedIn: dmitriy-ostrovskiy · Portfolio: qusad-prod.com
 
 ## Summary

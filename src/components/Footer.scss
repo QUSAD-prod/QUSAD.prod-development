@@ -1,6 +1,7 @@
 @use '@/styles/tools' as ui;
 
 .footer {
+  overflow-wrap: anywhere;
   background: var(--bg);
   border-top: 1px solid var(--border);
   color: var(--text-muted);
