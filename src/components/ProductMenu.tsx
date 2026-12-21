@@ -8,8 +8,8 @@ import { directions, studioLinks, studioMenuKey } from '../domain/studio';
 import { HOME_URL } from './navigation';
 import { IconArrowUpRight } from './icons';
 
-export function MenuGroup({ group, number, mobile, onNavigate }: {
-  group: 'products' | 'services' | 'studio'; number: number; mobile?: boolean; onNavigate?: () => void }) {
+export function MenuGroup({ group, active, number, mobile, onNavigate }: {
+  group: 'products' | 'services' | 'studio'; active: boolean; number: number; mobile?: boolean; onNavigate?: () => void }) {
   const t = useT();
   const { language } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -42,6 +42,7 @@ export function MenuGroup({ group, number, mobile, onNavigate }: {
       }
     }}>
     <button ref={trigger} type="button" className={mobile ? 'menu-sheet__link' : 'nav__link'}
+      aria-current={active ? 'location' : undefined}
       aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
       {mobile && <span className="menu-sheet__number" aria-hidden="true">{String(number).padStart(2,'0')}</span>}
       {t(`nav.${group}`)}<span className="product-menu__chevron" aria-hidden="true" />

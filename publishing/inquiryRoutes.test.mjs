@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { consentLifetime, readChoice } from '../src/domain/analytics.ts';
 import { privacyTerms } from '../src/domain/inquiries.ts';
 import { studio } from '../src/domain/studio.ts';
 import { inquiryPaths } from './inquiry.ts';
@@ -47,3 +48,16 @@ for (const lang of ['ru', 'en']) {
     }
   });
 }
+
+test('Analytics choices expire and never transfer to a different policy', () => {
+  const time = 1_800_000_000_000;
+  const accepted = JSON.stringify({version:'v1',allowed:true,time});
+  assert.equal(readChoice(accepted,'v1',time+1).allowed,true);
+  assert.equal(readChoice(JSON.stringify({version:'v1',allowed:false,time}),'v1',time).allowed,false);
+  assert.equal(readChoice(accepted,'v2',time),null);
+  assert.equal(readChoice(accepted,'v1',time+consentLifetime),null);
+  assert.equal(readChoice(accepted,'v1',time-1),null);
+  for (const invalid of [null,'','{','null',JSON.stringify({version:'v1',allowed:'yes',time})]) {
+    assert.equal(readChoice(invalid,'v1',time),null);
+  }
+});

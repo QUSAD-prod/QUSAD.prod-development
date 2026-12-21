@@ -117,7 +117,7 @@ html:has(.hero[data-in-transit]:not([data-landed], [data-jump-graphics='off'])) 
 
 html[data-motion='full']:has(.hero[data-landed]) {
     .hero__veil { animation: veil-arrival 1450ms ease-in-out backwards; }
-    .hero::before, .winter-sky, .winter-lights {
+    .hero::before, .winter-sky, .winter-front, .winter-lights {
       animation: home-arrival 1050ms ease-in-out backwards;
     }
     .header { animation: home-arrival 800ms ease-in-out 220ms backwards; }
@@ -135,7 +135,7 @@ html[data-motion='full']:has(.hero[data-landed]) {
     }
     &:has(.hero[data-skip-fade]) {
       .hero__veil, .hero::before, .header,
-      .hero__line > span, .hero__foot, .hero + *, .winter-sky, .winter-lights {
+      .hero__line > span, .hero__foot, .hero + *, .winter-sky, .winter-front, .winter-lights {
         animation-duration: 280ms;
         animation-delay: 0ms;
       }

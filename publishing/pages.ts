@@ -1,4 +1,4 @@
-import { excludedCases, filterServiceCases, withPlacement } from './caseSettings.ts';
+import { excludedCases, filterServiceCases, visibleCases, withPlacement } from './caseSettings.ts';
 import { inquiryPage, inquiryPaths, policyPage, policyPaths } from './inquiry.ts';
 import { mapPath, searchPage, searchPath, visitorMap, type SearchItem } from './search.ts';
 import { siteData } from '../src/data/data.ts';
@@ -12,7 +12,9 @@ import MarkdownIt from 'markdown-it';
 import translations from '../src/i18n/static.en.json' with { type: 'json' };
 import { categories, locales, type Locale, type Publication } from './model.ts';
 
-const site = 'https://qusad-prod.com';
+import { site, studioSchema, website } from './seo.ts';
+import { strings } from '../src/i18n/strings.ts';
+import { featuredProjects } from '../src/data/derived.ts';
 const md = new MarkdownIt({ html: false });
 const escape = md.utils.escapeHtml;
 const dictionary: Record<string, string> = translations;
@@ -66,6 +68,7 @@ export function legacy(path: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>QUSAD.prod</title>
 ${alternates(path)}
+${path === '/' ? website : ''}
 <script>
   // The language redirect must not turn a fresh landing into an internal visit.
   ${path === '/' ? `if (!document.referrer || new URL(document.referrer).origin !== location.origin) {
@@ -78,7 +81,7 @@ ${alternates(path)}
   try { lang = localStorage.getItem('language'); } catch {}
   if (lang !== 'ru' && lang !== 'en') lang = /^ru(-|$)/i.test(navigator.language) ? 'ru' : 'en';
   location.replace('/' + lang + '${path}' + location.search + location.hash);
-</script></head><body><div class="winter-sky" aria-hidden="true" inert></div><div class="winter-lights" aria-hidden="true" inert></div><a href="/ru${path}" lang="ru">Русский</a> · <a href="/en${path}">English</a></body></html>`;
+</script></head><body><a href="/ru${path}" lang="ru">Русский</a> · <a href="/en${path}">English</a></body></html>`;
 }
 
 export function page(template: string, path: string, lang: Locale, posts: Publication[], override?: Page, entries:SearchItem[]=[], placement?:Page, fields: Record<string, Page['title']> = {}, team?: Page, serviceOverride?: (slug:string)=>Page|undefined) {
@@ -128,6 +131,7 @@ export function page(template: string, path: string, lang: Locale, posts: Public
     const { personalInfo, workExperience, education, highlights } = siteData;
     if (fields['profile.name']) html = html.replace(/<h1>[^]*?<\/h1>/, () => '<h1>'+escape(fields['profile.name'][lang])+'</h1>');
     const profile = [
+      '<p><a href="/'+lang+'/studio/">QUSAD.prod Studio</a></p>',
       '<p>' + escape((fields['profile.summary'] ?? personalInfo.summary)[lang]) + '</p>',
       ...highlights.map(h => '<p><a href="/'+lang+'/projects/'+h.projectId+'/">'+escape(h.value+' '+h.label[lang])+'</a></p>'),
       ...workExperience.map(job => '<h2>'+escape(job.company[lang])+'</h2><p>'+escape(job.position[lang])+'</p>'),
@@ -140,10 +144,28 @@ export function page(template: string, path: string, lang: Locale, posts: Public
       const heading = [1,2,3].map(i => fields['hero.line'+i][lang]).join(' ');
       html = html.replace(/<h1>[^]*?<\/h1>\s*<p>[^]*?<\/p>/, () => '<h1>'+escape(heading)+'</h1><p>'+escape(fields.tagline[lang])+'</p>');
     }
+    const base = '/' + lang + '/';
     const sections = [...directions, {path:'studio/#team', title:{ru:'Команда',en:'Team'}},
-      {path:'products/',title:{ru:'Продукты',en:'Products'}}, {path:'studio/',title:{ru:'Студия',en:'Studio'}}];
-    return withPlacement(withPosts(withTeam(html, team)),override).replace('</ul>', () => sections.map(item =>
-      '<li><a href="/'+lang+'/'+item.path+'">'+escape(item.title[lang])+'</a></li>').join('')+'</ul>');
+      {path:'products/',title:{ru:'Продукты',en:'Products'}}, {path:'studio/',title:{ru:'Студия',en:'Studio'}},
+      {path:'industries/',title:{ru:'Отрасли',en:'Industries'}}, {path:'contact/',title:{ru:'Контакты',en:'Contact'}},
+      {path:'sitemap/',title:{ru:'Карта сайта',en:'Site map'}}];
+    const founder = team?.rows.find(row=>row.person==='founder')?.title ?? roles[0].detail;
+    const organization = studioSchema(lang, founder, (fields.tagline ?? studio.tagline)[lang]);
+    // Mirror the published reel in the initial document, including CMS ordering and visibility.
+    const cases = new Map(visibleCases(override).map(entry=>[entry.project.id,entry.project]));
+    const ids = override ? override.rows.filter(row=>row.layout==='highlight' && !row.hidden).map(row=>row.path!.split('/')[1])
+      : featuredProjects.map(entry=>entry.project.id);
+    const work = ids.flatMap(id=>{
+      const project=cases.get(id);
+      return project ? [`<li><a href="${base}projects/${id}/">${escape(project.title[lang])}</a><p>${escape(project.description[lang])}</p></li>`] : [];
+    });
+    const summary = (work.length ? '<h2>'+strings['projects.featured'][lang]+'</h2><ul>'+work.join('')+'</ul>' : '')
+      + '<h2><a href="'+base+'studio/">'+escape((fields['home.studio'] ?? strings['home.studio'])[lang])+'</a></h2><p>'+escape((fields['home.story'] ?? strings['home.story'])[lang])+'</p>';
+    return withPlacement(withPosts(withTeam(html, team)),override)
+      .replace('</head>',()=>website+organization+'</head>')
+      .replace('</ul>', () => sections.map(item =>
+        '<li><a href="'+base+item.path+'">'+escape(item.title[lang])+'</a></li>').join('')+'</ul>')
+      .replace('</nav>',()=>'</nav>'+summary);
   }
   if (studioPaths.includes(path) || path.startsWith('/products/')) return studioPage(html,path,lang,escape,override,excludedCases(placement),placement,team);
   if (path.startsWith('/services/')) return servicePage(filterServiceCases(html,excludedCases(placement)), url, lang, escape, serviceOverride);
@@ -186,8 +208,8 @@ export function page(template: string, path: string, lang: Locale, posts: Public
 
 export function sitemap(paths: string[]) {
   const entries = paths.flatMap(path => locales.map(lang =>
-    `  <url><loc>${site}/${lang}${path}</loc>${locales.map(alternate=>
-      `<xhtml:link rel="alternate" hreflang="${alternate}" href="${site}/${alternate}${path}"/>`).join('')}</url>`));
+    `  <url><loc>${site}/${lang}${path}</loc>${[...locales,'x-default'].map(alternate=>
+      `<xhtml:link rel="alternate" hreflang="${alternate}" href="${site}${alternate==='x-default'?'':'/'+alternate}${path}"/>`).join('')}</url>`));
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries.join('\n')}

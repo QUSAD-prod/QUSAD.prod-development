@@ -125,7 +125,7 @@ export function teamPage(html:string,path:string,lang:Locale,escape:(text:string
   const initials=name.split(/ +/).slice(0,2).map(word=>word[0]).join('');
   const portrait=profile.avatar ? '<img class="about-portrait" width="192" height="192" alt="" src="'+escape(profile.avatar)+'">' :
     '<span class="about-portrait member-initials" aria-hidden="true">'+escape(initials)+'</span>';
-  const noInfo='<p class="member-empty">'+noData[lang]+'</p>';
+  const noInfo='<p class="member-empty"><span data-nosnippet>'+noData[lang]+'</span></p>';
   const detail=(text?:Text)=>text?.[lang]?'<p>'+escape(text[lang])+'</p>':noInfo;
   const heading=(title:Text)=>`<div class="section-head"><h2 class="section-title">${title[lang]}</h2></div>`;
   const section=(title:Text,content:string)=>`
@@ -167,6 +167,6 @@ export function teamPage(html:string,path:string,lang:Locale,escape:(text:string
     ${section(copy('Контакты','Contact'),detail(profile.contacts))}
   </main>`;
   return html.replace(/STUDIO_TITLE|STUDIO_LEAD/g,key=>escape(key==='STUDIO_TITLE'?name+' — '+studio.name:description))
-    .replace(/<meta property="og:image"[^>]*>/,()=>profile.avatar?'<meta property="og:image" content="https://qusad-prod.com'+escape(profile.avatar)+'" />':'')
+    .replace(/<meta property="og:image"[^>]*>/,()=>profile.avatar?'<meta property="og:image" content="https://qusad-prod.com'+escape(profile.avatar)+'" />':'<meta property="og:image" content="https://qusad-prod.com/reel-media/qusad-current-home.webp" />')
     .replace('<main></main>',()=>content);
 }

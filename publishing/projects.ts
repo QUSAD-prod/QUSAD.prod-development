@@ -1,3 +1,4 @@
+import { breadcrumbs } from './seo.ts';
 import { projectPeriod } from '../src/utils/projectYears.ts';
 import { caseShots, productEntries, resolvedEntries } from './caseSettings.ts';
 import type { Page } from './studioPages.ts';
@@ -56,6 +57,7 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
     ?? studioCases[0]?.project ?? project;
   const title = escape(project.title[lang]);
   const { name, subtitle } = splitTitle(project.title[lang]);
+  const pageTitle = subtitle ? title : (lang==='ru'?'Кейс разработки — ':'Development case study — ')+title;
   const description = escape(project.description[lang]);
   const t = (key: StringKey) => escape(strings[key][lang]);
   const shots = caseShots(project.id,settings);
@@ -128,7 +130,8 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
     </main>
     <div id="service-footer"></div>`;
   return html.replace('data-page="projects"', `data-page="projects" data-project="${project.id}"${studioCases.includes(entries[index])?'':' data-profile-only'}`)
-    .replace(/<title>.*?<\/title>/, () => `<title>${title} | QUSAD.prod</title>`)
+    .replace('</head>',()=>breadcrumbs(lang,[[lang==='ru'?'Кейсы':'Work','projects/'],[name,path.slice(1)]])+'</head>')
+    .replace(/<title>.*?<\/title>/, () => `<title>${pageTitle} | QUSAD.prod</title>`)
     .replace(/((?:name="description"|property="og:(?:title|description)")\s+content=")[^"]*/g,
       (_, prefix) => prefix + (prefix.includes('og:title') ? title : description))
     .replace(/<meta property="og:image"[^>]*>/, () => `<meta property="og:image" content="https://qusad-prod.com${escape(preview)}">`)

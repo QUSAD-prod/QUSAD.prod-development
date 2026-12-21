@@ -1,7 +1,7 @@
 @use '@/styles/tools' as ui;
 
 // Этот файл включается только в праздничную сборку (см. vite.config.ts).
-.winter-sky, .winter-lights,
+.winter-sky, .winter-front, .winter-lights,
 .brand__text::before, .hero::before {
   pointer-events: none;
   user-select: none;
@@ -24,8 +24,8 @@
 // Надпись остаётся кликабельной целиком, шапка не расширяет зону клика.
 .winter-lights {
   position: fixed;
-  inset: calc(var(--header-h) - 13px) 0 auto;
-  z-index: calc(var(--layer-nav) + 1);
+  inset: calc(var(--header-h, 13px) - 13px) 0 auto;
+  z-index: calc(var(--layer-nav, 0) + 1);
   height: 32px;
   background: url('./lights.svg') center top / 308px 32px repeat-x;
 }
@@ -35,7 +35,7 @@ body:has(> .page) .winter-lights { top: 0; }
 .hero::before {
   content: '';
   position: absolute;
-  top: calc(var(--header-h) - 5px);
+  top: calc(var(--header-h, 13px) - 5px);
   right: clamp(var(--gutter), 9vw, 190px);
   height: clamp(128px, 22svh, 230px);
   aspect-ratio: 198 / 224;
@@ -43,8 +43,8 @@ body:has(> .page) .winter-lights { top: 0; }
   z-index: -1;
 }
 
-// Один контекст наложения на документ: фон → графика → снег → содержимое.
-// Снег не лежит над интерфейсом, даже на служебных страницах без React.
+// Один контекст наложения на документ: фон → метель → 3D → содержимое → редкие хлопья.
+
 body { isolation: isolate; }
 body .hero, body .page, body #contact { isolation: auto; }
 html[data-theme] body .hero { background: none; }
@@ -52,11 +52,11 @@ html[data-theme] body .hero { background: none; }
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -4;
+  z-index: -5;
   background: radial-gradient(ellipse at 82% 45%, #cbdcff, transparent 62%), var(--bg);
 }
-body .hero__art { z-index: -3; }
-body .hero::after, body .page__bg, body #contact::before, body .contact-depth { z-index: -2; }
+body .hero__world { z-index: -2; }
+body .hero::after, body .page__bg, body #contact::before, body .contact-depth { z-index: -4; }
 
 // Непрозрачные подложки: частицы видны в полях и зазорах, а не сквозь карточки.
 body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,
@@ -64,51 +64,55 @@ body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,
   background-color: var(--bg);
 }
 
-// Один тайл и одна transform-анимация, без полноэкранных масок и фильтров.
-// Не прокручиваем снег под размытием верхней панели.
-.winter-sky {
-  --winter-flakes: url('./snow.svg');
+.winter-sky, .winter-front {
+  display: none;
   position: fixed;
-  inset: var(--header-h) 0 0;
-  z-index: -1;
+  inset: 0;
   overflow: clip;
-  contain: paint;
+  contain: strict;
+  canvas {
+    position: absolute;
+    left: calc(-1 * var(--drift) - 30px);
+    top: calc(-1 * var(--fall) - 20px);
+    width: calc(100% + var(--drift) + 60px);
+    height: calc(100% + var(--fall) + 40px);
+    transition: translate 650ms ease-out;
+  }
 }
-[data-theme='light'] .winter-sky { --winter-flakes: url('./snow-light.svg'); }
+.winter-sky {
+  z-index: -3;
+  top: var(--header-h, 0px);
+  --drift: 236px;
+  --fall: 570px;
+}
+.winter-front {
+  z-index: calc(var(--layer-skip, 100) + 1);
+  --drift: 312px;
+  --fall: 716px;
+}
 body > .page ~ .winter-sky { top: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html:not([data-motion='reduce']) {
-    .winter-sky::before {
-      content: '';
-      position: absolute;
-      // Небольшой запас по краям для порыва ветра и лёгкого наклона.
-      inset: calc(-252px - 1vw) calc(-19px - .6vh) -1vw;
-      background: var(--winter-flakes) center top / 748px 252px repeat;
-      animation: winter-fall 8.6s linear infinite;
-    }
-    &:has(dialog[open]) .winter-sky::before { animation-play-state: paused; }
+    .winter-sky, .winter-front { display: block; }
+    .winter-sky canvas { animation: winter-gust 9.6s linear infinite; }
+    .winter-front canvas { animation: winter-gust 6.7s linear -2.2s infinite; }
+    &:has(dialog[open]) :is(.winter-sky, .winter-front) canvas { animation-play-state: paused; }
     .brand__text::before { transition: transform 450ms var(--ease-out); }
     .brand:hover .brand__text::before { transform: rotate(-9deg) translateY(-.05em); }
   }
 }
 
-// По вертикали ровно один тайл за цикл. Ветер меняет направление,
-// а небольшой поворот даёт разную скорость по краям без второго слоя.
-@keyframes winter-fall {
-  0%    { transform: translate3d(0, 0, 0) rotate(0); }
-  12.5% { transform: translate3d(12px, 31.5px, 0) rotate(.36deg); }
-  25%   { transform: translate3d(17px, 63px, 0) rotate(.5deg); }
-  37.5% { transform: translate3d(13px, 94.5px, 0) rotate(.28deg); }
-  50%   { transform: translate3d(3px, 126px, 0) rotate(-.05deg); }
-  62.5% { transform: translate3d(-9px, 157.5px, 0) rotate(-.35deg); }
-  75%   { transform: translate3d(-17px, 189px, 0) rotate(-.5deg); }
-  87.5% { transform: translate3d(-12px, 220.5px, 0) rotate(-.36deg); }
-  100%  { transform: translate3d(0, 252px, 0) rotate(0); }
+@keyframes winter-gust {
+  from { transform: translate3d(0,0,0); }
+  24% { transform: translate3d(calc(var(--drift) * .14),calc(var(--fall) * .24),0); }
+  54% { transform: translate3d(calc(var(--drift) * .63),calc(var(--fall) * .54),0); }
+  80% { transform: translate3d(calc(var(--drift) * .81),calc(var(--fall) * .80),0); }
+  to { transform: translate3d(var(--drift),var(--fall),0); }
 }
 
 @include ui.down(phone) {
-  .winter-lights { background-size: 260px 27px; top: calc(var(--header-h) - 10px); }
+  .winter-lights { background-size: 260px 27px; top: calc(var(--header-h, 13px) - 10px); }
   .hero::before { right: 6vw; height: clamp(92px, 17svh, 148px); }
 }
 
@@ -117,5 +121,5 @@ body > .page ~ .winter-sky { top: 0; }
 }
 
 @media print, (forced-colors: active) {
-  .winter-sky, .winter-lights, .brand__text::before, .hero::before { display: none; }
+  .winter-sky, .winter-front, .winter-lights, .brand__text::before, .hero::before { display: none; }
 }

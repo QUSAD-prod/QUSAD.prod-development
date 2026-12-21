@@ -47,7 +47,7 @@ export function About() {
             )}
             <div className="about-pass__identity">
               <p className="about-pass__name">{publishedCopy('profile.name',info.fullName)[language]}</p>
-              <p className="about-pass__role">{language === 'ru' ? 'Основатель · ' : 'Founder · '}{publishedCopy('profile.position',info.position)[language]}</p>
+              <p className="about-pass__role">{language === 'ru' ? 'Основатель ' : 'Founder of '}<a href={`/${language}/studio/`}>QUSAD.prod Studio</a> · {publishedCopy('profile.position',info.position)[language]}</p>
             </div>
           </div>
         </div>

@@ -6,7 +6,7 @@ import { Brand } from './Brand';
 import { IconBookOpen, IconMenu } from './icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileMenu } from './MobileMenu';
-import { HOME_URL, ARTICLES_LINK, catalog, isServices, sectionHref, SPY_IDS } from './navigation';
+import { HOME_URL, ARTICLES_LINK, activeMenuItem, currentMarker, sectionHref, SPY_IDS } from './navigation';
 import { Navigation } from './SiteNavigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import './Header.scss';
@@ -50,7 +50,7 @@ export function Header() {
   },[search]);
   const scrolled = useScrolled();
   const activeSection = useActiveSection(SPY_IDS);
-  const activeId = isServices ? 'services' : catalog ?? activeSection;
+  const activeId = activeMenuItem(activeSection);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
@@ -69,7 +69,7 @@ export function Header() {
             <a
               className="nav__link header__articles"
               href={sectionHref(ARTICLES_LINK.id)}
-              aria-current={activeId === ARTICLES_LINK.id ? 'page' : undefined}
+              aria-current={activeId === ARTICLES_LINK.id ? currentMarker : undefined}
             >
               <IconBookOpen />
               {t(ARTICLES_LINK.label)}

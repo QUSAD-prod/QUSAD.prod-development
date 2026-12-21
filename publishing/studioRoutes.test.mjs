@@ -15,6 +15,11 @@ for(const lang of ['ru','en']){
     assert.ok(entries.every(e=>!e.path.includes('/search/') && !e.path.includes('/admin/') && !e.body.includes('STUDIO_LEAD')));
     assert.equal(searchEntry('/search/','<main><h1>Search</h1></main>'),undefined);
     assert.equal(matches(entries,'').length,0);
+    if (lang==='ru') {
+      for (const query of ['студия Дмитрия Островского','студия разработки Дмитрия Островского','студия QUSAD']) {
+        assert.equal(matches(entries,query)[0]?.path,'/',query);
+      }
+    }
     assert.equal(matches(entries,'xyznoresults').length,0);
     for(const query of ['sing box','SING_BOX','sing-box']){
       assert.deepEqual(matches(entries,query).slice(0,2).map(e=>e.path).sort(),['/products/sing-box/','/projects/sing-box/']);

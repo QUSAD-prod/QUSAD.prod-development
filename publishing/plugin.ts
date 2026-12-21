@@ -184,7 +184,7 @@ export function publishing(): Plugin {
             res.writeHead(302, { Location: normalized + (query ? '?' + query : '') });
             return res.end();
           }
-          if (!lang) return send(legacy(path));
+          if (!lang) return send(await server.transformIndexHtml(raw, legacy(path)));
           const file = publicationTemplatePath(path) + 'index.html';
           const template = readFileSync('.' + file, 'utf8');
           return send(await devHtml(file, render(template, path, lang, [])));

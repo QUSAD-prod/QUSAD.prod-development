@@ -7,19 +7,42 @@ import { publishing } from './publishing/plugin';
 // При выключенном флаге не попадает в сборку вообще: ни разметка, ни CSS, ни SVG.
 function newYear(): Plugin {
   let enabled = false;
+  function decorate(html: string, href: string) {
+    const decorations = '<div class="winter-sky" aria-hidden="true" inert><canvas></canvas></div><div class="winter-front" aria-hidden="true" inert><canvas></canvas></div><div class="winter-lights" aria-hidden="true" inert></div>';
+    return html
+      .replace('</head>', `<link rel="stylesheet" href="${href}"></head>`)
+      .replace('</body>', `${decorations}</body>`);
+  }
   return {
     name: 'qusad:new-year',
+    enforce: 'post',
     configResolved(config) {
       enabled = config.env.VITE_NEW_YEAR === 'true';
     },
     transformIndexHtml: {
-      order: 'post',
+      // Vite must see the SCSS before it resolves HTML assets.
+      order: 'pre',
       handler(html) {
         if (!enabled) return html;
-        const decorations = '<div class="winter-sky" aria-hidden="true" inert></div><div class="winter-lights" aria-hidden="true" inert></div>';
-        return html
-          .replace('</head>', '<link rel="stylesheet" href="/src/new-year/new-year.scss"></head>')
-          .replace('<body>', `<body>${decorations}`);
+        return decorate(html, '/src/new-year/new-year.scss')
+          .replace('</body>', '<script type="module" src="/src/new-year/snow.ts"></script></body>');
+      },
+    },
+    generateBundle: {
+      // Publishing generates redirect shells after Vite has compiled the HTML entries.
+      order: 'post',
+      handler(_, bundle) {
+        if (!enabled) return;
+        const assets = Object.values(bundle).filter(entry => entry.type === 'asset');
+        const css = assets.find(entry => entry.fileName.endsWith('.css') && String(entry.source).includes('.winter-front canvas'));
+        if (!css) this.error('Missing compiled New Year stylesheet');
+        for (const asset of assets) {
+          if (!asset.fileName.endsWith('.html')) continue;
+          const html = String(asset.source);
+          if (html.includes('/src/new-year/')) this.error('Uncompiled New Year stylesheet in ' + asset.fileName);
+          if (!html.includes('class="winter-sky"')) asset.source = decorate(html, '/' + css.fileName);
+          if (!String(asset.source).includes('/' + css.fileName)) this.error('Missing New Year CSS in ' + asset.fileName);
+        }
       },
     },
   };
@@ -27,7 +50,7 @@ function newYear(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), newYear(), publishing()],
+  plugins: [react(), publishing(), newYear()],
   appType: 'mpa',
   server: {
     watch: { ignored: ['**/.editorial.local/**'] },

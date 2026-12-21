@@ -203,6 +203,10 @@
   padding: 11px 17px;
   border-radius: var(--radius-full);
   @include ui.action-colors;
+  &[aria-current] {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
   &::after { display: none; }
 }
 

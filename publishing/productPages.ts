@@ -6,6 +6,7 @@ const group = copy('Продукты', 'Products');
 export const productPages: Record<string, Page> = {
   [productPath('magic-flipper')]: {
     group, title: copy('MagicFlipper', 'MagicFlipper'),
+    seo: {title:copy('MagicFlipper — исправление раскладки клавиатуры на Mac', 'MagicFlipper — keyboard layout correction for macOS'), description:copy('', '')},
     lead: copy('Набрали «ghbdtn» вместо «привет»? MagicFlipper меняет раскладку уже набранного слова на Mac. Исправьте его вручную или поручите это приложению.',
       'Typed “руддщ” instead of “hello”? MagicFlipper converts the word you just typed on your Mac. Fix it yourself or let the app do it for you.'),
     rows: [
@@ -31,6 +32,7 @@ export const productPages: Record<string, Page> = {
   },
   [productPath('sing-box')]: {
     group, title: copy('sing_box', 'sing_box'),
+    seo: {title:copy('sing_box — VPN-плагин для Flutter на Android и iOS', 'sing_box — Flutter VPN plugin for Android and iOS'), description:copy('', '')},
     lead: copy('Добавьте в приложение на Flutter управление VPN для Android и iOS. Один интерфейс Dart позволяет выбирать сервер, подключаться и следить за трафиком.',
       'Add VPN controls to a Flutter app on Android and iOS. Use one Dart interface to select a server, connect and track traffic.'),
     rows: [

@@ -71,11 +71,6 @@
   --story-opacity: .6;
 }
 
-[data-scroll-story] .reveal[data-reveal='lines'] {
-  --story-y: 0px;
-  --story-opacity: 1;
-}
-
 [data-scroll-story] .reveal:not(.in-view):not(:focus-within) {
   opacity: var(--story-opacity);
   translate: var(--story-x) var(--story-y);
@@ -89,8 +84,22 @@
   transition: none;
 }
 
+// Only the inner line moves. Identity transforms on the clipping heading
+// otherwise start their own transitions to "none" as the line enters.
+[data-scroll-story] .reveal[data-reveal='lines']:not(.in-view):not(:focus-within) {
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+
+[data-scroll-story] p.reveal {
+  --story-scale: none;
+  transition: opacity 420ms ease-out var(--delay),
+    translate var(--story-duration) var(--ease-out) var(--delay);
+}
+
 [data-scroll-story] .reveal .motion-line > span {
-  transition: transform 650ms var(--ease-enter) var(--delay);
+  transition: transform 650ms var(--ease-out) var(--delay);
 }
 
 [data-scroll-story] .reveal .motion-line:nth-child(2) > span {

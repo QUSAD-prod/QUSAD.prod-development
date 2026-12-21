@@ -1,3 +1,4 @@
+import { breadcrumbs, structuredData, studioSchema } from './seo.ts';
 import { projectPeriod } from '../src/utils/projectYears.ts';
 import { teamListing, teamTemplate, type TeamProfile } from './team.ts';
 import type { CaseDetails } from './caseSettings.ts';
@@ -35,7 +36,13 @@ export const catalog: Record<string, Page> = {};
 const solutions = copy('Отрасли и задачи','Industries and challenges');
 const capabilities = copy('Услуги','Services');
 const about = copy('О студии','About the studio');
-catalog['studio/'] = { title:about,lead:studio.tagline,group:copy('QUSAD.prod Studio · 2026','QUSAD.prod Studio · 2026'),rows:[
+catalog['studio/'] = { title:about,lead:studio.tagline,
+  seo: {
+    title:copy('QUSAD.prod — студия разработки Дмитрия Островского','About QUSAD.prod Studio and founder Dmitry Ostrovsky'),
+    description:copy('Команда QUSAD.prod Studio, опыт основателя Дмитрия Островского и этапы разработки. Проекты основателя — Grand Mobile, Monetrix и Reserve VPN.',
+      'Meet the QUSAD.prod Studio team and founder Dmitry Ostrovsky. Explore our process and his work on Grand Mobile, Monetrix and Reserve VPN.'),
+  },
+  group:copy('QUSAD.prod Studio · 2026','QUSAD.prod Studio · 2026'),rows:[
   {title:copy('Форматы работы','Engagement models'),lead:copy('Под ключ, по фиксированной смете, с почасовой оплатой или ежемесячным сопровождением.','End-to-end delivery, fixed price, hourly billing or monthly support.'),path:'studio/process/'},
   {title:studioLinks[2][1],lead:copy(processSteps.map(s=>s[0].ru).join(' → '),processSteps.map(s=>s[0].en).join(' → ')),path:'studio/process/'},
   {title:studioLinks[3][1],lead:copy('Полный стек студии: веб, мобильная и игровая разработка, backend, данные, AI, QA, DevOps и продуктовый дизайн.','The studio stack covers web, mobile and game development, backend, data, AI, QA, DevOps and product design.'),path:'studio/technologies/'},
@@ -56,9 +63,34 @@ function example(id?:string):Row[] {
   return [{ title:copy('Кейс · '+splitTitle(project.title.ru).name,'Case study · '+splitTitle(project.title.en).name),
     lead:project.description,path:'projects/'+id+'/' }];
 }
+const industryTitles: Record<string, Text> = {
+  fintech: copy('Разработка финтех-приложений и платёжных сервисов','Fintech app and payment software development'),
+  education: copy('Разработка приложений для образования','Education app development'),
+  ecommerce: copy('Разработка интернет-магазинов и интеграций','E-commerce development and integrations'),
+  logistics: copy('Разработка ПО для логистики и доставки','Logistics and delivery software development'),
+  'real-estate': copy('Разработка сайтов и приложений для недвижимости','Real estate web and app development'),
+  entertainment: copy('Разработка игровых интерфейсов и сервисов','Game UI and gaming services development'),
+  healthcare: copy('Разработка приложений и систем записи для клиник','Clinic apps and appointment scheduling software'),
+  manufacturing: copy('Разработка ПО для контроля производства','Production monitoring software development'),
+  startups: copy('Прототипирование и разработка MVP для стартапов','Prototyping and MVP development for startups'),
+};
+const serviceTitles: Record<string, Text> = {
+  mobile: copy('Разработка приложений для iOS и Android на заказ','Custom iOS and Android app development'),
+  ai: copy('Разработка ИИ-агентов и внедрение ИИ в бизнес','AI agent development and business integration'),
+  data: copy('Разработка хранилищ данных и систем аналитики','Data warehouse development and analytics'),
+  design: copy('UX/UI-дизайн сайтов и мобильных приложений','Web and mobile app UX/UI design'),
+  devops: copy('Услуги DevOps, настройка CI/CD и мониторинга','DevOps services, CI/CD and monitoring'),
+  mvp: copy('Разработка MVP для проверки спроса','MVP development and product validation'),
+  support: copy('Техническая поддержка и доработка приложений','Application maintenance and support'),
+  telegram: copy('Разработка Telegram-ботов и Mini Apps','Telegram bot and Mini App development'),
+};
+function searchMeta(title:Text, description:Text) {
+  return {title:copy(title.ru+' | QUSAD.prod',title.en+' | QUSAD.prod'),description};
+}
 for(const item of industries) {
   const scenario=scenarios[item.id];
-  catalog[item.path]={title:item.title,lead:item.lead,group:solutions,rows:[
+  catalog[item.path]={title:item.title,lead:item.lead,group:solutions,
+    seo:searchMeta(industryTitles[item.id] ?? item.title,item.lead),rows:[
     {title:copy('Пример сценария','Example workflow'),lead:scenario.flow},
     {title:copy('Что важно учесть','Key considerations'),lead:scenario.limit},
     ...example(scenario.example),
@@ -78,7 +110,8 @@ for (const item of services) {
   rows.push({title:copy('Этапы работы','Delivery process'),lead:copy('От постановки задачи до сопровождения','From discovery through support'),path:'studio/process/'});
   rows.push({title:copy('От чего зависит стоимость','What affects the price'),lead:offer.cost},
     {title:offer.question,lead:offer.answer,layout:'faq'}, ...related([offer.related]));
-  catalog[item.path]={prices:startingPrices[item.id],title:item.title,lead:item.lead,group:capabilities,rows};
+  catalog[item.path]={prices:startingPrices[item.id],title:item.title,lead:item.lead,group:capabilities,
+    seo:searchMeta(serviceTitles[item.id] ?? item.title,item.tasks),rows};
 }
 export const studioPaths = Object.keys(catalog).map(key=>'/'+key);
 function productDetail(entry: ReturnType<typeof productEntries>[number], placement?:Page):Page {
@@ -189,7 +222,9 @@ export function studioPage(html:string, path:string, lang:Locale, escape:(v:stri
     '@context':'https://schema.org','@type':'Service',name:title[lang],description:lead[lang],url,
     provider:{'@type':'Organization',name:studio.name,url:'https://qusad-prod.com/'+lang+'/'},
   } : null;
-  const meta=data ? '<script type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>' : '';
+  const trail: [string,string][] = parent && '/'+parent!==path ? [[group[lang],parent]] : [];
+  const organization = path==='/studio/' ? studioSchema(lang,members?.rows.find(row=>row.person==='founder')?.title) : '';
+  const meta = organization + (data ? structuredData(data) : '') + breadcrumbs(lang,[...trail,[title[lang],path.slice(1)]]);
   return html.replace(/STUDIO_TITLE|STUDIO_LEAD/g,key=>escape(key==='STUDIO_TITLE'?seo.title:seo.description))
     .replace('</head>',()=>meta+'</head>')
     .replace('<main></main>',()=>content);
@@ -220,11 +255,12 @@ function founderShowcase(lang:Locale, escape:(v:string)=>string, excluded:Set<st
       <p>${escape(summary[lang])}</p>
     </a></li>`);
   }
-  const story=copy('Дмитрий Островский разрабатывает сайты и приложения с 2021 года. В 2026 году он основал QUSAD.prod Studio. Сегодня мы работаем удалённо с заказчиками из разных стран.',
-    'Dmitry Ostrovsky has built websites and apps since 2021. He founded QUSAD.prod Studio in 2026. Today we work remotely with clients around the world.');
+  const founderLink = `<a href="/${lang}/${studio.founder}">${escape(roles[0].detail[lang])}</a>`;
+  const story=copy('разрабатывает сайты и приложения с 2021 года. В 2026 году он основал QUSAD.prod Studio. Сегодня мы работаем удалённо с заказчиками из разных стран.',
+    'has built websites and apps since 2021. He founded QUSAD.prod Studio in 2026. Today we work remotely with clients around the world.');
   return {art:images.join(''),experience:`<section class="studio-experience">
     <h2>${lang==='ru'?'Опыт основателя':'Founder’s experience'}</h2>
-    <p>${story[lang]}</p>${links.length?`<ul>${links.join('')}</ul>`:''}
+    <p>${founderLink} ${story[lang]}</p>${links.length?`<ul>${links.join('')}</ul>`:''}
   </section>`};
 }
 

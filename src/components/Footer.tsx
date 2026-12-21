@@ -1,3 +1,5 @@
+import { analytics } from '../domain/analytics';
+import { AnalyticsConsent } from './AnalyticsConsent';
 import { publishedCopy } from '../data/publishedCopy';
 import { useState, useId, type ReactNode } from 'react';
 import { useLanguage, useT } from '../context/language';
@@ -65,6 +67,7 @@ export function Footer({ extraControls }: { extraControls?: ReactNode }) {
           © {COPYRIGHT_YEARS} {studio.name}
         </p>
         {extraControls ? <div className="footer__settings">{motion}{extraControls}</div> : motion}
+        {analytics && <AnalyticsConsent service={analytics} />}
         <a href="#top" className="footer__top">
           {t('footer.top')}
           <IconArrowUp />

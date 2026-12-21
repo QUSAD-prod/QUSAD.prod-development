@@ -1,7 +1,10 @@
+import { analytics } from '../src/domain/analytics.ts';
+import MarkdownIt from 'markdown-it';
 import { studio } from '../src/domain/studio.ts';
 import { privacyTerms } from '../src/domain/inquiries.ts';
 import type { Locale } from './model.ts';
 
+const { escapeHtml } = new MarkdownIt().utils;
 export const policyPaths = ['/privacy/', '/cookies/'];
 export const inquiryPaths = ['/contact/', '/brief/', ...policyPaths];
 const privacyTitle = { ru: 'Политика конфиденциальности', en: 'Privacy policy' };
@@ -11,7 +14,8 @@ export function policyPage(html: string, lang: Locale, cookies: boolean) {
   const tr = (ru: string, en: string) => lang === 'ru' ? ru : en;
   const title = cookies ? cookiesTitle[lang] : privacyTitle[lang];
   const lead = cookies
-    ? tr('Публичные страницы работают без аналитических и рекламных файлов cookie.',
+    ? analytics ? tr('Аналитика включается только с вашего согласия.', 'Analytics is only enabled with your consent.')
+    : tr('Публичные страницы работают без аналитических и рекламных файлов cookie.',
          'The public site uses no analytics or advertising cookies.')
     : tr('QUSAD.prod Studio использует данные заявки, чтобы оценить проект, ответить на вопросы и подготовить предложение.',
          'QUSAD.prod Studio uses your enquiry to estimate the work, answer your questions and prepare a proposal.');
@@ -43,6 +47,14 @@ export function policyPage(html: string, lang: Locale, cookies: boolean) {
      tr(`Чтобы получить копию данных, исправить их, отозвать согласие или запросить удаление заявки, напишите на ${email}. Если сохранился номер заявки, укажите его в письме.`,
         `To request a copy, correct your details, withdraw consent or ask us to delete your enquiry, email ${email}. Include the enquiry number if you have it.`)],
   ];
+  const status = analytics
+    ? escapeHtml(analytics.provider + ' — ' + analytics.purpose[lang] + ' ' + analytics.disclosure[lang]) + ' ' +
+      tr('Аналитика отключена до вашего согласия. Выбор сохраняется в localStorage на 180 дней. Отозвать согласие можно в разделе «Настройки аналитики» внизу страницы.',
+         'Analytics is off until you agree. Your choice is saved in localStorage for 180 days. Withdraw consent in Analytics settings at the bottom of the page.')
+    : tr('Счётчики посещений и рекламные трекеры не подключены. Движения курсора для анимации обрабатываются на устройстве и не отправляются на сервер.',
+         'There are no traffic counters or advertising trackers. Cursor movement for animations is processed on your device and is not sent to the server.');
+  sections.push([tr('Аналитика сайта','Site analytics'),status+' '+tr('Согласие на обработку заявки не включает согласие на аналитику.',
+    'Consent to process an enquiry does not include analytics consent.')]);
   const main = `<main id="main" tabindex="-1" class="container services-main policy-page"${cookies ? '' : ' data-terms="' + privacyTerms + '"'}>
     <h1>${title}</h1><p>${lead}</p>
     ${sections.map(([heading, text]) => `<section><h2>${heading}</h2><p>${text}</p></section>`).join('')}

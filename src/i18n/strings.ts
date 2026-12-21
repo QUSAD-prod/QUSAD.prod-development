@@ -3,12 +3,12 @@ import type { Localized } from '../types';
 export const strings = {
   'nav.search': {ru:'Поиск', en:'Search'},
   'meta.title': {
-    ru: 'QUSAD.prod Studio — разработка цифровых продуктов',
-    en: 'QUSAD.prod Studio — Digital product development',
+    ru: 'QUSAD.prod Studio — разработка сайтов и мобильных приложений',
+    en: 'QUSAD.prod Studio — Web and Mobile App Development',
   },
   'meta.description': {
-    ru: 'Студия разработки сайтов, мобильных приложений и бизнес-систем. Дизайн, искусственный интеллект, данные, DevOps и сопровождение.',
-    en: 'Websites, mobile apps and business software by QUSAD.prod Studio. Product design, AI, data engineering, DevOps and support.',
+    ru: 'QUSAD.prod — студия разработки Дмитрия Островского. Создаём сайты, мобильные приложения и бизнес-системы. Посмотрите кейсы, услуги и стартовые цены.',
+    en: 'QUSAD.prod is a software development studio founded by Dmitry Ostrovsky. Explore our web, mobile and business software projects, services and starting prices.',
   },
 
   'nav.studio': { ru: 'Студия', en: 'Studio' },
@@ -44,8 +44,8 @@ export const strings = {
   'home.industries': {ru:'Решения по отраслям', en:'Industry solutions'},
   'home.studio': {ru:'О студии', en:'About us'},
   'home.story': {
-    ru:'С 2026 года мы помогаем командам по всему миру запускать сайты и приложения. Делаем прототип, пишем код и остаёмся на связи после релиза.',
-    en:'We founded QUSAD.prod Studio in 2026. We work with teams worldwide from their first prototype through launch and ongoing support.',
+    ru:'QUSAD.prod — студия разработки Дмитрия Островского. Помогаем командам запускать сайты и приложения, от первого прототипа до поддержки после релиза.',
+    en:'Dmitry Ostrovsky founded QUSAD.prod Studio in 2026. We build websites and apps with teams worldwide, from the first prototype through launch and ongoing support.',
   },
   'home.studioMore': {ru:'Команда и подход', en:'Our studio'},
   'home.products': {ru:'Продукты студии', en:'Our products'},
