@@ -59,7 +59,7 @@ export function Header() {
         {t('nav.skip')}
       </a>
 
-      <header className="header" data-scrolled={Boolean(document.documentElement.dataset.page) || scrolled}>
+      <header className="header" data-scrolled={scrolled}>
         <div ref={row} className="container header__inner">
           <Brand />
 

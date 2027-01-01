@@ -31,7 +31,9 @@ p { font-size: clamp(16px,1.3vw,21px); color: #c1c7d9; max-width: min(38vw, 410p
     animation:gate-enter 280ms ease-out;
   }
 }
-section > button { border: 0; background: #b6ccff; color: #101933; border-radius: 30px; padding: 14px 28px; font: inherit; cursor: pointer; }
+form:not([hidden]) { display:flex; flex-wrap:wrap; gap:12px; max-width:410px; }
+form input { flex:1; min-width:0; border:1px solid #ffffff50; border-radius:30px; background:#101933; color:white; padding:14px 20px; font:inherit; }
+form button, section > button { border: 0; background: #b6ccff; color: #101933; border-radius: 30px; padding: 14px 28px; font: inherit; cursor: pointer; }
 footer { color: #bdc5d9; font-size: 13px; border-top: 1px solid #ffffff26; span { display:flex; gap:8px; align-items:center; } }
 @media(max-width:740px) {
   .art { bottom: 40%; img { right: 0; object-position: 68% center; } &::after { background: linear-gradient(#02040ef5,transparent 32%,#02040e 94%); } }

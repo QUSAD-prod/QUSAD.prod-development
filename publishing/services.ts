@@ -33,7 +33,7 @@ export function servicePage(html: string, url: string, lang: Locale, escape:(tex
     })),
   } : {
     '@type': 'Service', serviceType: name,
-    provider: { '@type': 'Organization', name: 'QUSAD.prod Studio', url: base },
+    provider: { '@type': 'Organization', '@id': 'https://qusad-prod.com/#studio', name: 'QUSAD.prod Studio', url: base },
   };
   const graph = { '@context': 'https://schema.org', '@graph': [breadcrumbs, { ...entity, name, description, url }] };
   const slug = url.slice(hub.length).replace('/', '') || 'index';

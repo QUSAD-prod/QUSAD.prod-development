@@ -11,11 +11,11 @@ export const studio = {
 export const copy = (ru: string, en: string) => ({ ru, en });
 export const roles = [
   { title: copy('Основатель · Full-stack разработчик','Founder · Full-stack developer'), detail: copy('Дмитрий Островский','Dmitry Ostrovsky'), href: studio.founder, avatar:'/avatar.webp',
-    expertise: copy('Веб, мобильные приложения, разработка игр, DevOps и тестирование.','Web, mobile apps, game development, DevOps and testing.') },
+    expertise: copy('Запуск MVP, веб-сервисы, приложения на Flutter, игровые проекты и интеграции с API.','MVP launches, web services, Flutter apps, games and API integrations.') },
   { title: copy('Инженер по ML и бэкенду','ML & backend engineer'), detail: copy('Андрей Перепёлкин','Andrey Perepyolkin'), href:'team/andrey-perepyolkin/',
-    expertise: copy('Анализ данных, машинное обучение и базы данных. Python и C++.','Data science, machine learning and databases. Python and C++.') },
+    expertise: copy('Поиск по каталогам, классификация обращений, обработка данных и серверная разработка на Python и C++.','Catalog search, ticket classification, data processing and backend development in Python and C++.') },
   { title: copy('Инженер по QA и DevOps','QA & DevOps engineer'), detail: copy('Артём Прокопович','Artyom Prokopovich'), href:'team/artyom-prokopovich/',
-    expertise: copy('Веб-разработка с ИИ, базы данных и игровые прототипы.','AI-assisted web development, databases and game prototyping.') },
+    expertise: copy('Тестирование веб-сервисов и API, проверка данных, подготовка релизов и игровые прототипы.','Web and API testing, data integrity checks, release preparation and game prototyping.') },
 ];
 
 export const processSteps = [

@@ -1,5 +1,7 @@
 # Перенос редакции на ВМ
 
+Сайт и закрытая редакция на `/admin/` запускаются вместе командой `docker compose up -d --build`. [Первый вход и выбор хранилища](../../DEPLOY.md#сайт-и-админка-одним-запуском).
+
 Комплект запускает один сервер Node 24 в отдельном проекте Docker Compose. Действующий контейнер portfolio продолжает обслуживать сайт до переключения Caddy. Порты контейнера не публикуются на хосте. Нужна существующая сеть edge.
 
 ## До запуска
@@ -24,7 +26,7 @@ docker compose -f compose.editor.yaml exec editor node -e "Promise.all(['/health
 
 ## Переключение и откат
 
-Сохраните копию активного Caddyfile. Только в блоке qusad-prod.com замените reverse_proxy portfolio:8080 на reverse_proxy qusad-editor:8080. Оставьте заголовок Host и HTTPS. Не меняйте остальные домены, включая reg.qusad-prod.com. Проверьте конфигурацию через caddy validate, затем примените caddy reload в действующем стеке edge. Проверьте /admin/, /ru/, /en/, /sitemap.xml и закрытый доступ к /admin/api. Остановите редактирование через локальную копию на Mac, пока работает основная редакция.
+Сохраните копию активного Caddyfile. В блоках `qusad-prod.com` и `http://qusad-prod.com` замените `reverse_proxy portfolio:8080` на `reverse_proxy qusad-editor:8080` (в HTTP-блоке только для `/robots.txt`). Оставьте заголовок Host и HTTPS. Не меняйте остальные домены, включая reg.qusad-prod.com. Проверьте конфигурацию через caddy validate, затем примените caddy reload в действующем стеке edge. Проверьте /admin/, /ru/, /en/, /sitemap.xml и закрытый доступ к /admin/api. Остановите редактирование через локальную копию на Mac, пока работает основная редакция.
 
 Для отката верните прежний upstream и перезагрузите Caddy. После проверки старого сайта остановите новый сервис командой docker compose -f compose.editor.yaml stop. Откат трафика не отменяет правки в Firestore или отправленные сообщения. Не удаляйте том с выпусками.
 

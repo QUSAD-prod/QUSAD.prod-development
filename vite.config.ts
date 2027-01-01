@@ -8,7 +8,7 @@ import { publishing } from './publishing/plugin';
 function newYear(): Plugin {
   let enabled = false;
   function decorate(html: string, href: string) {
-    const decorations = '<div class="winter-sky" aria-hidden="true" inert><canvas></canvas></div><div class="winter-front" aria-hidden="true" inert><canvas></canvas></div><div class="winter-lights" aria-hidden="true" inert></div>';
+    const decorations = '<div class="winter-sky" aria-hidden="true" inert><div><canvas></canvas></div></div><div class="winter-front" aria-hidden="true" inert><div><canvas></canvas></div></div><div class="winter-lights" aria-hidden="true" inert></div>';
     return html
       .replace('</head>', `<link rel="stylesheet" href="${href}"></head>`)
       .replace('</body>', `${decorations}</body>`);

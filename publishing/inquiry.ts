@@ -86,6 +86,13 @@ export function inquiryPage(html:string,lang:Locale,short:boolean) {
     </div>
     <div id="brief-form" data-mode="${short?'short':'full'}"></div>
   </main>`;
-  return html.replaceAll('STUDIO_TITLE',title+' | QUSAD.prod Studio').replaceAll('STUDIO_LEAD',lead)
+  const seoTitle = short ? (ru ? 'Контакты студии разработки' : 'Contact our development team')
+    : (ru ? 'Бриф на разработку сайта или приложения' : 'Website and app development brief');
+  const description = short
+    ? (ru ? 'Обсудите разработку сайта, приложения или API с QUSAD.prod. Оставьте короткую заявку, напишите в Telegram или на электронную почту.'
+      : 'Discuss a website, mobile app or API with QUSAD.prod. Send a short enquiry or reach us directly by email or Telegram.')
+    : (ru ? 'Опишите задачу, платформы, бюджет и сроки. Подготовьте бриф для оценки стоимости разработки сайта, мобильного приложения или бизнес-системы.'
+      : 'Outline your goals, platforms, budget and timeline so QUSAD.prod can estimate the work for your website, mobile app or business system.');
+  return html.replaceAll('STUDIO_TITLE',seoTitle+' | QUSAD.prod Studio').replaceAll('STUDIO_LEAD',description)
     .replace('<main></main>',()=>main);
 }

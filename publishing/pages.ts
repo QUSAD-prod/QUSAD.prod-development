@@ -1,4 +1,6 @@
-import { excludedCases, filterServiceCases, visibleCases, withPlacement } from './caseSettings.ts';
+import { discuss, founderFocus, offerRole, roleEmail } from '../src/domain/collaboration.ts';
+import { productPath } from '../src/data/independent.ts';
+import { excludedCases, filterServiceCases, productEntries, visibleCases, withPlacement } from './caseSettings.ts';
 import { inquiryPage, inquiryPaths, policyPage, policyPaths } from './inquiry.ts';
 import { mapPath, searchPage, searchPath, visitorMap, type SearchItem } from './search.ts';
 import { siteData } from '../src/data/data.ts';
@@ -12,7 +14,7 @@ import MarkdownIt from 'markdown-it';
 import translations from '../src/i18n/static.en.json' with { type: 'json' };
 import { categories, locales, type Locale, type Publication } from './model.ts';
 
-import { site, studioSchema, website } from './seo.ts';
+import { languageHead, site, structuredData, studioSchema, website } from './seo.ts';
 import { strings } from '../src/i18n/strings.ts';
 import { featuredProjects } from '../src/data/derived.ts';
 const md = new MarkdownIt({ html: false });
@@ -64,9 +66,9 @@ function alternates(path: string) {
   ).join('\n');
 }
 
-export function legacy(path: string) {
+export function legacy(path: string, source: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>QUSAD.prod</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">${languageHead(path, source)}
 ${alternates(path)}
 ${path === '/' ? website : ''}
 <script>
@@ -129,10 +131,32 @@ export function page(template: string, path: string, lang: Locale, posts: Public
   }
   if (path === '/' + studio.founder) {
     const { personalInfo, workExperience, education, highlights } = siteData;
-    if (fields['profile.name']) html = html.replace(/<h1>[^]*?<\/h1>/, () => '<h1>'+escape(fields['profile.name'][lang])+'</h1>');
+    const displayName = fields['profile.name']?.[lang] ?? personalInfo.fullName[lang];
+    const role = fields['profile.position']?.[lang];
+    if (displayName !== personalInfo.fullName[lang]) {
+      const title = escape(displayName) + (lang === 'ru' ? ' — основатель ' : ' — Founder of ') + studio.name;
+      const description = escape(displayName + (lang === 'ru'
+        ? ' — основатель QUSAD.prod Studio. Проекты, опыт разработки сайтов и мобильных приложений, технологии и контакты.'
+        : ' founded QUSAD.prod Studio. Explore web and mobile projects, experience, technologies and contact details.'));
+      html = html.replace(/<h1>[^]*?<\/h1>/, () => '<h1>'+escape(displayName)+'</h1>')
+        .replace(/<title>[^<]*<\/title>/, () => '<title>'+title+'</title>')
+        .replace(/((?:name="description"|property="og:(?:title|description)")\s+content=")[^"]*/g,
+          (_, prefix) => prefix + (prefix.includes('og:title') ? title : description));
+    }
+    html = html.replace(/<script type="application\/ld\+json">([^]*?)<\/script>/, (tag, raw) => {
+      const schema = JSON.parse(raw);
+      if (schema['@type'] !== 'ProfilePage') return tag;
+      schema.inLanguage = lang;
+      schema.mainEntity.name = displayName;
+      schema.mainEntity.knowsAbout = siteData.skills.flatMap(group=>group.items);
+      if (role) schema.mainEntity.jobTitle = role;
+      return structuredData(schema);
+    });
     const profile = [
       '<p><a href="/'+lang+'/studio/">QUSAD.prod Studio</a></p>',
       '<p>' + escape((fields['profile.summary'] ?? personalInfo.summary)[lang]) + '</p>',
+      '<p><a href="/'+lang+'/brief/">'+discuss[lang]+' ↗</a> <a href="'+escape(roleEmail(displayName,lang))+'">'+offerRole[lang]+' ↗</a></p>',
+      ...founderFocus.map(({title,text})=>'<h2>'+escape(title[lang])+'</h2><p>'+escape(text[lang])+'</p>'),
       ...highlights.map(h => '<p><a href="/'+lang+'/projects/'+h.projectId+'/">'+escape(h.value+' '+h.label[lang])+'</a></p>'),
       ...workExperience.map(job => '<h2>'+escape(job.company[lang])+'</h2><p>'+escape(job.position[lang])+'</p>'),
       ...education.map(item => '<h2>'+escape(item.institution[lang])+'</h2><p>'+escape(item.specialization[lang])+'</p>'),
@@ -140,12 +164,17 @@ export function page(template: string, path: string, lang: Locale, posts: Public
     return withPosts(html.replace('</main>', () => profile.join('')+'</main>'),true);
   }
   if (path === '/') {
-    if (fields.tagline) {
-      const heading = [1,2,3].map(i => fields['hero.line'+i][lang]).join(' ');
-      html = html.replace(/<h1>[^]*?<\/h1>\s*<p>[^]*?<\/p>/, () => '<h1>'+escape(heading)+'</h1><p>'+escape(fields.tagline[lang])+'</p>');
-    }
+    const heading = (['hero.line1','hero.line2','hero.line3'] as const)
+      .map(key => (fields[key] ?? strings[key])[lang]).join(' ');
+    html = html.replace(/<h1>[^]*?<\/h1>\s*<p>[^]*?<\/p>/, () => '<h1>'+escape(heading)+'</h1><p>'+escape((fields.tagline ?? studio.tagline)[lang])+'</p>');
     const base = '/' + lang + '/';
-    const sections = [...directions, {path:'studio/#team', title:{ru:'Команда',en:'Team'}},
+    const members = (team ?? teamTemplate).rows.flatMap(row =>
+      row.path && !row.hidden ? [{ path: row.path, title: row.title }] : []);
+    const products = productEntries(override).map(({project}) => ({path:productPath(project.id), title:project.title}));
+    const sections = [...directions, {path:'studio/#team', title:{ru:'Команда',en:'Team'}}, ...members,
+      {path:'studio/process/',title:fields['home.process'] ?? strings['home.process']},
+      {path:'studio/technologies/',title:fields['home.technologies'] ?? strings['home.technologies']},
+      {path:'brief/',title:fields['nav.brief'] ?? strings['nav.brief']}, ...products,
       {path:'products/',title:{ru:'Продукты',en:'Products'}}, {path:'studio/',title:{ru:'Студия',en:'Studio'}},
       {path:'industries/',title:{ru:'Отрасли',en:'Industries'}}, {path:'contact/',title:{ru:'Контакты',en:'Contact'}},
       {path:'sitemap/',title:{ru:'Карта сайта',en:'Site map'}}];
@@ -159,12 +188,12 @@ export function page(template: string, path: string, lang: Locale, posts: Public
       const project=cases.get(id);
       return project ? [`<li><a href="${base}projects/${id}/">${escape(project.title[lang])}</a><p>${escape(project.description[lang])}</p></li>`] : [];
     });
-    const summary = (work.length ? '<h2>'+strings['projects.featured'][lang]+'</h2><ul>'+work.join('')+'</ul>' : '')
+    const summary = (work.length ? '<h2>'+escape((fields['projects.featured'] ?? strings['projects.featured'])[lang])+'</h2><ul>'+work.join('')+'</ul>' : '')
       + '<h2><a href="'+base+'studio/">'+escape((fields['home.studio'] ?? strings['home.studio'])[lang])+'</a></h2><p>'+escape((fields['home.story'] ?? strings['home.story'])[lang])+'</p>';
     return withPlacement(withPosts(withTeam(html, team)),override)
       .replace('</head>',()=>website+organization+'</head>')
       .replace('</ul>', () => sections.map(item =>
-        '<li><a href="'+base+item.path+'">'+escape(item.title[lang])+'</a></li>').join('')+'</ul>')
+        '<li><a href="'+base+escape(item.path)+'">'+escape(item.title[lang])+'</a></li>').join('')+'</ul>')
       .replace('</nav>',()=>'</nav>'+summary);
   }
   if (studioPaths.includes(path) || path.startsWith('/products/')) return studioPage(html,path,lang,escape,override,excludedCases(placement),placement,team);
@@ -188,9 +217,14 @@ export function page(template: string, path: string, lang: Locale, posts: Public
   const copy = post[lang];
   const title = escape(copy.title);
   const person=copy.author==='founder';
-  const author={ '@type': person?'Person':'Organization', name:person?roles[0].detail[lang]:studio.name,
+  const authorName = team?.rows.find(row=>row.person==='founder')?.title ?? roles[0].detail;
+  const author={ '@type': person?'Person':'Organization', '@id':site+(person?'/#person':'/#studio'),
+    name:person?authorName[lang]:studio.name,
     url:site+'/'+lang+'/'+(person?studio.founder:'studio/') };
+  const firstImage = imageIds(copy.markdown)[0];
+  const image = firstImage ? site + '/media/' + firstImage + '.webp' : undefined;
   const schema=JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:copy.title,
+    url, image, publisher:{'@type':'Organization','@id':site+'/#studio',name:studio.name},
     description:copy.summary,author,datePublished:post.published,inLanguage:lang,mainEntityOfPage:url,
     articleSection:categories[copy.category??'article'][lang],keywords:copy.topic?.trim()||undefined}).replaceAll('<','\\u003c');
   const back = lang === 'ru' ? 'В блог' : 'Back to blog';
@@ -198,6 +232,8 @@ export function page(template: string, path: string, lang: Locale, posts: Public
     .replace(/<title>.*?<\/title>/, () => `<title>${title} | QUSAD.prod</title>`)
     .replace('</head>',()=>`<script type="application/ld+json">${schema}</script></head>`)
     .replace('property="og:type" content="website"', 'property="og:type" content="article"')
+    .replace(/<meta property="og:image"[^>]*>/, original => image ? '<meta property="og:image" content="'+image+'">' : original)
+    .replace('</head>', () => '<meta property="article:published_time" content="'+escape(post.published)+'"></head>')
     .replace(/((?:name="description"|property="og:(?:title|description)")\s+content=")[^"]*/g,
       (_, prefix) => prefix + (prefix.includes('og:title') ? title : escape(copy.summary)))
     .replace(/<main\b[^]*?<\/main>/, () => `<main id="main" class="container reading" tabindex="-1">

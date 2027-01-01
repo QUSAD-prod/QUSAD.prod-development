@@ -56,6 +56,23 @@ catalog['studio/technologies/'] = {title:studioLinks[3][1],group:about,lead:copy
 catalog['products/'] = {title:copy('Продукты','Products'),group:copy('Продукты студии','Studio products'),lead:copy('Приложения и инструменты, которые мы создаём и поддерживаем.','Apps and tools we build and maintain.'),rows:publicProducts.map(p=>({title:p.title,lead:p.description,path:productPath(p.id)}))};
 Object.assign(catalog, productPages);
 catalog['industries/'] = {title:solutions,group:capabilities,lead:copy('Выберите контекст проекта, чтобы увидеть примеры задач и подходящие услуги.','Choose your context to explore example workflows and relevant services.'),rows:industries};
+catalog['studio/process/'].seo = searchMeta(
+  copy('Этапы разработки сайта и приложения от идеи до запуска', 'How we plan, build and launch websites and apps'),
+  copy('Как QUSAD.prod согласует объём работ и бюджет, проверяет прототип, показывает промежуточные версии и поддерживает продукт после запуска.',
+    'See how QUSAD.prod scopes a project, agrees on a budget, tests a prototype, demos releases and supports your product after launch.'));
+catalog['studio/technologies/'].seo = searchMeta(
+  copy('Технологии веб- и мобильной разработки', 'Our web and mobile development stack'),
+  copy('Какие технологии мы используем для сайтов, мобильных приложений, API и работы с данными. Как выбираем стек под задачи проекта и команды.',
+    'Explore the tools we use for websites, mobile apps, APIs and data systems, and how we choose a stack your team can maintain.'));
+catalog['products/'].seo = searchMeta(
+  copy('Приложения и инструменты для разработчиков', 'Apps and developer tools'),
+  copy('Собственные продукты QUSAD.prod для пользователей и разработчиков. Что умеет каждый инструмент, как он устроен и с чего начать.',
+    'Explore apps and developer tools from QUSAD.prod. Learn what each product does, how it works and how to get started.'));
+catalog['industries/'].seo = searchMeta(
+  copy('Разработка ПО для бизнеса по отраслям', 'Software development by industry'),
+  copy('Примеры задач для интернет-магазинов, финтеха, логистики, медицины и других отраслей. Выберите отрасль и посмотрите подходящие услуги разработки.',
+    'Explore software projects in e-commerce, fintech, logistics, healthcare and other industries. Find example workflows and relevant development services.'));
+
 function example(id?:string):Row[] {
   const match=studioCases.find(({project})=>project.id===id);
   if (!match) return [];
@@ -220,12 +237,15 @@ export function studioPage(html:string, path:string, lang:Locale, escape:(v:stri
   const url='https://qusad-prod.com/'+lang+path;
   const data = path.startsWith('/services/') ? {
     '@context':'https://schema.org','@type':'Service',name:title[lang],description:lead[lang],url,
-    provider:{'@type':'Organization',name:studio.name,url:'https://qusad-prod.com/'+lang+'/'},
+    provider:{'@type':'Organization','@id':'https://qusad-prod.com/#studio',name:studio.name,url:'https://qusad-prod.com/'+lang+'/'},
   } : null;
   const trail: [string,string][] = parent && '/'+parent!==path ? [[group[lang],parent]] : [];
   const organization = path==='/studio/' ? studioSchema(lang,members?.rows.find(row=>row.person==='founder')?.title) : '';
   const meta = organization + (data ? structuredData(data) : '') + breadcrumbs(lang,[...trail,[title[lang],path.slice(1)]]);
+  const cover = shots[0]?.src ?? product?.project.icon;
   return html.replace(/STUDIO_TITLE|STUDIO_LEAD/g,key=>escape(key==='STUDIO_TITLE'?seo.title:seo.description))
+    .replace(/<meta property="og:image"[^>]*>/, original => cover
+      ? '<meta property="og:image" content="https://qusad-prod.com'+escape(cover)+'">' : original)
     .replace('</head>',()=>meta+'</head>')
     .replace('<main></main>',()=>content);
 }
@@ -288,9 +308,21 @@ function studioDirectory(rows: Row[], lang: Locale, escape: (value: string) => s
       <p>${escape(row.lead?.[lang] ?? '')}</p></${tag}>`);
   }
   const handover=[
-    [copy('До начала разработки','Before development'),copy('Определяем основной сценарий, границы первой версии и критерии приёмки. Согласуем смету и порядок демонстраций.','We define the core workflow, the scope of the first release and acceptance criteria. We agree on an estimate and demo schedule.')],
-    [copy('Во время работы','During development'),copy('Показываем прототип и рабочие сборки. Вы проверяете сценарий и даёте обратную связь до следующего этапа.','We share a prototype and working builds. You can try the workflow and give feedback before the next stage.')],
-    [copy('При передаче проекта','At handover'),copy('Передаём исходный код и инструкции по запуску. Обсуждаем, какие задачи останутся у вашей команды и где потребуется наша поддержка.','We hand over the source code and setup instructions. We agree on what your team will manage and where you need ongoing support.')],
+    [copy('Как проверить нас до большого контракта?', 'How can we evaluate the team first?'),
+      copy('Предложите одну задачу из вашего продукта. Например, восстановление доступа к аккаунту. Согласуем небольшой оплачиваемый этап, критерии приёмки и срок. На демонстрации вы сможете пройти сценарий сами, а ваш техлид — посмотреть изменения в коде.',
+        'Pick one task from your product, such as account recovery. We’ll agree on a small paid engagement, acceptance criteria and a deadline. At the demo you can try the flow yourself and your tech lead can review the code changes.')],
+    [copy('Можно подключить одного специалиста?', 'Can one engineer join our team?'),
+      copy('Да. Пришлите стек, ближайшую задачу и часы, когда важно быть на связи. Согласуем загрузку и ответственного за ревью. Можем работать в вашем репозитории и трекере, чтобы история решений оставалась у вас.',
+        'Yes. Send us your stack, the first task and the hours you need us online. We’ll agree on availability and who reviews the work. We can use your repository and issue tracker so you retain the decision history.')],
+    [copy('Что может сорвать сроки?', 'What could delay delivery?'),
+      copy('До оценки проверяем самые рискованные зависимости. Если релиз зависит от платёжного провайдера, сначала выясняем, есть ли тестовый доступ и кто согласует подключение. Если условия меняются, показываем, как это повлияет на сроки и бюджет, и вместе решаем, что оставить в релизе.',
+        'We check risky dependencies before estimating. If launch depends on a payment provider, we first check sandbox access and who approves activation. If conditions change, we explain the schedule and budget impact so you can decide what stays in scope.')],
+    [copy('Сможет ли наша команда продолжить разработку?', 'Can our developers take over?'),
+      copy('При передаче проекта отдаём исходный код, инструкции по сборке и развёртыванию, перечень интеграций и список известных ограничений. Предлагаем провести контрольный запуск вместе с вашим инженером, пока мы рядом и можем ответить на вопросы.',
+        'At handover you receive the source code, build and deployment instructions, an integration inventory and known limitations. We suggest a joint test deployment led by your engineer while we’re on hand to answer questions.')],
+    [copy('Как устроена поддержка после запуска?', 'What happens after launch?'),
+      copy('Отдельно согласуем, кто следит за ошибками, куда сообщать о сбоях и в какие часы нужна реакция. Для критичных сценариев заранее определим, когда откатываем выпуск, а когда достаточно исправления.',
+        'We agree on who monitors errors, where to report incidents and when coverage is needed. For critical flows we define when to roll back a release and when a patch is enough.')],
   ];
   const chapter=(index:number,id:string)=>{
     const group=groups[index];
@@ -298,7 +330,7 @@ function studioDirectory(rows: Row[], lang: Locale, escape: (value: string) => s
     return `<section id="${id}" class="studio-chapter"><h2>${group.title[lang]}</h2><div>${group.items.join('')}</div></section>`;
   };
   return chapter(1,'team')+chapter(0,'approach')+
-    `<section class="studio-origin"><h2>${lang==='ru'?'Что вы получите':'What you receive'}</h2>
+    `<section class="studio-origin"><h2>${lang==='ru'?'Как начать работу':'Working together'}</h2>
       <div>${handover.map(([title,text],i)=>`<details class="offer-faq"${i===0?' open':''}><summary>${title[lang]}</summary><p>${text[lang]}</p></details>`).join('')}</div>
     </section>`+chapter(2,'work');
 }

@@ -4,18 +4,25 @@ const near = document.querySelector<HTMLCanvasElement>('.winter-front canvas');
 const root = document.documentElement;
 const motion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
 
-function paint(canvas: HTMLCanvasElement, foreground: boolean) {
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  if (!width || !height) return;
+function measure(canvas: HTMLCanvasElement) {
+  const style = getComputedStyle(canvas);
+  return {
+    width: canvas.clientWidth, height: canvas.clientHeight,
+    dx: parseFloat(style.getPropertyValue('--drift')),
+    dy: parseFloat(style.getPropertyValue('--fall')),
+  };
+}
+
+function paint(canvas: HTMLCanvasElement, foreground: boolean, size: ReturnType<typeof measure>) {
+  const { width, height, dx, dy } = size;
   const density = Math.min(devicePixelRatio, 1.5, Math.sqrt(2300000 / (width * height)));
-  canvas.width = Math.round(width * density);
-  canvas.height = Math.round(height * density);
+  const w = Math.round(width * density), h = Math.round(height * density);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.scale(canvas.width / width, canvas.height / height);
-  const style = getComputedStyle(canvas);
-  const dx = parseFloat(style.getPropertyValue('--drift'));
-  const dy = parseFloat(style.getPropertyValue('--fall'));
+  ctx.setTransform(w / width, 0, 0, h / height, 0, 0);
+  ctx.clearRect(0, 0, width, height);
   const light = root.dataset.theme === 'light';
   ctx.strokeStyle = ctx.fillStyle = light ? '#5975ab' : '#e1eeff';
   ctx.lineCap = 'round';
@@ -65,27 +72,54 @@ function animate(far: HTMLCanvasElement, near: HTMLCanvasElement) {
   let timer = 0;
   let frame = 0;
   const enabled = () => motion.matches && root.dataset.motion !== 'reduce';
+  const layers = [far, near];
+  const previous = new Map<HTMLCanvasElement, string>();
   const refresh = () => {
     if (!enabled()) return;
-    paint(far, false);
-    paint(near, true);
+    // Finish both layout reads before touching either drawing buffer.
+    const sizes = layers.map(measure);
+    layers.forEach((canvas, index) => {
+      const size = sizes[index];
+      const { width, height, dx, dy } = size;
+      if (!width || !height || !Number.isFinite(dx) || !(dy > 0)) return;
+      const key = [width, height, dx, dy, devicePixelRatio, root.dataset.theme].join('/');
+      if (previous.get(canvas) === key) return;
+      paint(canvas, canvas === near, size);
+      previous.set(canvas, key);
+    });
   };
-  new ResizeObserver(() => {
+  const scheduleRefresh = () => {
     clearTimeout(timer);
     timer = window.setTimeout(refresh, 120);
-  }).observe(near.parentElement!);
+  };
+  // Moving between screens can change the pixel ratio without resizing the canvas.
+  let ratio = devicePixelRatio;
+  window.addEventListener('resize', () => {
+    if (ratio === devicePixelRatio) return;
+    ratio = devicePixelRatio;
+    scheduleRefresh();
+  }, {passive:true});
+  const resize = new ResizeObserver(scheduleRefresh);
+  resize.observe(near);
+  resize.observe(far);
   new MutationObserver(refresh).observe(root, {attributes:true, attributeFilter:['data-theme','data-motion']});
   motion.addEventListener('change', refresh);
+  const farWind = far.parentElement!, nearWind = near.parentElement!;
   let x = 0, y = 0;
   function shift() {
     frame = 0;
-    far.style.translate = `${x * 7}px ${y * 4}px`;
-    near.style.translate = `${x * 22}px ${y * 13}px`;
+    if (!enabled() || document.hidden) return;
+    farWind.style.transform = `translate3d(${x * 7}px, ${y * 4}px, 0)`;
+    nearWind.style.transform = `translate3d(${x * 22}px, ${y * 13}px, 0)`;
   }
   window.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || !enabled()) return;
-    x = 1 - 2 * event.clientX / innerWidth;
-    y = 1 - 2 * event.clientY / innerHeight;
+    if (event.pointerType !== 'mouse' || !enabled() || document.hidden) return;
+    const nextX = 1 - 2 * event.clientX / innerWidth;
+    const nextY = 1 - 2 * event.clientY / innerHeight;
+    // Ignore synthetic pointer updates during scrolling and subpixel jitter.
+    if (Math.abs(nextX - x) * 22 < .5 && Math.abs(nextY - y) * 13 < .5) return;
+    x = nextX;
+    y = nextY;
     if (!frame) frame = requestAnimationFrame(shift);
   }, {passive:true});
 }

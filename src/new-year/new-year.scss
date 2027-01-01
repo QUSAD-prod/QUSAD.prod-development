@@ -1,3 +1,4 @@
+@use 'sass:math';
 @use '@/styles/tools' as ui;
 
 // Этот файл включается только в праздничную сборку (см. vite.config.ts).
@@ -67,21 +68,32 @@ body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,
 .winter-sky, .winter-front {
   display: none;
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  // Browser chrome can resize the visual viewport on every scroll.
+  // Keep the particle field at its largest size throughout the gesture.
+  top: var(--sky-top, 0px);
+  height: calc(100vh - var(--sky-top, 0px));
+  height: calc(100lvh - var(--sky-top, 0px));
   overflow: clip;
   contain: strict;
+  // Pointer parallax and the continuous gust run on different elements.
+  > div {
+    position: absolute;
+    inset: 0;
+    transition: transform 650ms ease-out;
+  }
   canvas {
     position: absolute;
     left: calc(-1 * var(--drift) - 30px);
     top: calc(-1 * var(--fall) - 20px);
     width: calc(100% + var(--drift) + 60px);
     height: calc(100% + var(--fall) + 40px);
-    transition: translate 650ms ease-out;
+    will-change: transform;
   }
 }
 .winter-sky {
   z-index: -3;
-  top: var(--header-h, 0px);
+  --sky-top: var(--header-h, 0px);
   --drift: 236px;
   --fall: 570px;
 }
@@ -90,25 +102,29 @@ body :is(.project-card, .reading-list, .timeline, .education-grid, .advantage,
   --drift: 312px;
   --fall: 716px;
 }
-body > .page ~ .winter-sky { top: 0; }
+body > .page ~ .winter-sky { --sky-top: 0px; }
 
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html:not([data-motion='reduce']) {
     .winter-sky, .winter-front { display: block; }
     .winter-sky canvas { animation: winter-gust 9.6s linear infinite; }
     .winter-front canvas { animation: winter-gust 6.7s linear -2.2s infinite; }
-    &:has(dialog[open]) :is(.winter-sky, .winter-front) canvas { animation-play-state: paused; }
+    &:has(dialog[open], .hero[data-in-transit]:not([data-landed], [data-jump-graphics='off'])) :is(.winter-sky, .winter-front) canvas { animation-play-state: paused; }
     .brand__text::before { transition: transform 450ms var(--ease-out); }
     .brand:hover .brand__text::before { transform: rotate(-9deg) translateY(-.05em); }
   }
 }
 
+// Constant vertical speed. The horizontal velocity and position match at
+// both ends of the loop, including the wrap to the next repeated strip.
 @keyframes winter-gust {
-  from { transform: translate3d(0,0,0); }
-  24% { transform: translate3d(calc(var(--drift) * .14),calc(var(--fall) * .24),0); }
-  54% { transform: translate3d(calc(var(--drift) * .63),calc(var(--fall) * .54),0); }
-  80% { transform: translate3d(calc(var(--drift) * .81),calc(var(--fall) * .80),0); }
-  to { transform: translate3d(var(--drift),var(--fall),0); }
+  @for $i from 0 through 32 {
+    $t: math.div($i, 32);
+    $x: $t - .08 * math.sin(2 * math.$pi * $t);
+    #{math.percentage($t)} {
+      transform: translate3d(calc(var(--drift) * #{$x}), calc(var(--fall) * #{$t}), 0);
+    }
+  }
 }
 
 @include ui.down(phone) {

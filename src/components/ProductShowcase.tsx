@@ -21,14 +21,28 @@ export function ProductShowcase() {
   useEffect(() => {
     const node = track.current;
     if (!node || reduced || manual || count < 2) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      const bounds = node.getBoundingClientRect();
-      if (bounds.bottom < 0 || bounds.top > window.innerHeight) return;
-      const current = Math.round(node.scrollLeft / node.clientWidth);
-      node.scrollTo({ left: node.clientWidth * ((current + 1) % count), behavior: 'smooth' });
-    }, 3500);
+    let timer: number | undefined;
+    let visible = !('IntersectionObserver' in window);
+    const advance = () => {
+      const width = node.clientWidth;
+      if (!width || document.hidden) return;
+      const current = Math.round(node.scrollLeft / width);
+      node.scrollTo({ left: width * ((current + 1) % count), behavior: 'smooth' });
+    };
+    const sync = () => {
+      window.clearInterval(timer);
+      if (visible && !document.hidden) timer = window.setInterval(advance, 3500);
+    };
+    const observer = visible ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer?.observe(node);
+    document.addEventListener('visibilitychange', sync);
+    sync();
     return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
       window.clearInterval(timer);
     };
   }, [count, manual, reduced]);

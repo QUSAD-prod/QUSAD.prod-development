@@ -36,6 +36,10 @@ export function useWorkReel() {
     let stickyTop = 0;
     let last = Number.NaN;
 
+    const setMetric = (name: string, value: string) => {
+      if (scene.style.getPropertyValue(name) !== value) scene.style.setProperty(name, value);
+    };
+
     const clear = () => {
       active = false;
       seek.current = null;
@@ -61,8 +65,9 @@ export function useWorkReel() {
       if (active && !native) render((stickyTop - scene.getBoundingClientRect().top) / duration);
     };
 
+    let nearby = true;
     const onScroll = () => {
-      if (active && !native && !frame) frame = requestAnimationFrame(paint);
+      if (nearby && active && !native && !frame) frame = requestAnimationFrame(paint);
     };
 
     const measure = () => {
@@ -70,7 +75,7 @@ export function useWorkReel() {
         clear();
         return;
       }
-      scene.dataset.reel = mode;
+      if (scene.dataset.reel !== mode) scene.dataset.reel = mode;
       // Both caption columns size to their own content, independent of the shared row.
       const copyHeight = Math.ceil(Math.max(...captions.map(item => item.getBoundingClientRect().height)));
       const panelHeight = panel.offsetHeight;
@@ -85,12 +90,12 @@ export function useWorkReel() {
         clear();
         return;
       }
-      scene.style.setProperty('--work-copy-height', copyHeight + 'px');
-      if (native) scene.style.setProperty('--reel-timing', timing);
+      setMetric('--work-copy-height', copyHeight + 'px');
+      if (native) setMetric('--reel-timing', timing);
       duration = reelStep(window.innerHeight) * steps;
-      scene.style.setProperty('--reel-run', `${duration}px`);
-      scene.style.setProperty('--reel-inset-end', `${Math.max(0, endInset)}px`);
-      scene.style.setProperty('--reel-travel', `${travel}px`);
+      setMetric('--reel-run', `${duration}px`);
+      setMetric('--reel-inset-end', `${Math.max(0, endInset)}px`);
+      setMetric('--reel-travel', `${travel}px`);
       active = true;
       seek.current = (index) => {
         if (!active) return;
@@ -126,15 +131,26 @@ export function useWorkReel() {
 
     measure();
     media.addEventListener('change', measure);
-    window.addEventListener('resize', measure, { passive: true });
+    const visibility = !native && 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => {
+          nearby = entry.isIntersecting;
+          if (nearby) onScroll();
+        }, { rootMargin: '360px 0px' })
+      : null;
+    visibility?.observe(scene);
     if (!native) window.addEventListener('scroll', onScroll, { passive: true });
     list.addEventListener('focusin', followFocus);
     // Reflow after the current resize delivery, including font swaps in Safari.
     let resizeFrame = 0;
-    const resize = new ResizeObserver(() => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(measure);
-    });
+    const scheduleMeasure = () => {
+      if (resizeFrame || !media.matches) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        measure();
+      });
+    };
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    const resize = new ResizeObserver(scheduleMeasure);
     resize.observe(panel);
     resize.observe(list);
     resize.observe(viewport);
@@ -143,9 +159,10 @@ export function useWorkReel() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(resizeFrame);
       media.removeEventListener('change', measure);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', scheduleMeasure);
       if (!native) window.removeEventListener('scroll', onScroll);
       list.removeEventListener('focusin', followFocus);
+      visibility?.disconnect();
       resize.disconnect();
       clear();
     };

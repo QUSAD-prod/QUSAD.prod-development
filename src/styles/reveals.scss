@@ -1,12 +1,12 @@
 .reveal {
   --delay: var(--reveal-delay, 0ms);
   transition: opacity 640ms var(--ease-enter) var(--delay),
-    translate 820ms var(--ease-enter) var(--delay), color var(--dur);
+    transform 820ms var(--ease-enter) var(--delay), color var(--dur);
 }
 
 .reveal:not(.in-view):not(:focus-within) {
   opacity: .3;
-  translate: 0 22px;
+  transform: translateY(22px);
   transition: none;
 }
 
@@ -23,7 +23,7 @@
   from { opacity: 0; translate: 0 16px; }
 }
 
-[data-reveal='fade'].reveal:not(.in-view):not(:focus-within) { translate: none; }
+[data-reveal='fade'].reveal:not(.in-view):not(:focus-within) { transform: none; }
 
 /* Home: each section enters at its own pace. Contents settle in place once. */
 [data-reveal='lines'] { display: grid; }
@@ -36,6 +36,9 @@
 }
 .motion-line > span { display: block; }
 
+.reveal-near:not([data-reveal='lines']) { will-change: transform, opacity; }
+[data-scroll-story] .reveal-near .motion-line > span { will-change: transform; }
+
 [data-scroll-story] .reveal {
   --story-x: 0px;
   --story-y: 22px;
@@ -44,8 +47,7 @@
   --story-duration: 580ms;
   transition:
     opacity 510ms var(--ease-enter) var(--delay),
-    translate var(--story-duration) var(--ease-enter) var(--delay),
-    scale var(--story-duration) var(--ease-enter) var(--delay);
+    transform var(--story-duration) var(--ease-enter) var(--delay);
 }
 
 [data-scroll-story] .reveal[data-reveal='fade'] { --story-y: 0px; }
@@ -73,14 +75,12 @@
 
 [data-scroll-story] .reveal:not(.in-view):not(:focus-within) {
   opacity: var(--story-opacity);
-  translate: var(--story-x) var(--story-y);
-  scale: var(--story-scale);
+  transform: translate(var(--story-x), var(--story-y)) scale(var(--story-scale));
   transition: none;
 }
 
 [data-scroll-story] .reveal:focus-within {
-  translate: none;
-  scale: none;
+  transform: none;
   transition: none;
 }
 
@@ -88,14 +88,12 @@
 // otherwise start their own transitions to "none" as the line enters.
 [data-scroll-story] .reveal[data-reveal='lines']:not(.in-view):not(:focus-within) {
   opacity: 1;
-  translate: none;
-  scale: none;
+  transform: none;
 }
 
 [data-scroll-story] p.reveal {
-  --story-scale: none;
   transition: opacity 420ms ease-out var(--delay),
-    translate var(--story-duration) var(--ease-out) var(--delay);
+    transform var(--story-duration) var(--ease-out) var(--delay);
 }
 
 [data-scroll-story] .reveal .motion-line > span {

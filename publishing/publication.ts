@@ -1,3 +1,4 @@
+import { completeHead } from './seo.ts';
 import { studio } from '../src/domain/studio.ts';
 import { productPath } from '../src/data/independent.ts';
 import { casePath, productEntries, resolvedEntries } from './caseSettings.ts';
@@ -34,8 +35,9 @@ export function publication(base:string[], posts:Publication[], records:Record<s
     ...posts.map(post=>index+post.slug+'/'), mapPath])];
   function render(template:string, path:string, lang:Locale, entries:SearchItem[]=[]) {
     const override = path==='/'||path.startsWith('/projects/') ? placement : records[path.slice(1)]?.live?.value;
-    return page(template,path,lang,posts,override,entries,placement,liveCopy(records,path),team,
+    const html = page(template,path,lang,posts,override,entries,placement,liveCopy(records,path),team,
       slug=>records['services/'+slug+'/']?.live?.value);
+    return completeHead(html, path, lang);
   }
   return {paths,render};
 }

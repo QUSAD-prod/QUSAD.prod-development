@@ -31,7 +31,7 @@ export const personalInfo: PersonalInfo = {
     en: 'Ryazan',
   },
   summary: {
-    ru: 'С 2021 года разрабатываю мобильные приложения и веб-сервисы. Для Intellera создал корпоративный сайт и запустил Reserve VPN. В Grand Mobile работал над переносом игрового движка на Flutter. Для других разработчиков выпустил открытый пакет sing_box.',
-    en: 'I’ve built mobile apps and web services since 2021. I created Intellera’s website and launched Reserve VPN. At Grand Mobile, I helped port the game engine to Flutter. I also published sing_box, an open-source plugin for Flutter developers.',
+    ru: 'Помогаю запустить первую версию продукта и развивать её после релиза. Вместе с заказчиком выбираю главный сценарий, проектирую API и собираю интерфейс. Например, для сервиса по подписке это весь путь от регистрации и оплаты до активации доступа на телефоне. С 2021 года занимаюсь вебом и мобильной разработкой. Создал сайт Intellera, запустил Reserve VPN, участвовал в переносе игрового движка Grand Mobile на Flutter и выпустил открытый пакет sing_box.',
+    en: 'I help founders ship a first release and improve it once people start using it. We pick the most important user journey together, then I design the API and build the interface. For a subscription app, that means taking a customer from sign-up through payment to access on their phone. I’ve worked on web and mobile products since 2021. I built Intellera’s website, launched Reserve VPN, helped port the Grand Mobile game engine to Flutter and released the open-source sing_box package.',
   },
 };

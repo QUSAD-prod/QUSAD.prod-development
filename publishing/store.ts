@@ -29,7 +29,7 @@ export function collection(directory: string) {
     return read().flatMap(item => item.live ? [item.live] : [])
       .sort((a, b) => b.published.localeCompare(a.published));
   }
-  function save(draft: Draft, version: number, action: ArticleAction, scheduled?: string, draftOnly = false) {
+  function save(draft: Draft, version: number, action: ArticleAction, scheduled?: string, draftOnly = false, committed?: () => void) {
     validateArticle(draft, action, scheduled);
     const entries = read();
     const previous = entries.find(entry => entry.draft.slug === draft.slug);
@@ -43,6 +43,7 @@ export function collection(directory: string) {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     writeFileSync(file + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
     renameSync(file + '.tmp', file);
+    committed?.();
     return next;
   }
   function scheduledPosts(): ScheduledArticle[] {

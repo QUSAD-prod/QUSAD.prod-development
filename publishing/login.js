@@ -43,7 +43,27 @@ function connect() {
   });
   signIn.setAttribute('aria-busy', 'false');
 }
-if (panel.dataset.client) {
+if (panel.dataset.password === 'yes') {
+  reserved.remove();
+  signIn.hidden = true;
+  status.textContent = 'Введите пароль владельца сайта.';
+  const form = document.createElement('form');
+  form.innerHTML = '<input aria-label="Пароль владельца" type="password" autocomplete="current-password" placeholder="Пароль" required><button>Войти</button>';
+  retry.before(form);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    form.hidden = true;
+    try {
+      const response = await fetch('/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: form.querySelector('input').value.trim() }),
+      });
+      if (response.ok) return location.reload();
+      report(response.status === 429 ? 'Слишком много попыток. Подождите минуту.' :
+        response.status === 401 ? 'Время входа истекло.' : 'Неверный пароль.');
+    } catch { report('Сервер недоступен. Проверьте соединение.'); }
+  };
+} else if (panel.dataset.client) {
   const script = document.createElement('script');
   script.src = 'https://accounts.google.com/gsi/client';
   script.onload = connect;

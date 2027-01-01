@@ -285,7 +285,8 @@ test('Team directory saves profiles, keeps member pages and publishes author lin
   const member=page(template,'/team/newbie/','ru',[],undefined,[],undefined,{},live.value);
   assert.match(member,/Новичок/);
   assert.match(member,/О себе &lt;a&gt;/);
-  assert.match(member,/Нет данных/);
+  assert.doesNotMatch(member,/Нет данных|member-empty/);
+  assert.match(member,/Описать задачу/);
   assert.doesNotMatch(member,/STUDIO_TITLE|STUDIO_LEAD/);
   assert.match(page(template,'/team/','en',[]),/url=\/en\/studio\/#team/);
   const listing=page(template,'/studio/','en',[],undefined,[],undefined,{},live.value);

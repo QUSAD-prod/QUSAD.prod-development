@@ -9,6 +9,8 @@ const empty=()=>copy('','');
 const imageUrl=(src:string)=>src.startsWith('/media/')?'/admin'+src:src;
 const profileFields = [
   ['role','Специализация',180],['expertise','Экспертиза',1200],['about','О себе',5000],
+  ['collaboration','Роль в команде заказчика',5000],['approach','Разбор задачи',5000],['interests','Профессиональные интересы',5000],
+  ['tasks','Задачи заказчика',5000],['deliverables','Что получит заказчик',5000],
   ['highlights','Достижения',5000],['experience','Опыт работы',5000],['skills','Навыки',5000],
   ['education','Образование',5000],['contacts','Контакты',5000],
 ] as const;
@@ -87,7 +89,7 @@ export function TeamEditor({value,lang,change,move}:Props) {
         <StudioImagePicker label="Выбрать фото" select={image=>updateProfile({avatar:image.src})}/>
         {founder
           ? <p>Биография и опыт основателя редактируются в разделе «Профиль основателя». Здесь доступны имя, фото и карточка в команде.</p>
-          : <p>Пустые поля на сайте покажут «Нет данных».</p>}
+          : <p>Разделы без текста скрыты в профиле. Заполните обе языковые версии.</p>}
         {field('Специализация',(profile.role??empty()),180,text=>updateProfile({role:text}))}
         {field('Экспертиза',(profile.expertise??empty()),1200,text=>updateProfile({expertise:text}))}
         {!founder && profileFields.slice(2).map(([key,label,max])=>

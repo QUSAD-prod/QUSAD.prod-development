@@ -234,3 +234,53 @@ test('Rollback verifies the last good release and keeps invalid links out',async
   assert.equal(await readlink(join(dir,'current')),first);
   assert.equal(await readlink(join(dir,'previous')),second);
 });
+
+test('Compose owner can log in, publish to persistent storage and log out', async t => {
+  const { ownerAccess } = await import('./access.mjs');
+  const { collection } = await import('./store.ts');
+  const { request } = await import('node:http');
+  const directory = await temp(t);
+  const origin = 'https://qusad-prod.com';
+  const password = ownerAccess(directory);
+  const key = (await readFile(join(directory, 'admin-password'), 'utf8')).trim();
+  assert.ok(ownerAccess(directory)(key));
+  let published = 0;
+  const server = editor({ origin, files: true, password, store: collection(directory),
+    jobs: { publish() { published++; } } }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  function send(path, cookie = '', data, source = origin) {
+    return new Promise((resolve, reject) => {
+      const req = request('http://127.0.0.1:' + server.address().port + '/admin/' + path,
+        { method: data ? 'POST' : 'GET', headers: { host: 'qusad-prod.com', origin: source, cookie, 'content-type': 'application/json' } },
+        async res => {
+          let body = '';
+          for await (const chunk of res) body += chunk;
+          const header = res.headers['set-cookie']?.at(-1);
+          resolve({ status: res.statusCode, body, header, cookie: header?.split(';')[0] });
+        });
+      req.on('error', reject);
+      req.end(JSON.stringify(data));
+    });
+  }
+  const login = await send('');
+  assert.match(login.body, /data-password="yes"/);
+  assert.ok(!login.body.includes(key));
+  assert.equal((await send('api', '', { action: 'list' })).status, 401);
+  assert.equal((await send('login', login.cookie, { credential: 'invalid' })).status, 403);
+  const credential = { credential: key };
+  assert.equal((await send('login', login.cookie, credential)).status, 401);
+  const challenge = (await send('')).cookie;
+  assert.equal((await send('login', challenge, credential, 'https://other.example')).status, 403);
+  const session = await send('login', challenge, credential);
+  assert.equal(session.status, 204);
+  assert.match(session.header, /HttpOnly; Secure; SameSite=Strict/);
+  assert.match((await send('', session.cookie)).body, /data-backend="Сервер" data-role="owner"/);
+  const copy = { title: 'Release', summary: 'Test', markdown: 'Hello', ready: true };
+  const draft = { slug: 'test-release', ru: copy, en: copy };
+  assert.equal((await send('api', session.cookie, { action: 'publish', draft, version: 0 })).status, 200);
+  assert.equal(published, 1);
+  assert.equal(collection(directory).published()[0].slug, draft.slug);
+  assert.equal((await send('logout', session.cookie, {})).status, 204);
+  assert.equal((await send('api', session.cookie, { action: 'list' })).status, 401);
+});

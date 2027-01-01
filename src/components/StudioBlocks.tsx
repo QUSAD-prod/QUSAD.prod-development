@@ -1,5 +1,5 @@
 import { RecentPosts } from './RecentPosts';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage, useT } from '../context/language';
 import { directions, roles, processSteps, technologies } from '../domain/studio';
 import { ProductShowcase } from './ProductShowcase';
@@ -20,14 +20,36 @@ export function Directions() {
   const { language: l } = useLanguage();
   const t = useT();
   const [selected,select] = useState(0);
+  // Scrolling can move several links past a stationary pointer. Commit only
+  // a settled hover, but respond immediately to real mouse motion and focus.
+  const pending = useRef<number | undefined>(undefined);
+  const cancelHover = () => {
+    window.clearTimeout(pending.current);
+    pending.current = undefined;
+  };
+  useEffect(() => cancelHover, []);
+  const activate = (index: number) => {
+    cancelHover();
+    select(index);
+  };
   const current = directions[selected];
   return <Section id="services" title={t('home.services')}>
     <div className="service-explorer">
       <div>
         {directions.map((item,index)=><a key={item.id} className="service-choice" href={HOME_URL+item.path}
           data-active={index===selected}
-          onPointerEnter={event=>{if(event.pointerType==='mouse')select(index);}}
-          onFocus={()=>select(index)}>
+          onPointerEnter={event => {
+            if (event.pointerType !== 'mouse') return;
+            cancelHover();
+            if (index !== selected) pending.current = window.setTimeout(() => activate(index), 85);
+          }}
+          onPointerMove={event => {
+            if (pending.current !== undefined && event.pointerType === 'mouse' &&
+                (event.movementX || event.movementY)) activate(index);
+          }}
+          onPointerLeave={cancelHover}
+          onPointerCancel={cancelHover}
+          onFocus={() => activate(index)}>
           <span><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small>{item.title[l]}</span>
           <span aria-hidden="true">↗</span>
           <p>{item.lead[l]}</p>

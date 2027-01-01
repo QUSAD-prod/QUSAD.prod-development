@@ -1,0 +1,17 @@
+# Optional overlay for the same web service with existing Google/Firestore credentials.
+services:
+  web:
+    env_file: /etc/qusad-editor/editor.env
+    environment:
+      EDITOR_STORAGE: firestore
+      GOOGLE_CLIENT_ID: !reset null
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google.json
+    secrets:
+      - google.json
+    volumes: !override
+      - cloud_releases:/app/.editorial.local/site
+volumes:
+  cloud_releases:
+secrets:
+  google.json:
+    file: /etc/qusad-editor/google.json

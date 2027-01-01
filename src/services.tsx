@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { revealCases } from './utils/serviceMotion';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Header } from './components/Header';
@@ -24,21 +25,9 @@ if (shell && footer) {
   );
 }
 
-// The article and project shells share this entry. Load motion only near service examples.
 if ('IntersectionObserver' in window) {
   const cases = document.querySelector('.service-cases, .studio-chapter#team');
-  if (cases) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      if (document.documentElement.dataset.motion === 'reduce' ||
-          entry.boundingClientRect.top < window.innerHeight * .65) return;
-      void import('./utils/serviceMotion').then(({ revealCases }) => revealCases(cases)).catch(() => {
-        // All links and artwork are visible by default if the optional chunk is unavailable.
-      });
-    }, { rootMargin: '220px' });
-    observer.observe(cases);
-  }
+  if (cases) revealCases(cases);
 }
 
 const searchPage = document.querySelector<HTMLElement>('#search-results')?.closest<HTMLElement>('.search-page');

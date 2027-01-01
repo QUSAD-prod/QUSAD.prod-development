@@ -1,3 +1,4 @@
+import { discuss, founderFocus, offerRole, roleEmail } from './domain/collaboration';
 import { publishedCopy } from './data/publishedCopy';
 import { roles } from './domain/studio';
 import { RecentPosts } from './components/RecentPosts';
@@ -25,8 +26,17 @@ export function Founder() {
       <h1 className="section-title">{publishedCopy('profile.name',personalInfo.fullName)[l]}</h1>
       <p>{l === 'ru' ? 'Основатель QUSAD.prod Studio' : 'Founder of QUSAD.prod Studio'}</p>
       <p>Full-stack · {roles[0].expertise[l]}</p>
+      <div className="studio-links">
+        <a className="btn btn--primary" href={'/'+l+'/brief/'}>{discuss[l]} ↗</a>
+        <a href={roleEmail(publishedCopy('profile.name',personalInfo.fullName)[l],l)}>{offerRole[l]} ↗</a>
+      </div>
     </div>
     <About />
+    <Section id="collaboration" title={l==='ru'?'Как я подключаюсь к проекту':'How I work with you'}>
+      <div className="studio-chapter"><div>
+        {founderFocus.map(({title,text})=><article key={title.en}><h3>{title[l]}</h3><p>{text[l]}</p></article>)}
+      </div></div>
+    </Section>
     <FounderHighlights />
     <Experience />
     <Skills />

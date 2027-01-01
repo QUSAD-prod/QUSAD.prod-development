@@ -21,8 +21,13 @@ test('Team profiles preserve both languages and do not reuse founder content',()
       assert.match(html,/class="about-pass"/);
       assert.match(html,/class="about-portrait member-initials"/);
       assert.equal(html.match(/<h1\b/g)?.length,1);
-      assert.equal(html.match(/class="member-empty"/g)?.length,7);
-      assert.ok(html.includes(lang==='ru'?'Нет данных':'No data'));
+      assert.doesNotMatch(html,/member-empty|Нет данных|No data/);
+      for(const field of ['about','tasks','approach','interests','collaboration','deliverables','skills']) assert.ok(html.includes(escape(row.profile[field][lang])));
+      assert.ok(html.includes('href="/'+lang+'/brief/"'));
+      assert.ok(html.includes('href="/'+lang+'/services/'+(row.person==='ml'?'data':'devops')+'/"'));
+      assert.ok(html.includes('"knowsAbout"'));
+      assert.ok(html.includes(encodeURIComponent(row.title[lang])));
+      assert.ok(html.includes(lang==='ru'?'Предложить роль':'Discuss a role'));
       assert.doesNotMatch(html,/avatar.webp|Островский|Ostrovsky|STUDIO_TITLE|STUDIO_LEAD/);
     }
   }

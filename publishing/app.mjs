@@ -1,3 +1,4 @@
+import { expiringEntries } from './access.mjs';
 import { pageAction } from './pageContent.ts';
 import { connections } from './connections.mjs';
 import { distributor } from './distribute.mjs';
@@ -16,10 +17,11 @@ async function verify(idToken, audience) {
   return (await google.verifyIdToken({ idToken, audience })).getPayload();
 }
 
-export function editor({ origin, client, store, jobs, verifyToken = verify, acceptInquiries = false, behindCaddy = false, editors = [] }) {
+export function editor({ origin, client, password, files = false, store, jobs, verifyToken = verify, acceptInquiries = false, behindCaddy = false, editors = [] }) {
   const secure = origin.startsWith('https://');
   if (new URL(origin).origin !== origin || (!secure && !/^http:\/\/localhost:\d+$/.test(origin))) throw Error('Invalid EDITOR_ORIGIN');
   if (client && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(client)) throw Error('Invalid Google client');
+  if (password && (!files || client)) throw Error('Invalid editor login configuration');
   const accounts = connections(origin);
   const distribute = distributor(store, jobs, origin, accounts.config);
   const app = express();
@@ -56,16 +58,22 @@ export function editor({ origin, client, store, jobs, verifyToken = verify, acce
     res.status([413, 415].includes(error.status) ? error.status : 400).json('Invalid request');
   });
   app.use('/api/inquiries', intake);
-  const challenges = new Map();
-  const sessions = new Map();
-  const ui = '.editorial.local/ui';
-  const shell = role => readFileSync(ui + '/publishing/studio.html', 'utf8')
-    .replace('<html ', '<html data-backend="Firestore" data-role="' + role + '" ');
+  const challengeAge = 5 * 60_000;
+  const maxAge = 8 * 3600_000;
+  const challenges = expiringEntries(4096, challengeAge);
+  const sessions = expiringEntries(512, maxAge);
+  const ui = process.env.EDITOR_UI || '.editorial.local/ui';
+  const templates = new Map();
+  function template(name) {
+    if (!templates.has(name)) templates.set(name, readFileSync(ui + '/publishing/' + name + '.html', 'utf8'));
+    return templates.get(name);
+  }
+  const shell = role => template('studio')
+    .replace('<html ', '<html data-backend="' + (files ? 'Сервер' : 'Firestore') + '" data-role="' + role + '" ');
   const cookies = { httpOnly: true, secure, sameSite: 'strict', path: '/admin/' };
   const cookie = (req, key) => req.headers.cookie?.split(/;\s*/).find(x => x.startsWith(key + '='))?.slice(key.length + 1);
   function session(req) {
-    const user = sessions.get(cookie(req, 'editor'));
-    return user?.until > Date.now() ? user : null;
+    return sessions.get(cookie(req, 'editor'));
   }
   function audit(res, user, action, target = '') {
     if (!store.audit) return;
@@ -88,32 +96,37 @@ export function editor({ origin, client, store, jobs, verifyToken = verify, acce
         (req.method === 'POST' && (req.headers.origin !== origin || !(req.is('application/json') || (req.path === '/upload' && req.is('application/octet-stream')))))) return res.status(403).json('Доступ запрещён');
     next();
   });
+  app.get('/admin', (req, res, next) => req.path === '/admin' ? res.redirect(308, '/admin/') : next());
   app.use('/admin/assets', express.static(ui + '/assets'));
   app.get('/admin/', rateLimit({ windowMs: 60000, limit: 60 }), (req, res) => {
     const user = session(req);
     if (user) return res.send(shell(user.role));
-    for (const [id, user] of sessions) if (user.until <= Date.now()) sessions.delete(id);
-    for (const [id, until] of challenges) if (until <= Date.now()) challenges.delete(id);
     const nonce = token();
-    if (client) {
-      challenges.set(nonce, Date.now() + 300000);
-      res.cookie('challenge', nonce, { ...cookies, maxAge: 300000 });
+    if (client || password) {
+      challenges.put(nonce, true);
+      res.cookie('challenge', nonce, { ...cookies, maxAge: challengeAge });
     }
-    res.send(readFileSync(ui + '/publishing/login.html', 'utf8')
-      .replace('CLIENT_ID', client || '').replace('NONCE_VALUE', nonce));
+    res.send(template('login')
+      .replace('CLIENT_ID', client || '').replace('PASSWORD_ENABLED', password ? 'yes' : 'no').replace('NONCE_VALUE', nonce));
   });
   app.post('/admin/login', rateLimit({ windowMs: 60000, limit: 12 }), express.json({ limit: '12kb' }), async (req, res) => {
     const nonce = cookie(req, 'challenge');
-    const valid = challenges.get(nonce) > Date.now();
+    const valid = challenges.get(nonce);
     challenges.delete(nonce);
-    if (!client || !valid || typeof req.body?.credential !== 'string') return res.sendStatus(401);
-    const claims = await verifyToken(req.body.credential, client).catch(() => null);
-    if (!claims?.sub || claims.nonce !== nonce || claims.email_verified !== true ||
-        (claims.email !== 'qusad.prod@gmail.com' && !editors.includes(claims.email))) return res.sendStatus(403);
+    if (!valid || typeof req.body?.credential !== 'string') return res.sendStatus(401);
+    let email = 'qusad.prod@gmail.com';
+    if (password) {
+      if (!password(req.body.credential)) return res.sendStatus(403);
+    } else {
+      if (!client) return res.sendStatus(401);
+      const claims = await verifyToken(req.body.credential, client).catch(() => null);
+      if (!claims?.sub || claims.nonce !== nonce || claims.email_verified !== true ||
+          (claims.email !== email && !editors.includes(claims.email))) return res.sendStatus(403);
+      email = claims.email;
+    }
     const id = token();
-    const maxAge = 8 * 3600000;
-    const user = { email: claims.email, role: claims.email === 'qusad.prod@gmail.com' ? 'owner' : 'editor', until: Date.now() + maxAge };
-    sessions.set(id, user);
+    const user = { email, role: email === 'qusad.prod@gmail.com' ? 'owner' : 'editor' };
+    sessions.put(id, user);
     audit(res, user, 'login');
     res.clearCookie('challenge', cookies).cookie('editor', id, { ...cookies, maxAge }).sendStatus(204);
   });
@@ -132,6 +145,7 @@ export function editor({ origin, client, store, jobs, verifyToken = verify, acce
     if (typeof id !== 'string' || !/^[A-Za-z0-9-]{1,80}$/.test(id) || !Number.isSafeInteger(number) || number < 1) {
       return res.sendStatus(400);
     }
+    if (!store.inquiries) return res.sendStatus(404);
     const inquiry = await store.inquiries.get(id);
     if (!inquiry?.proposals.some(version => version.number === number)) return res.sendStatus(404);
     const pdf = await proposalPdf(inquiry, number);
@@ -161,6 +175,8 @@ export function editor({ origin, client, store, jobs, verifyToken = verify, acce
         !(action === 'savePage' && req.body.publish === false && req.body.scheduled === undefined)) {
       return res.status(403).json('Доступно только владельцу.');
     }
+    if (files && ['audit','inquirySummary','inquiries','deleteInquiry','saveInquiry','saveProposal',
+      'connections','checkConnection','channelPreview','channelSend'].includes(action)) return res.sendStatus(404);
     switch (action) {
       case 'audit': return res.json(await store.audit.list());
       case 'imageInfo': case 'cropImage': case 'imageOriginal': return res.json(await mediaAction(store, req.body));

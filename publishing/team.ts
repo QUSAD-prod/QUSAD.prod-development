@@ -1,9 +1,12 @@
+import { discuss, offerRole, roleEmail } from '../src/domain/collaboration.ts';
+import { site, structuredData } from './seo.ts';
 import type { Page, Row } from './studioPages.ts';
 import type { Locale } from './model.ts';
-import { copy, roles, studio } from '../src/domain/studio.ts';
+import { teamProfiles } from './teamProfiles.ts';
+import { copy, directions, roles, studio } from '../src/domain/studio.ts';
 
 type Text = Page['title'];
-const profileFields = ['role','expertise','about','experience','skills','education','contacts','highlights'] as const;
+const profileFields = ['role','expertise','about','collaboration','approach','interests','tasks','deliverables','experience','skills','education','contacts','highlights'] as const;
 export type TeamProfile = Partial<Record<typeof profileFields[number], Text>> & {avatar?: string};
 const keys = ['founder','ml','qa'];
 const noData = copy('Нет данных','No data');
@@ -14,7 +17,7 @@ export const teamTemplate: Page = {
   rows: roles.map(({detail,title,expertise,href,avatar},i)=>({
     title:detail, person:keys[i], path:href,
     lead:copy(title.ru+' · '+expertise.ru,title.en+' · '+expertise.en),
-    profile:{role:title,expertise,...(avatar?{avatar}:{})},
+    profile:{role:title,expertise,...teamProfiles[keys[i]],...(avatar?{avatar}:{})},
   })),
 };
 
@@ -125,21 +128,28 @@ export function teamPage(html:string,path:string,lang:Locale,escape:(text:string
   const initials=name.split(/ +/).slice(0,2).map(word=>word[0]).join('');
   const portrait=profile.avatar ? '<img class="about-portrait" width="192" height="192" alt="" src="'+escape(profile.avatar)+'">' :
     '<span class="about-portrait member-initials" aria-hidden="true">'+escape(initials)+'</span>';
-  const noInfo='<p class="member-empty"><span data-nosnippet>'+noData[lang]+'</span></p>';
-  const detail=(text?:Text)=>text?.[lang]?'<p>'+escape(text[lang])+'</p>':noInfo;
+  const detail=(text?:Text)=>text?.[lang]?'<p>'+escape(text[lang])+'</p>':'';
   const heading=(title:Text)=>`<div class="section-head"><h2 class="section-title">${title[lang]}</h2></div>`;
-  const section=(title:Text,content:string)=>`
+  const section=(title:Text,content:string)=>!content?'':`
     <section class="section"><div class="container">
       ${heading(title)}<div class="member-detail">${content}</div>
     </div></section>`;
   const work=placement?.rows.filter(row=>row.work?.author===member.path&&row.path).map(row=>
     '<a href="'+base+escape(row.path!)+'">'+escape(row.title[lang])+' ↗</a>').join('');
+  const services = member.path===roles[1].href ? ['data','ai','api'] :
+    member.path===roles[2].href ? ['devops','support','web'] : [];
+  const links=directions.filter(service=>services.includes(service.id)).map(service=>
+    '<a href="'+base+service.path+'">'+escape(service.title[lang])+' ↗</a>').join('');
   const content=`<main id="main" tabindex="-1" class="member-page">
     <div class="container person-header">
       <a href="${base}studio/#team">← ${escape(team.title[lang])}</a>
       <h1 class="section-title">${escape(name)}</h1>
       ${detail(profile.role)}
       ${profile.expertise?.[lang] ? detail(profile.expertise) : ''}
+      <div class="studio-links">
+        <a class="btn btn--primary" href="${base}brief/">${discuss[lang]} ↗</a>
+        <a href="${escape(roleEmail(name,lang))}">${offerRole[lang]} ↗</a>
+      </div>
     </div>
     <section class="section" id="about">
       <div class="container about-grid">
@@ -149,24 +159,46 @@ export function teamPage(html:string,path:string,lang:Locale,escape:(text:string
             ${portrait}
             <div class="about-pass__identity">
               <p class="about-pass__name">${escape(name)}</p>
-              <p class="about-pass__role">${escape(profile.role?.[lang] || noData[lang])}</p>
+              <p class="about-pass__role">${escape(profile.role?.[lang] || studio.name)}</p>
             </div>
           </div>
         </div>
         <div class="about-story">
-          ${heading(copy('Обо мне','About me'))}
-          ${detail(profile.about)}
+          ${heading(profile.about?.[lang]?copy('Обо мне','About me'):team.title)}
+          ${detail(profile.about) || detail(profile.expertise) || detail(team.lead)}
         </div>
       </div>
     </section>
-    ${section(copy('Масштаб проектов','Projects in numbers'),detail(profile.highlights))}
+    ${section(copy('С какими задачами ко мне обращаются','How I can help'),detail(profile.tasks))}
+    ${section(copy('Разбор задачи','How I’d approach a problem'),detail(profile.approach))}
+    ${section(copy('Что вы получите','What you get'),detail(profile.deliverables))}
+    ${section(copy('Моя роль в вашей команде','My role on your team'),detail(profile.collaboration))}
+    ${section(copy('Достижения','Highlights'),detail(profile.highlights))}
     ${section(copy('Опыт работы','Work experience'),detail(profile.experience))}
-    ${section(copy('Технологии','Tech stack'),detail(profile.skills))}
+    ${section(copy('Навыки и технологии','Skills and tools'),detail(profile.skills))}
+    ${section(copy('Профессиональные интересы','Engineering interests'),detail(profile.interests))}
     ${section(copy('Образование и достижения','Education & achievements'),detail(profile.education))}
-    ${section(copy('Собственные разработки','Independent projects'),work||noInfo)}
-    ${section(copy('Контакты','Contact'),detail(profile.contacts))}
+    ${section(copy('Собственные разработки','Independent projects'),work||'')}
+    ${section(copy('Услуги студии','Studio services'),links)}
+    ${section(copy('Обсудить проект','Discuss a project'),detail(profile.contacts)+
+      '<a href="'+base+'brief/">'+copy('Описать задачу','Send a project brief')[lang]+' ↗</a>'+
+      '<a href="mailto:'+studio.email+'">'+studio.email+' ↗</a>')}
   </main>`;
-  return html.replace(/STUDIO_TITLE|STUDIO_LEAD/g,key=>escape(key==='STUDIO_TITLE'?name+' — '+studio.name:description))
+  const url = site + base + member.path;
+  const schema = structuredData({
+    '@type': 'ProfilePage', url, inLanguage: lang,
+    mainEntity: {
+      '@type': 'Person', '@id': site + '/' + member.path + '#person', name, url,
+      jobTitle: profile.role?.[lang] || undefined,
+      knowsAbout: profile.skills?.[lang]?.split(' · ').filter(Boolean),
+      image: profile.avatar ? site + profile.avatar : undefined,
+      worksFor: { '@type': 'Organization', '@id': site + '/#studio', name: studio.name },
+    },
+  });
+  const title = [name, profile.role?.[lang]].filter(Boolean).join(' — ') + ' | ' + studio.name;
+  return html.replace(/STUDIO_TITLE|STUDIO_LEAD/g,key=>escape(key==='STUDIO_TITLE'?title:description))
+    .replace('property="og:type" content="website"', 'property="og:type" content="profile"')
+    .replace('</head>', () => schema + '</head>')
     .replace(/<meta property="og:image"[^>]*>/,()=>profile.avatar?'<meta property="og:image" content="https://qusad-prod.com'+escape(profile.avatar)+'" />':'<meta property="og:image" content="https://qusad-prod.com/reel-media/qusad-current-home.webp" />')
     .replace('<main></main>',()=>content);
 }

@@ -18,7 +18,9 @@ const backend = document.documentElement.dataset.backend ?? 'Локальный 
 
 
 const cloud = backend === 'Firestore';
-const owner = !cloud || document.documentElement.dataset.role === 'owner';
+const files = backend === 'Сервер';
+const server = cloud || files;
+const owner = !server || document.documentElement.dataset.role === 'owner';
 function jobLabel(value: string) {
   if (value === 'pending') return 'в процессе';
   if (value === 'disabled') return 'не настроено';
@@ -132,7 +134,7 @@ export function Studio() {
   const listRequest = useRef<AbortController | null>(null);
   const [jobs, setJobs] = useState<{ site: string; backup: string } | null>(null);
   useEffect(() => {
-    if (!cloud) return;
+    if (!server) return;
     const poll = () => api<{ site: string; backup: string }>('status').then(setJobs).catch(() => setJobs(null));
     void poll();
     const timer = setInterval(poll, 5000);
@@ -272,11 +274,11 @@ export function Studio() {
       validateArticle(draft, action, scheduled);
       if (scheduled && !confirm(`Запланировать выпуск RU и EN в блоге на ${new Date(scheduled).toLocaleString('ru')}? Отправки на площадки подтверждаются отдельно.`)) return;
       if (action === 'save' && current?.scheduled && !confirm('Отменить запланированный выпуск и сохранить черновик?')) return;
-      if (action === 'publish' && !confirm(`Опубликовать обе версии в хранилище «${backend}»? ${cloud ? 'Сайт обновится автоматически после проверки сборки.' : 'Изменения попадут в следующую сборку.'}`)) return;
+      if (action === 'publish' && !confirm(`Опубликовать обе версии в хранилище «${backend}»? ${server ? 'Сайт обновится автоматически после проверки сборки.' : 'Изменения попадут в следующую сборку.'}`)) return;
       if (action === 'withdraw' && !confirm(`Снять обе версии с публикации в хранилище «${backend}» и сохранить черновик?`)) return;
       setBusy(true);
       const next = await api<Entry[]>(action, { draft, version: current?.version ?? 0, scheduled });
-      if (cloud && (action === 'publish' || action === 'withdraw')) setJobs(null);
+      if (server && (action === 'publish' || action === 'withdraw')) setJobs(null);
       listRequest.current?.abort();
       setLoading(false);
       setListError('');
@@ -285,7 +287,7 @@ export function Studio() {
       setDraft(next[0].draft);
       setReleaseTime('');
       if (scheduled) return setNotice('Выпуск запланирован. Сохранение нового черновика отменит расписание.');
-      setNotice(action === 'save' ? (pendingPhotos ? 'Текст сохранён. Невставленные фото останутся только в этой вкладке.' : 'Черновик сохранён') : cloud ? 'База обновлена. Дождитесь сборки сайта.' : action === 'publish' ? 'Обе версии готовы к сборке' : 'Публикация снята');
+      setNotice(action === 'save' ? (pendingPhotos ? 'Текст сохранён. Невставленные фото останутся только в этой вкладке.' : 'Черновик сохранён') : server ? 'База обновлена. Дождитесь сборки сайта.' : action === 'publish' ? 'Обе версии готовы к сборке' : 'Публикация снята');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Не удалось сохранить');
     } finally { setBusy(false); }
@@ -306,11 +308,11 @@ export function Studio() {
   return <main className="studio">
     <header><strong>QUSAD<span>.prod</span></strong>
       <nav>{(['Обзор', 'Блог', 'Редактор', 'Страницы', 'Заявки', 'Площадки', 'Журнал'] as const).map(page => (owner || !['Заявки','Площадки','Журнал'].includes(page)) &&
-        (cloud || !['Площадки','Журнал'].includes(page)) &&
+        (!files || page !== 'Заявки') && (cloud || !['Площадки','Журнал'].includes(page)) &&
         <button key={page} disabled={busy} aria-pressed={page === view} onClick={() => setView(page)}>{page}{page === 'Редактор' && (dirty || pendingPhotos) ? ' •' : ''}</button>)}</nav>
       <div className="tools">
       <a href="/ru/" target="_blank" rel="noreferrer">Сайт ↗</a>
-      {cloud && <button disabled={busy} onClick={async () => {
+      {server && <button disabled={busy} onClick={async () => {
         if ((dirty || pendingPhotos) && !confirm('Выйти и потерять несохранённые изменения?')) return;
         try {
           const result = await fetch('/admin/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
@@ -320,10 +322,10 @@ export function Studio() {
       }}>Выйти</button>}</div></header>
     {view !== 'Редактор' && notice && <p role="status">{notice}</p>}
     {!owner && <p>Режим редактора · Можно готовить черновики. Выпуск подтверждает владелец.</p>}
-    {owner && <InquiryDesk active={view==='Заявки'} cloud={cloud} />}
+    {owner && !files && <InquiryDesk active={view==='Заявки'} cloud={cloud} />}
     {view==='Обзор' && <StudioOverview entries={entries} editing={dirty||pendingPhotos} cloud={cloud}
-      blogStatus={loading?'Загрузка…':listError} openPost={open} resume={()=>setView('Редактор')} inquiries={owner?()=>setView('Заявки'):undefined}
-      site={cloud?'Сборка сайта · '+(jobs?jobLabel(jobs.site):'статус недоступен'):'Локальная редакция · Внешние отправки отключены'}/>}
+      blogStatus={loading?'Загрузка…':listError} openPost={open} resume={()=>setView('Редактор')} inquiries={owner && !files?()=>setView('Заявки'):undefined}
+      site={server?'Сборка сайта · '+(jobs?jobLabel(jobs.site):'статус недоступен'):'Локальная редакция · Внешние отправки отключены'}/>}
     <PageEditor active={view === 'Страницы'} overview={view==='Обзор'} show={()=>setView('Страницы')} />
     {cloud && owner && view === 'Журнал' && <AuditLog />}
     {view === 'Площадки' && <div className="screen"><Connections /></div>}
@@ -350,7 +352,7 @@ export function Studio() {
         <button onClick={() => setView('Редактор')}>{dirty ? 'Продолжить работу' : 'Открыть редактор'} →</button>
         </div>
       </div>}
-      <footer>{backend} {cloud && jobs && <span>Сборка сайта · {jobLabel(jobs.site)}</span>}</footer>
+      <footer>{backend} {server && jobs && <span>Сборка сайта · {jobLabel(jobs.site)}</span>}</footer>
     </section>}
     <fieldset className="screen" hidden={view !== 'Редактор'} disabled={busy}>
       <div className="toolbar editing">
@@ -424,7 +426,7 @@ export function Studio() {
           {locales.map(key => <a key={key} href={`/${key}/articles/${current.live!.slug}/`} target="_blank" rel="noreferrer">Открыть {key.toUpperCase()} ↗</a>)}
           {owner && <button onClick={() => commit('withdraw')}>Снять с публикации</button>}
         </div>
-        {owner && (!cloud || (jobs && Number.isFinite(Date.parse(jobs.site)))) &&
+        {owner && (!server || (jobs && Number.isFinite(Date.parse(jobs.site)))) &&
           <Distribution key={current.draft.slug + current.version} post={current.live} />}
       </>}
     </fieldset>

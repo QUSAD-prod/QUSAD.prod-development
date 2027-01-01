@@ -1,5 +1,7 @@
 # QUSAD.prod Studio
 
+Сайт и закрытая редакция на `/admin/` запускаются вместе командой `docker compose up -d --build`. [Первый вход и выбор хранилища](DEPLOY.md#сайт-и-админка-одним-запуском).
+
 Двуязычный сайт студии разработки на русском и английском языках. Публичные маршруты используют префиксы `/ru/` и `/en/`. Репозиторий содержит сайт, каталог кейсов, страницы продуктов и локальную редакцию контента.
 
 ## Быстрый старт
@@ -21,7 +23,9 @@ npm run studio
 | `npm run dev` | Обычный Vite-сервер |
 | `npm run build` | Проверка типов и production-сборка в `dist/` |
 | `npm run preview` | Просмотр готовой сборки |
-| `npm run lint` | ESLint |
+| `npm run lint` | ESLint для TypeScript, React, серверного JavaScript и скриптов деплоя |
+| `npm run check` | Линтер, типы, обе сборки, проверка страниц и серверные тесты. Нужен доступ к локальному порту |
+| `npm run test:pages` | После сборки проверяет страницы sitemap и поиск в WebKit при ширине 390 и 1440, в обеих темах. Для установленного Chrome используйте `npm run test:pages -- chrome` |
 | `npm run build:admin` | Сборка редакции |
 | `npm run test:publishing` | Тесты редакции и публикации |
 | `npm run test:firestore` | Тесты с Firestore emulator |

@@ -11,6 +11,7 @@ export function useActiveSection(ids: readonly string[]): string | null {
     let bottom = 0;
     let dirty = true;
     let frame = 0;
+    let last: string | null | undefined;
 
     const update = () => {
       frame = 0;
@@ -22,7 +23,11 @@ export function useActiveSection(ids: readonly string[]): string | null {
       }
       const readingLine = y + window.innerHeight * .4;
       const section = y > 0 && y >= bottom ? bounds[0] : bounds.find(item => item.top <= readingLine);
-      setActive(section?.id ?? null);
+      const next = section?.id ?? null;
+      if (next !== last) {
+        last = next;
+        setActive(next);
+      }
     };
 
     const schedule = () => {

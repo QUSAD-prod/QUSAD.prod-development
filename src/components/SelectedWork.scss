@@ -434,8 +434,8 @@
 [data-scroll-story] .work-reel[data-reel] :is(.work-index__copy, .work-index__frame).reveal,
 [data-scroll-story] .work-index__link:focus-visible :is(.work-index__copy, .work-index__frame).reveal {
   opacity: 1;
-  translate: none;
-  scale: none;
+  transform: none;
+  will-change: auto;
   transition: none;
 }
 

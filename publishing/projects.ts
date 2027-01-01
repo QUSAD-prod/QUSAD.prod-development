@@ -61,7 +61,9 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
   const description = escape(project.description[lang]);
   const t = (key: StringKey) => escape(strings[key][lang]);
   const shots = caseShots(project.id,settings);
-  const preview = shots[0]?.src ?? project.icon ?? '/project-icons/default.webp';
+  const icon = project.icon === '/project-icons/rsreu-schedule.svg'
+    ? '/project-icons/rsreu-schedule-preview.png' : project.icon;
+  const preview = shots[0]?.src ?? icon ?? '/project-icons/default.webp';
   const badges = project.badges?.map(badge =>
     `<span class="badge badge--${badge}">${t(`badge.${badge}`)}</span>`).join('') ?? '';
   const technologies = project.technologies?.map(tech => `<li class="chip">${escape(tech)}</li>`).join('');
@@ -133,7 +135,8 @@ export function projectPage(html: string, path: string, lang: Locale, escape: (t
     .replace('</head>',()=>breadcrumbs(lang,[[lang==='ru'?'Кейсы':'Work','projects/'],[name,path.slice(1)]])+'</head>')
     .replace(/<title>.*?<\/title>/, () => `<title>${pageTitle} | QUSAD.prod</title>`)
     .replace(/((?:name="description"|property="og:(?:title|description)")\s+content=")[^"]*/g,
-      (_, prefix) => prefix + (prefix.includes('og:title') ? title : description))
-    .replace(/<meta property="og:image"[^>]*>/, () => `<meta property="og:image" content="https://qusad-prod.com${escape(preview)}">`)
+      (_, prefix) => prefix + (prefix.includes('og:title') ? pageTitle : description))
+    .replace(/<meta property="og:image"[^>]*>/, () => `<meta property="og:image" content="https://qusad-prod.com${escape(preview)}">
+      <meta property="og:image:alt" content="${escape(shots[0]?.alt[lang] || name)}">`)
     .replace(/<div id="root">[^]*?<\/noscript>/, () => article);
 }

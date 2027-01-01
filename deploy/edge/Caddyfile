@@ -1,4 +1,15 @@
+# Give crawlers the same file on both schemes without a redirect.
+http://qusad-prod.com {
+	handle /robots.txt {
+		reverse_proxy portfolio:8080
+	}
+	handle {
+		redir https://qusad-prod.com{uri} 308
+	}
+}
+
 qusad-prod.com {
+	encode zstd gzip
         header Strict-Transport-Security "max-age=31536000"
         reverse_proxy portfolio:8080
 }

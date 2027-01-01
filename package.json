@@ -14,12 +14,12 @@
     "build:firestore": "tsc -b && vite build --mode firestore",
     "test:firestore": "npm run build && npm run build:admin && npx -y firebase-tools@latest emulators:exec --only firestore --project demo-qusad-editor \"node --test --test-concurrency=1 publishing/*.test.mjs\"",
     "build:admin": "vite build --config publishing/admin.vite.mjs",
+    "check": "npm run lint && npm run build && npm run test:publishing",
+    "test:pages": "node publishing/site.browser.mjs",
     "test:reel": "node publishing/reel.browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
-    "@gsap/react": "^2.1.2",
-    "gsap": "^3.15.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

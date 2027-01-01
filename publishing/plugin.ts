@@ -184,9 +184,9 @@ export function publishing(): Plugin {
             res.writeHead(302, { Location: normalized + (query ? '?' + query : '') });
             return res.end();
           }
-          if (!lang) return send(await server.transformIndexHtml(raw, legacy(path)));
           const file = publicationTemplatePath(path) + 'index.html';
           const template = readFileSync('.' + file, 'utf8');
+          if (!lang) return send(await server.transformIndexHtml(raw, legacy(path, render(template, path, 'en'))));
           return send(await devHtml(file, render(template, path, lang, [])));
         } catch (error) { next(error); }
       });
@@ -212,15 +212,17 @@ export function publishing(): Plugin {
         for (const path of all) {
           const file = path.slice(1) + 'index.html';
           const template = templates.get(publicationTemplatePath(path))!;
+          let english = '';
           for (const lang of locales) {
             const source = render(template, path, lang, search[lang]);
+            if (lang === 'en') english = source;
             const entry = searchEntry(path,source);
             if (entry) search[lang].push(entry);
             this.emitFile({ type: 'asset', fileName: lang + '/' + file, source });
           }
           const existing = bundle[file];
-          if (existing?.type === 'asset') existing.source = legacy(path);
-          else this.emitFile({ type: 'asset', fileName: file, source: legacy(path) });
+          if (existing?.type === 'asset') existing.source = legacy(path, english);
+          else this.emitFile({ type: 'asset', fileName: file, source: legacy(path, english) });
         }
         for (const lang of locales) this.emitFile({type:'asset',fileName:lang+'/search-index.json',source:JSON.stringify(search[lang])});
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(indexedPaths(all)) });

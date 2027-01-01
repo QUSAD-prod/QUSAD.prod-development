@@ -4,13 +4,27 @@ services:
   web:
     build:
       context: .
-      args:
-        VITE_NEW_YEAR: "${VITE_NEW_YEAR:-false}"
+      dockerfile: deploy/editor/Dockerfile
+    init: true
+    environment:
+      EDITOR_CONTAINER: "true"
+      EDITOR_STORAGE: files
+      EDITOR_ORIGIN: "https://${DOMAIN:-qusad-prod.com}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      VITE_NEW_YEAR: "${VITE_NEW_YEAR:-false}"
     image: ${IMAGE:-qusad-portfolio:latest}
     restart: unless-stopped
     read_only: true
     tmpfs:
       - /tmp
+      - /app/node_modules/.vite-temp:uid=1000,gid=1000
+    volumes:
+      - editorial:/app/.editorial.local
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 180s
     cap_drop:
       - ALL
     security_opt:
@@ -34,5 +48,6 @@ services:
         condition: service_healthy
 
 volumes:
+  editorial:
   caddy_data:
   caddy_config:
